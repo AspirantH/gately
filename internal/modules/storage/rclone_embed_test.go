@@ -1,8 +1,8 @@
 package storage
 
 import (
-	"log"
 	"io"
+	"log"
 	"os"
 	"path/filepath"
 	"runtime"

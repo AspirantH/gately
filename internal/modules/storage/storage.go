@@ -475,9 +475,9 @@ func (m *Module) Routes(r module.Router) {
 				return
 			}
 			saved++
-			}
-			m.logs.Logger(storageLogSource(m.mountName(req.PathValue("key")))).Infof("上传 %d 个文件到 %s", saved, dir)
-			httpx.OK(w, map[string]int{"saved": saved})
+		}
+		m.logs.Logger(storageLogSource(m.mountName(req.PathValue("key")))).Infof("上传 %d 个文件到 %s", saved, dir)
+		httpx.OK(w, map[string]int{"saved": saved})
 	})
 
 	r.HandleFunc("POST /files/{key}/mkdir", func(w http.ResponseWriter, req *http.Request) {
