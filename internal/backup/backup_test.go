@@ -67,6 +67,52 @@ func TestRoundTripPlainAndEncrypted(t *testing.T) {
 	}
 }
 
+// rclone 挂载配置存于配置目录顶层 storage.json，备份必须原样保留全部字段。
+func TestRoundTripRCloneStorageConfig(t *testing.T) {
+	dir := t.TempDir()
+	storage := `{
+  "mounts": [{
+    "key": "k1", "name": "alist", "group": "", "type": "rclone", "remark": "",
+    "enable": true, "readOnly": false, "path": "", "url": "https://10.0.0.1:8888/dav",
+    "username": "root", "password": "pw", "skipVerify": true,
+    "mountPoint": "/alist", "vendor": "other", "rootPath": "remote.php/dav",
+    "bearerToken": "token", "encoding": "Slash", "headers": "X-Test: 1",
+    "pacerMinSleep": "10ms", "chunkSize": "10485760", "unixSocket": "",
+    "vfsCacheMode": "writes", "vfsCacheMaxSize": "-1", "vfsCacheMaxAge": "3600s",
+    "vfsCacheMinFree": "-1", "dirCacheTime": "100s", "pollInterval": "20s",
+    "readChunkSize": "128M", "readChunkSizeMax": "-1", "readChunkStreams": "2",
+    "readAhead": "1M", "writeBack": "5s", "vfsUsedIsSize": true, "vfsLinks": true,
+    "uid": "0", "gid": "0", "umask": "022", "dirPerms": "0777", "filePerms": "0666",
+    "allowOther": true, "allowNonEmpty": true, "allowRoot": false,
+    "defaultPermissions": false, "writebackCache": true, "directIO": true,
+    "asyncRead": "false", "debugFUSE": false, "caseInsensitive": false,
+    "maxReadahead": "128K", "volName": "alist", "devName": "alist",
+    "timeout": "1m", "attrTimeout": "1s", "retries": 3, "noChecksum": true,
+    "noSeek": true, "noModTime": true, "extraArgs": "--bwlimit 1M"
+  }],
+  "install": {"binary": "/usr/bin/rclone", "proxy": "http://proxy:7890"}
+}`
+	writeFiles(t, dir, map[string]string{"storage.json": storage, "gately.json": `{}`})
+	data, err := Build(dir, "", time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, err := Parse(data, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(files["storage.json"]) != storage {
+		t.Fatalf("rclone 配置应原样备份:\n%s", files["storage.json"])
+	}
+	for _, field := range []string{`"type": "rclone"`, `"mountPoint": "/alist"`, `"bearerToken": "token"`,
+		`"vfsCacheMode": "writes"`, `"allowOther": true`, `"extraArgs": "--bwlimit 1M"`,
+		`"binary": "/usr/bin/rclone"`, `"proxy": "http://proxy:7890"`} {
+		if !bytes.Contains(files["storage.json"], []byte(field)) {
+			t.Errorf("备份缺少 rclone 字段 %q", field)
+		}
+	}
+}
+
 func TestEncryptedErrors(t *testing.T) {
 	dir := t.TempDir()
 	writeFiles(t, dir, map[string]string{"a.json": `{}`})
