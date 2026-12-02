@@ -3,66 +3,44 @@
 package storage
 
 import (
-	"bufio"
-	"os"
 	"os/exec"
 	"path/filepath"
-	"strconv"
-	"strings"
+	"syscall"
 )
 
-// rcloneMounted 判断挂载点是否已被 FUSE 挂载。
+// rcloneMounted 判断挂载点是否真的挂载了文件系统。
 //
-// 状态不能只看 rclone 进程是否存活：rclone 可能以 --daemon 方式启动后父进程退出，
-// 或者由外部脚本挂载，此时 Supervisor 看到的是“未运行”，但挂载目录实际可用。
-// 读取 /proc/self/mountinfo 以内核中的真实挂载为准，避免误报。
+// 用 st_dev 比较：挂载点的设备号与其父目录不同。这比解析 /proc/self/mountinfo 可靠，
+// 不受 mount namespace、路径转义、rclone 以 --daemon 启动或外部脚本挂载的影响，
+// 也不会把 Supervisor 的进程状态误当成挂载状态。
 func rcloneMounted(mountPoint string) bool {
 	if mountPoint == "" {
 		return false
 	}
 	mountPoint = filepath.Clean(mountPoint)
-	data, err := os.ReadFile("/proc/self/mountinfo")
-	if err != nil {
+	parent := filepath.Dir(mountPoint)
+	if parent == mountPoint {
 		return false
 	}
-	sc := bufio.NewScanner(strings.NewReader(string(data)))
-	for sc.Scan() {
-		fields := strings.Fields(sc.Text())
-		// 格式：id parent major:minor root mountpoint options optional - fstype source superopts
-		sep := -1
-		for i, f := range fields {
-			if f == "-" {
-				sep = i
-				break
-			}
-		}
-		if sep < 0 || sep+2 >= len(fields) || unescapeMountPath(fields[4]) != mountPoint {
-			continue
-		}
-		fsType, source := fields[sep+1], fields[sep+2]
-		if strings.HasPrefix(fsType, "fuse") || strings.Contains(source, "rclone") || strings.Contains(source, "webdav") {
-			return true
-		}
+	var st, pst syscall.Stat_t
+	if err := syscall.Stat(mountPoint, &st); err != nil {
+		return false
 	}
-	return false
+	if err := syscall.Stat(parent, &pst); err != nil {
+		return false
+	}
+	return st.Dev != pst.Dev
 }
 
-// unescapeMountPath 还原 mountinfo 中以八进制转义的路径分隔符。
-func unescapeMountPath(s string) string {
-	for _, c := range []string{"040", "011", "012", "134"} {
-		v, err := strconv.ParseUint(c, 8, 8)
-		if err != nil {
-			continue
-		}
-		s = strings.ReplaceAll(s, "\\"+c, string(rune(v)))
-	}
-	return s
-}
-
-// rcloneUnmount 卸载挂载点。先尝试正常 umount，失败（通常是设备忙）时用 lazy umount，
-// 避免 OpenWrt 上必须手工执行 umount -l 才能释放挂载点。
+// rcloneUnmount 卸载挂载点。无条件尝试：先正常 umount，失败（通常是设备忙）时用
+// umount -l（lazy），避免 OpenWrt 上必须手工执行 umount -l 才能释放挂载点。
+// 不能先用 rcloneMounted 判断，否则状态探测失败时永远不会执行卸载。
 func rcloneUnmount(mountPoint string) {
-	if !rcloneMounted(mountPoint) {
+	if mountPoint == "" {
+		return
+	}
+	mountPoint = filepath.Clean(mountPoint)
+	if mountPoint == "/" || mountPoint == "." {
 		return
 	}
 	if err := exec.Command("umount", mountPoint).Run(); err == nil {

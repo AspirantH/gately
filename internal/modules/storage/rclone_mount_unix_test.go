@@ -2,17 +2,30 @@
 
 package storage
 
-import "testing"
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
 
-func TestUnescapeMountPath(t *testing.T) {
-	cases := map[string]string{
-		`/mnt/x`:                `/mnt/x`,
-		`/mnt/my\040drive`:      `/mnt/my drive`,
-		`/mnt/a\011b\012c\134d`: "/mnt/a\tb\nc\\d",
+// 普通目录的 st_dev 与父目录相同，不应被误判为挂载点。
+func TestRCloneMountedPlainDirectory(t *testing.T) {
+	dir := t.TempDir()
+	if rcloneMounted(dir) {
+		t.Fatalf("普通目录不应被识别为挂载点: %s", dir)
 	}
-	for in, want := range cases {
-		if got := unescapeMountPath(in); got != want {
-			t.Errorf("unescapeMountPath(%q) = %q, want %q", in, got, want)
-		}
+	if rcloneMounted("") {
+		t.Fatal("空路径不应被识别为挂载点")
+	}
+}
+
+// 不存在的路径不算挂载点。
+func TestRCloneMountedMissingPath(t *testing.T) {
+	missing := filepath.Join(t.TempDir(), "nonexistent")
+	if _, err := os.Stat(missing); !os.IsNotExist(err) {
+		t.Fatal(err)
+	}
+	if rcloneMounted(missing) {
+		t.Fatal("不存在的路径不应被识别为挂载点")
 	}
 }
