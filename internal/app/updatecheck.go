@@ -58,7 +58,7 @@ const (
 	maxAdvisorySummary = 300
 	// selfPackage 是安全公告中 Gately 的包名（Go 模块路径）
 	selfPackage = "github.com/wangwanjie/gately"
-	repoURL     = "https://github.com/AspirantH/gately"
+	repoURL     = "https://github.com/wangwanjie/gately"
 )
 
 // releaseBrief 是一个发布版本的摘要。

@@ -79,7 +79,7 @@ defineProps<{ hideTitle?: boolean }>()
 
 const { t } = useI18n()
 
-const REPO = 'https://github.com/AspirantH/gately'
+const REPO = 'https://github.com/wangwanjie/gately'
 const withLogs = ref(true)
 const previewing = ref(false)
 const downloading = ref(false)
