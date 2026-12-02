@@ -15,6 +15,100 @@ import (
 	"github.com/wangwanjie/gately/internal/module"
 )
 
+// rCloneDoc 按 lucky_rclone.lkcf 真实样本结构构造，覆盖 WebDAV 参数与 SystemMount/FUSE 选项。
+func rCloneDoc(t *testing.T, mountPoint string) luckyimport.Document {
+	t.Helper()
+	raw, err := json.Marshal([]map[string]any{{
+		"Key": "Lpx23645GwHT3qXb", "Type": "webdav", "Enable": true, "Remark": "alist",
+		"Params": map[string]any{
+			"url": "https://10.0.0.1:8888/dav", "user": "root", "pass": "pw",
+			"vendor": "fastmail", "bearer_token": "token", "encoding": "Slash",
+			"headers": []string{"X-Test: 1"}, "pacer_min_sleep": "10ms",
+			"nextcloud_chunk_size": "10485760", "unix_socket": "",
+		},
+		"SystemMount": map[string]any{
+			"Enable": true, "ReadOnly": false, "MountPoint": mountPoint,
+			"AllowOther": true, "AllowNonEmpty": true, "WriteBackCache": true,
+			"DirectIO": true, "DebugFUSE": true, "AsyncRead": false,
+			"VFSCacheMode": "writes", "VFSCacheMaxSize": "-1", "VFSCacheMaxAge": "3600s",
+			"VFSCacheMinFree": "-1", "DirCacheTime": "100s", "PollInterval": "20s",
+			"VFSReadChunkSize": "128M", "VFSReadChunkLimit": "-1", "VFSReadChunkStreams": 2,
+			"VFSReadAhead": "1M", "VFSWriteBack": "5s", "VFSLinks": true, "UsedIsSize": true,
+			"UID": 0, "GID": 0, "FilePerms": "0666", "DirPerms": "0777",
+			"MaxReadAhead": "128K", "AttrTimeout": "1s", "DeviceName": "alist",
+			"VolumeName": "alist", "NoChecksum": true, "NoSeek": true, "NoModTime": true,
+			"Daemon": true, "ExtraOptions": "--low-level-retries 3",
+		},
+		"HttpClienInsecureSkipVerify": true, "HttpClientProxyAddr": "http://proxy:7890",
+	}, {
+		"Key": "pan", "Type": "aliyunpan", "Enable": true, "Remark": "pan",
+		"SystemMount": map[string]any{"MountPoint": "/pan"},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return luckyimport.Document{"RemoteList": raw}
+}
+
+func TestImportLuckyRClone(t *testing.T) {
+	st, _ := config.Open(t.TempDir())
+	m := New()
+	if err := m.Init(module.Env{Store: st, Logs: logbuf.New(20, log.New(io.Discard, "", 0))}); err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	doc := rCloneDoc(t, dir)
+	rep, err := m.ImportLucky(doc, luckyimport.Options{KeepEnabled: true})
+	if err != nil || rep == nil {
+		t.Fatalf("导入失败: %v %v", rep, err)
+	}
+	if rep.Found != 2 || rep.Imported != 1 {
+		t.Fatalf("统计错误: %+v", rep)
+	}
+	got := m.cfg.Mounts[0]
+	if got.Key != "Lpx23645GwHT3qXb" || got.Name != "alist" || got.Type != TypeRClone ||
+		got.MountPoint != dir || got.URL != "https://10.0.0.1:8888/dav" ||
+		got.Username != "root" || got.Password != "pw" || !got.SkipVerify || !got.Enable {
+		t.Fatalf("rclone 挂载映射错误: %+v", got)
+	}
+	if got.Vendor != "other" || got.BearerToken != "token" || got.Encoding != "Slash" ||
+		got.Headers != "X-Test: 1" || got.PacerMinSleep != "10ms" || got.ChunkSize != "10485760" {
+		t.Fatalf("WebDAV 高级参数映射错误: %+v", got.RCloneOptions)
+	}
+	if got.VFSCacheMode != "writes" || got.VFSCacheMaxSize != "-1" ||
+		got.ReadChunkSize != "128M" || got.ReadChunkStreams != "2" || got.WriteBack != "5s" ||
+		!got.VFSLinks || !got.VFSUsedIsSize {
+		t.Fatalf("VFS 参数映射错误: %+v", got.RCloneOptions)
+	}
+	if !got.AllowOther || !got.AllowNonEmpty || !got.WritebackCache || !got.DirectIO ||
+		got.AsyncRead != "false" || !got.DebugFUSE || got.DevName != "alist" || got.VolName != "alist" ||
+		got.ExtraArgs != "--low-level-retries 3" {
+		t.Fatalf("FUSE 与手工参数映射错误: %+v", got.RCloneOptions)
+	}
+	if p, ok := m.MountPath("Lpx23645GwHT3qXb"); !ok || p != dir {
+		t.Fatal("应能按 Lucky 远程 Key 查到 rclone 挂载点")
+	}
+	joined := strings.Join(rep.Warnings, "\n")
+	for _, want := range []string{"fastmail", "代理", "daemon", "aliyunpan"} {
+		if !strings.Contains(joined, want) {
+			t.Errorf("缺少提示 %q:\n%s", want, joined)
+		}
+	}
+	if rep, _ := m.ImportLucky(doc, luckyimport.Options{}); rep.Imported != 0 {
+		t.Fatal("重复导入应跳过同名挂载")
+	}
+	// dry-run 只预览，不写入配置
+	st2, _ := config.Open(t.TempDir())
+	m2 := New()
+	if err := m2.Init(module.Env{Store: st2, Logs: logbuf.New(20, log.New(io.Discard, "", 0))}); err != nil {
+		t.Fatal(err)
+	}
+	rep2, err := m2.ImportLucky(doc, luckyimport.Options{DryRun: true})
+	if err != nil || rep2.Imported != 1 || len(m2.cfg.Mounts) != 0 {
+		t.Fatalf("dry-run 不应写入: %+v %v", rep2, err)
+	}
+}
+
 func TestImportLuckyStorage(t *testing.T) {
 	st, _ := config.Open(t.TempDir())
 	m := New()

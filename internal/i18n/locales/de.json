@@ -4035,5 +4035,17 @@
   "，将自动重启。": ", wird automatisch neu gestartet.",
   "，已跳过": ", übersprungen",
   "，权限 ": ", Berechtigungen ",
-  "；已沿用“第三方登录跳过两步验证”": "; „Drittanbieter-Anmeldung überspringt Zwei-Faktor-Authentifizierung“ wurde beibehalten"
+  "；已沿用“第三方登录跳过两步验证”": "; „Drittanbieter-Anmeldung überspringt Zwei-Faktor-Authentifizierung“ wurde beibehalten",
+  "远程类型 %q 暂不支持，仅支持 webdav": "Remote type %q is not supported; only webdav is supported",
+  "未配置系统挂载点": "No system mount point configured",
+  "%s: 远端厂商 %q 暂不支持，已按 other 导入": "%s: remote vendor %q is not supported; imported as other",
+  "%s: HTTP 客户端代理暂不支持，将直接连接": "%s: HTTP client proxy is not supported; connecting directly",
+  "%s: Lucky 的 daemon 模式已忽略，Gately 由进程管理器托管": "%s: Lucky's daemon mode is ignored; Gately manages the process",
+  "引用了 rclone 挂载，请同时导入 lucky_rclone.lkcf": "References an rclone mount; also import lucky_rclone.lkcf",
+  "rclone 挂载映射错误: %+v": "rclone mount mapping error: %+v",
+  "WebDAV 高级参数映射错误: %+v": "WebDAV advanced option mapping error: %+v",
+  "VFS 参数映射错误: %+v": "VFS option mapping error: %+v",
+  "FUSE 与手工参数映射错误: %+v": "FUSE and extra argument mapping error: %+v",
+  "应能按 Lucky 远程 Key 查到 rclone 挂载点": "Should resolve the rclone mount point by Lucky remote key",
+  "dry-run 不应写入: %+v %v": "dry-run must not write: %+v %v"
 }

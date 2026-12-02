@@ -1077,6 +1077,18 @@ func (a *App) luckyStoreResolver(docs []luckyimport.Document) func(string) (stri
 		for _, it := range list {
 			items[it.Key] = it
 		}
+		// rclone 挂载点也可作为 FTP / WebDAV 用户的存储引用目标
+		remotes, ok, err := luckyimport.RCloneList(doc)
+		if !ok || err != nil {
+			continue
+		}
+		for _, it := range remotes {
+			mp := strings.TrimSpace(it.SystemMount.MountPoint)
+			if mp == "" {
+				continue
+			}
+			items[it.Key] = luckyimport.LocalStoreItem(it.Key, it.Remark, mp)
+		}
 	}
 	type pathLookup interface {
 		MountPath(key string) (string, bool)

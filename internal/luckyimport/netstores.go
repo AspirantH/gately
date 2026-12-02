@@ -186,7 +186,10 @@ func resolveMount(typ, param string, opts Options) (dir, why string) {
 		}
 		return opts.ResolveStore(param)
 	case "rclone":
-		return "", "rclone 网盘挂载暂不支持"
+		if opts.ResolveStore == nil {
+			return "", "引用了 rclone 挂载，请同时导入 lucky_rclone.lkcf"
+		}
+		return opts.ResolveStore(param)
 	default:
 		return "", fmt.Sprintf("不支持的挂载类型 %q", typ)
 	}
@@ -230,6 +233,14 @@ func firstNonEmpty(values ...string) string {
 		}
 	}
 	return ""
+}
+
+// LocalStoreItem 构造一项本地目录存储，供 rclone 挂载点等外部来源加入存储引用解析表。
+func LocalStoreItem(key, remark, localPath string) StorageItem {
+	var it StorageItem
+	it.Key, it.Remark, it.Type = key, remark, StoreLocal
+	it.Params.LocalPath = localPath
+	return it
 }
 
 // StoreResolver 根据存储管理列表生成 ResolveStore：本地存储返回目录，其他类型返回原因。
