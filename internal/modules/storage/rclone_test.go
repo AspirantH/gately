@@ -1,0 +1,331 @@
+package storage
+
+import (
+	"crypto/aes"
+	"crypto/cipher"
+	"encoding/base64"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/wangwanjie/gately/internal/binstall"
+	"github.com/wangwanjie/gately/internal/proc"
+)
+
+func TestRCloneAssetName(t *testing.T) {
+	cases := []struct {
+		p    binstall.Platform
+		want string
+	}{
+		{binstall.Platform{OS: "linux", Arch: "amd64"}, "rclone-v1.76.0-linux-amd64.zip"},
+		{binstall.Platform{OS: "linux", Arch: "arm64"}, "rclone-v1.76.0-linux-arm64.zip"},
+		{binstall.Platform{OS: "linux", Arch: "arm", ARM: "7"}, "rclone-v1.76.0-linux-arm-v7.zip"},
+		{binstall.Platform{OS: "linux", Arch: "arm", ARM: "6"}, "rclone-v1.76.0-linux-arm-v6.zip"},
+		{binstall.Platform{OS: "darwin", Arch: "amd64"}, "rclone-v1.76.0-osx-amd64.zip"},
+		{binstall.Platform{OS: "darwin", Arch: "arm64"}, "rclone-v1.76.0-osx-arm64.zip"},
+		{binstall.Platform{OS: "windows", Arch: "amd64"}, "rclone-v1.76.0-windows-amd64.zip"},
+	}
+	for _, c := range cases {
+		got, err := rcloneAssetName("v1.76.0", c.p)
+		if err != nil {
+			t.Errorf("%v: %v", c.p, err)
+			continue
+		}
+		if got != c.want {
+			t.Errorf("rcloneAssetName(%v) = %q, want %q", c.p, got, c.want)
+		}
+	}
+}
+
+func TestSplitArgs(t *testing.T) {
+	got, err := splitArgs(`--foo "a b" --bar='c d' plain\ space`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"--foo", "a b", "--bar=c d", "plain space"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("splitArgs = %q, want %q", got, want)
+	}
+	for _, bad := range []string{`"unclosed`, `abc\`, `'oops`} {
+		if _, err := splitArgs(bad); err == nil {
+			t.Errorf("splitArgs(%q) 应报错", bad)
+		}
+	}
+}
+
+func TestBuildRCloneArgs(t *testing.T) {
+	mt := &Mount{
+		Type:       TypeRClone,
+		URL:        "https://nas.example.com/dav",
+		MountPoint: "/x",
+		ReadOnly:   true,
+		RCloneOptions: RCloneOptions{
+			VFSCacheMode: "minimal",
+			DirCacheTime: "10m",
+			Retries:      5,
+			AllowOther:   true,
+			ExtraArgs:    `--bwlimit "1M" --no-traverse`,
+		},
+	}
+	args, err := buildRCloneArgs(mt, "/cfg/cache/rclone/k1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"mount", "webdav:", "/x",
+		"--read-only", "--cache-dir", "/cfg/cache/rclone/k1",
+		"--devname=x", "--volname=x",
+		"--vfs-cache-mode", "minimal", "--dir-cache-time", "10m",
+		"--allow-other", "--retries", "5",
+		"--bwlimit", "1M", "--no-traverse",
+	}
+	if !reflect.DeepEqual(args, want) {
+		t.Fatalf("args = %q, want %q", args, want)
+	}
+	envList, err := rcloneEnv(mt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	env := strings.Join(envList, "\n")
+	for _, secret := range []string{"RCLONE_CONFIG_WEBDAV_TYPE=webdav", "RCLONE_CONFIG_WEBDAV_URL=https://nas.example.com/dav"} {
+		if !strings.Contains(env, secret) {
+			t.Errorf("环境变量缺少 %q: %s", secret, env)
+		}
+	}
+	for _, arg := range args {
+		if strings.Contains(arg, "nas.example.com") {
+			t.Errorf("地址不应出现在命令行: %q", arg)
+		}
+	}
+}
+
+func TestRCloneExtendedOptions(t *testing.T) {
+	mt := &Mount{
+		Type:       TypeRClone,
+		URL:        "https://nas.example.com/dav",
+		MountPoint: "/alist",
+		RCloneOptions: RCloneOptions{
+			Vendor:           "nextcloud",
+			RootPath:         "/remote.php/dav/files/user",
+			BearerToken:      "token123",
+			Headers:          "X-Test,1",
+			VFSCacheMaxAge:   "3600s",
+			VFSCacheMinFree:  "1G",
+			ReadChunkSize:    "128M",
+			ReadChunkStreams: "4",
+			AsyncRead:        "false",
+			UID:              "1000",
+			GID:              "1000",
+			DirPerms:         "0777",
+			FilePerms:        "0666",
+			MaxReadahead:     "128K",
+			AllowNonEmpty:    true,
+			AllowRoot:        true,
+			WritebackCache:   true,
+			DirectIO:         true,
+			CaseInsensitive:  true,
+			NoChecksum:       true,
+			NoSeek:           true,
+			NoModTime:        true,
+		},
+	}
+	args, err := buildRCloneArgs(mt, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	joined := strings.Join(args, " ")
+	for _, want := range []string{
+		"webdav:remote.php/dav/files/user", "--vfs-cache-max-age 3600s", "--vfs-cache-min-free-space 1G",
+		"--vfs-read-chunk-size 128M", "--vfs-read-chunk-streams 4", "--async-read=false",
+		"--uid 1000", "--gid 1000", "--dir-perms 0777", "--file-perms 0666", "--max-read-ahead 128K",
+		"--allow-non-empty", "--allow-root", "--write-back-cache", "--direct-io",
+		"--mount-case-insensitive=true", "--no-checksum", "--no-seek", "--no-modtime",
+	} {
+		if !strings.Contains(joined, want) {
+			t.Errorf("命令行缺少 %q: %s", want, joined)
+		}
+	}
+	envList, err := rcloneEnv(mt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	env := strings.Join(envList, "\n")
+	for _, want := range []string{
+		"RCLONE_CONFIG_WEBDAV_VENDOR=nextcloud", "RCLONE_CONFIG_WEBDAV_BEARER_TOKEN=token123", "RCLONE_CONFIG_WEBDAV_HEADERS=X-Test,1",
+	} {
+		if !strings.Contains(env, want) {
+			t.Errorf("环境变量缺少 %q: %s", want, env)
+		}
+	}
+}
+
+func TestRCloneDeviceName(t *testing.T) {
+	mt := &Mount{
+		Type:          TypeRClone,
+		MountPoint:    "/alist/",
+		RCloneOptions: RCloneOptions{},
+	}
+	args, err := buildRCloneArgs(mt, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	joined := strings.Join(args, " ")
+	if !strings.Contains(joined, "--devname=alist") || !strings.Contains(joined, "--volname=alist") {
+		t.Errorf("默认应使用挂载点名作为文件系统名: %s", joined)
+	}
+
+	// 显式设置时优先使用 DevName，volname 独立
+	mt.DevName = "gately-drive"
+	mt.VolName = "GatelyDrive"
+	args, err = buildRCloneArgs(mt, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	joined = strings.Join(args, " ")
+	if !strings.Contains(joined, "--devname=gately-drive") || !strings.Contains(joined, "--volname=GatelyDrive") {
+		t.Errorf("显式名称应优先: %s", joined)
+	}
+}
+
+func TestRCloneEnvNames(t *testing.T) {
+	mt := &Mount{
+		Type: TypeRClone,
+		RCloneOptions: RCloneOptions{
+			ChunkSize:  "64M",
+			UnixSocket: "/tmp/rclone.sock",
+		},
+		SkipVerify: true,
+	}
+	envList, err := rcloneEnv(mt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	env := strings.Join(envList, "\n")
+	for _, want := range []string{
+		"RCLONE_CONFIG_WEBDAV_NEXTCLOUD_CHUNK_SIZE=64M",
+		"RCLONE_UNIX_SOCKET=/tmp/rclone.sock",
+		"RCLONE_NO_CHECK_CERTIFICATE=true",
+	} {
+		if !strings.Contains(env, want) {
+			t.Errorf("环境变量缺少 %q: %s", want, env)
+		}
+	}
+	for _, bad := range []string{"RCLONE_WEBDAV_CHUNK_SIZE", "RCLONE_WEBDAV_NO_CHECK_CERT"} {
+		if strings.Contains(env, bad) {
+			t.Errorf("环境变量不应包含已废弃的 %q: %s", bad, env)
+		}
+	}
+}
+
+func TestRCloneObscure(t *testing.T) {
+	obscured, err := rcloneObscure("plainpass")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 与 rclone 官方实现互操作：解密后应还原明文
+	decoded, err := base64.RawURLEncoding.DecodeString(obscured)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(decoded) != aes.BlockSize+len("plainpass") {
+		t.Fatalf("密文长度错误: %d", len(decoded))
+	}
+	block, err := aes.NewCipher(rcloneObscureKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plain := make([]byte, len("plainpass"))
+	cipher.NewCTR(block, decoded[:aes.BlockSize]).XORKeyStream(plain, decoded[aes.BlockSize:])
+	if string(plain) != "plainpass" {
+		t.Fatalf("解密结果 %q 不是原文", plain)
+	}
+}
+
+func TestRCloneReadinessError(t *testing.T) {
+	cases := []struct {
+		state proc.State
+		want  string
+	}{
+		{proc.State{Error: "启动失败"}, "启动失败"},
+		{proc.State{LastExit: "exit status 1"}, "exit status 1"},
+		{proc.State{LastExit: "正常退出"}, ""},
+		{proc.State{}, ""},
+	}
+	for _, c := range cases {
+		if got := rcloneReadinessError(c.state); got != c.want {
+			t.Errorf("rcloneReadinessError(%+v) = %q, want %q", c.state, got, c.want)
+		}
+	}
+}
+
+func TestValidateRCloneMountPoint(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "x")
+	mt := &Mount{
+		Name:       "远程 WebDAV",
+		Type:       TypeRClone,
+		URL:        "https://nas.example.com/dav",
+		MountPoint: dir,
+		RCloneOptions: RCloneOptions{
+			VFSCacheMode: "MINIMAL",
+		},
+	}
+	if err := mt.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(dir); err != nil {
+		t.Fatalf("挂载目录应自动创建: %v", err)
+	}
+	if mt.VFSCacheMode != "minimal" {
+		t.Fatalf("缓存模式应规范化为小写，得到 %q", mt.VFSCacheMode)
+	}
+
+	bad := *mt
+	bad.MountPoint = "relative/x"
+	if err := bad.Validate(); err == nil {
+		t.Fatal("相对挂载点应被拒绝")
+	}
+	bad = *mt
+	bad.VFSCacheMode = "unknown"
+	if err := bad.Validate(); err == nil {
+		t.Fatal("未知缓存模式应被拒绝")
+	}
+	bad = *mt
+	bad.ExtraArgs = `"unclosed`
+	if err := bad.Validate(); err == nil {
+		t.Fatal("未闭合的手工参数应被拒绝")
+	}
+	bad = *mt
+	bad.Vendor = "unknown"
+	if err := bad.Validate(); err == nil {
+		t.Fatal("未知厂商应被拒绝")
+	}
+	bad = *mt
+	bad.ReadChunkStreams = "abc"
+	if err := bad.Validate(); err == nil {
+		t.Fatal("非整数并发块数应被拒绝")
+	}
+	for _, field := range []struct {
+		name  string
+		value string
+	}{
+		{"umask", "099"},
+		{"dirPerms", "08x"},
+		{"filePerms", "999"},
+	} {
+		bad = *mt
+		bad.Umask, bad.DirPerms, bad.FilePerms = "022", "0777", "0666"
+		switch field.name {
+		case "umask":
+			bad.Umask = field.value
+		case "dirPerms":
+			bad.DirPerms = field.value
+		case "filePerms":
+			bad.FilePerms = field.value
+		}
+		if err := bad.Validate(); err == nil {
+			t.Fatalf("非八进制%s应被拒绝", field.name)
+		}
+	}
+}

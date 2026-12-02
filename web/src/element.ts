@@ -57,6 +57,8 @@ import {
   ElMessage,
   ElMessageBox,
 } from "element-plus"
+// rclone 选项表单使用的栅格组件
+import { ElCol, ElRow } from "element-plus"
 
 // 样式按组件引入：每个 style/css 已包含其依赖组件（如 select 带上 tag、option、popper）的样式
 import "element-plus/es/components/alert/style/css"
@@ -109,6 +111,8 @@ import "element-plus/es/components/timeline/style/css"
 import "element-plus/es/components/timeline-item/style/css"
 import "element-plus/es/components/tooltip/style/css"
 import "element-plus/es/components/upload/style/css"
+import "element-plus/es/components/col/style/css"
+import "element-plus/es/components/row/style/css"
 // 命令式服务与 v-loading 指令的样式
 import "element-plus/es/components/message/style/css"
 import "element-plus/es/components/message-box/style/css"
@@ -166,6 +170,8 @@ export const elementComponents: Component[] = [
   ElTimelineItem,
   ElTooltip,
   ElUpload,
+  ElCol,
+  ElRow,
 ]
 
 // 以插件形式注册的服务与指令：ElMessage、ElMessageBox 通过 install 记录应用上下文

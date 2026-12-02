@@ -5,11 +5,11 @@
 // 需要 Node 22.18+ / 23.6+（直接载入 .ts 文件）。internal/webpage 的测试会检查生成结果与源文件一致。
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 export const outPath = join(root, 'internal', 'webpage', 'panelthemes.json')
-const { themeFamilies, ACCENT_PRESETS, DEFAULT_FAMILY } = await import(join(root, 'web', 'src', 'themes.ts'))
+const { themeFamilies, ACCENT_PRESETS, DEFAULT_FAMILY } = await import(pathToFileURL(join(root, 'web', 'src', 'themes.ts')).href)
 
 // 面板页面用到的换肤面板文案
 const uiKeys = ['switchTheme', 'title', 'mode', 'modeLight', 'modeDark', 'modeAuto', 'groupOriginal', 'groupClassic', 'darkOnly', 'lightOnly',

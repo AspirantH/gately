@@ -258,6 +258,8 @@ var apiCatalog = map[string]epDoc{
 	"POST /api/storage/files/{key}/mkdir":                {Summary: "创建存储目录", Body: true},
 	"POST /api/storage/files/{key}/rename":               {Summary: "重命名或移动存储文件", Body: true},
 	"DELETE /api/storage/files/{key}":                    {Summary: "删除存储文件"},
+	"GET /api/storage/rclone":                            {Summary: "读取 rclone 可执行文件路径", Desc: "返回 `binary`，为空时依次使用配置目录 bin 下的 rclone 与系统 PATH 中的 rclone。"},
+	"PUT /api/storage/rclone":                            {Summary: "保存 rclone 可执行文件路径", Desc: "请求体 `{\"binary\": \"\"}`。留空时依次在配置目录 bin 与 PATH 中查找；保存后重启所有已启用的 rclone 挂载。", Body: true},
 	"GET /api/session":                                   {Summary: "查看当前认证身份", Desc: "返回 `username`、`role`（`admin` 或 `readonly`）、`disabledModules`（已关闭的功能模块 ID）、`absentModules`（定制构建中没有编译进来的模块 ID，完整版为空）、`passwordIssue`（`default` 为仍在使用默认密码 `gately.cn`，`weak` 为密码过弱，空为正常；不为空时管理界面强制修改密码，服务端拒绝其他写操作）与 `defaultPassword`（旧版字段，与 `passwordIssue` 为 `default` 等价）。"},
 	"GET /api/status":                                    {Summary: "查看系统与各模块状态", Desc: "包含主机资源、版本与模块摘要。`build` 为构建信息：`custom`（是否为去掉了部分模块或语言的定制构建）、`modules`（编译进来的模块 ID）、`absent`（没有编译进来的模块）、`languages`（编译进来的界面语言）。"},
 	"GET /api/logs":                                      {Summary: "查看系统日志", Desc: "支持 `since` 参数增量拉取，返回序号大于该值的日志；`before` 返回序号小于该值的日志，用于加载更早的记录；`limit` 只返回其中最新的若干条，内存中不够时继续查找日志文件里保留的历史。过滤参数：`level` 最低级别，`source` 来源，`q` 关键词（空格分隔表示同时包含，双引号包住短语，前缀 `-` 表示排除），`ip` 客户端地址（完整地址、CIDR 或地址片段，多个以逗号分隔），`host` 站点名称或域名（部分匹配），`site` 站点名称（完整匹配，只返回该站点的访问日志），`status` 状态码（如 `404`、`4xx`、`500-599`），`from`、`to` 时间范围（RFC 3339 或毫秒时间戳）。`exclude` 为排除词，包含其中任意一个的日志不返回，写法同 `q`，前缀 `-` 可省略。"},

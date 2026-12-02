@@ -1,12 +1,32 @@
 name: Release
 
 on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '发布版本号（形如 v0.7.0 或 v0.7.0-rc1；手动验证构建时必填）'
+        required: true
+        type: string
+        default: v0.8.0
+      dry_run:
+        description: '仅验证构建：跳过签名、来源证明与创建 Release，只上传 artifact'
+        required: false
+        type: boolean
+        default: false
+      sign_release:
+        description: '正式发布时签名（关闭后在线升级会拒绝该版本，只能手动上传升级包）'
+        required: false
+        type: boolean
+        default: true
   push:
     tags: ["v*"]
 
+# 手动触发时用输入版本号，tag 触发时用 ref_name
+env:
+  RELEASE_VERSION: ${{ inputs.version || github.ref_name }}
+
 permissions:
   contents: write
-  packages: write
   # cosign 无密钥签名与构建来源证明需要 OIDC 令牌
   id-token: write
   attestations: write
@@ -14,9 +34,11 @@ permissions:
 jobs:
   binaries:
     runs-on: ubuntu-latest
-    # 只构建并上传 artifact，不需要写权限
+    # 创建 Release、无密钥签名与构建来源证明所需的权限
     permissions:
-      contents: read
+      contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -36,13 +58,15 @@ jobs:
         run: |
           mkdir -p dist
           cp LICENSE README.md dist/
-          LDFLAGS="-s -w -X github.com/wangwanjie/gately/internal/version.Version=${GITHUB_REF_NAME} -X github.com/wangwanjie/gately/internal/version.Commit=${GITHUB_SHA::7} -X github.com/wangwanjie/gately/internal/version.BuildDate=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          LDFLAGS="-s -w -X github.com/wangwanjie/gately/internal/version.Version=${RELEASE_VERSION} -X github.com/wangwanjie/gately/internal/version.Commit=${GITHUB_SHA::7} -X github.com/wangwanjie/gately/internal/version.BuildDate=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           for target in linux/amd64 linux/arm64 linux/arm linux/mipsle linux/mips linux/riscv64 windows/amd64 darwin/amd64 darwin/arm64 freebsd/amd64; do
             os=${target%/*}; arch=${target#*/}
-            out=gately_${GITHUB_REF_NAME}_${os}_${arch}
+            out=gately_${RELEASE_VERSION}_${os}_${arch}
             ext=""; [ "$os" = windows ] && ext=".exe"
             # mips 路由器大多没有硬件浮点，使用软浮点以免运行时报非法指令。
             # coraza.disabled_operators.validateSchema 去掉 WAF 用不到的 @validateSchema 及其依赖，程序约小 2.3 MB（与 Makefile、Dockerfile 一致）
+            # 先按目标平台编译精简 rclone 写入内嵌资源，再编译 Gately
+            go run ./tools/embed-rclone "$os" "$arch"
             GOOS=$os GOARCH=$arch GOMIPS=softfloat CGO_ENABLED=0 go build -trimpath -tags coraza.disabled_operators.validateSchema -ldflags "$LDFLAGS" -o dist/gately$ext ./cmd/gately
             # 飞牛 fpk 与 OpenWrt 安装包需要裸二进制，先留一份
             if [ "$os" = linux ]; then
@@ -51,27 +75,33 @@ jobs:
             (cd dist && tar czf $out.tar.gz gately$ext LICENSE README.md && rm gately$ext)
           done
           rm dist/LICENSE dist/README.md
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/fnpack
+          key: fnpack-1.2.3-linux-amd64
       - name: 打包飞牛 fnOS 离线安装包（.fpk）
         run: |
-          # 固定版本并校验哈希，避免下载被替换
-          curl -fsSL -o fnpack https://static2.fnnas.com/fnpack/fnpack-1.2.3-linux-amd64
-          echo "54b97fa7b70968c4d05c79840f5daeff508957d0bb2062fdb0376d00d9615c93  fnpack" | sha256sum -c -
-          sudo install -m 0755 fnpack /usr/local/bin/fnpack
-          deploy/fnos/build.sh "$GITHUB_REF_NAME" x86 "$RUNNER_TEMP/linux-bin/amd64/gately" dist
-          deploy/fnos/build.sh "$GITHUB_REF_NAME" arm "$RUNNER_TEMP/linux-bin/arm64/gately" dist
+          # 固定版本并校验哈希，避免下载被替换；连接被重置时重试，并缓存工具避免重复下载
+          if [ ! -f "$RUNNER_TEMP/fnpack" ]; then
+            curl --retry 5 --retry-all-errors --retry-delay 3 -fsSL -o "$RUNNER_TEMP/fnpack" https://static2.fnnas.com/fnpack/fnpack-1.2.3-linux-amd64
+          fi
+          echo "54b97fa7b70968c4d05c79840f5daeff508957d0bb2062fdb0376d00d9615c93  $RUNNER_TEMP/fnpack" | sha256sum -c -
+          sudo install -m 0755 "$RUNNER_TEMP/fnpack" /usr/local/bin/fnpack
+          deploy/fnos/build.sh "$RELEASE_VERSION" x86 "$RUNNER_TEMP/linux-bin/amd64/gately" dist
+          deploy/fnos/build.sh "$RELEASE_VERSION" arm "$RUNNER_TEMP/linux-bin/arm64/gately" dist
       - name: 打包 OpenWrt 安装包与 LuCI 插件（.ipk / .apk）
         run: |
           # 在固定摘要的 Alpine 容器中以 root 打包，使用其自带的 apk-tools v3 生成 OpenWrt 25.12 的 apk 包
           docker run --rm -v "$PWD:/w" -v "$RUNNER_TEMP/linux-bin:/bin-in:ro" -w /w \
             alpine:3.24@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6 \
-            sh -ec 'for arch in amd64 arm64 arm mipsle mips riscv64; do deploy/openwrt/build.sh "$1" "$arch" "/bin-in/$arch/gately" dist; done; deploy/openwrt/build-luci.sh "$1" dist' sh "$GITHUB_REF_NAME"
+            sh -ec 'for arch in amd64 arm64 arm mipsle mips riscv64; do deploy/openwrt/build.sh "$1" "$arch" "/bin-in/$arch/gately" dist; done; deploy/openwrt/build-luci.sh "$1" dist' sh "$RELEASE_VERSION"
           sudo chown -R "$(id -u):$(id -g)" dist
       - name: 生成 SBOM
         uses: anchore/sbom-action@v0
         with:
           path: .
           format: spdx-json
-          output-file: dist/gately_${{ github.ref_name }}_sbom.spdx.json
+          output-file: dist/gately_${{ env.RELEASE_VERSION }}_sbom.spdx.json
           upload-artifact: false
           upload-release-assets: false
       - name: 上传未签名产物
@@ -81,99 +111,8 @@ jobs:
           path: dist/
           retention-days: 3
 
-  # 用 Developer ID 证书签名 macOS 二进制并提交 Apple 公证，用户下载后 Gatekeeper 直接放行。
-  # 需要仓库 Secrets：MACOS_CERT_P12（Developer ID Application 证书 p12 的 base64）、MACOS_CERT_PASSWORD、
-  # APPLE_ID、APPLE_APP_PASSWORD（Apple ID 的 App 专用密码）、APPLE_TEAM_ID；未配置证书时跳过签名，原样发布
-  sign-macos:
-    needs: binaries
-    runs-on: macos-latest
-    permissions:
-      contents: read
-    env:
-      MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist-unsigned
-          path: dist
-      # 证书导入或公证失败（证书过期、Apple 服务故障、排队超时等）时不阻断发版：
-      # 两步都 continue-on-error，失败时 dist 中仍是未签名的原压缩包，照常上传并发布，同时留下警告
-      - name: 导入签名证书
-        id: import
-        if: env.MACOS_CERT_P12 != ''
-        continue-on-error: true
-        env:
-          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
-        run: |
-          KC="$RUNNER_TEMP/signing.keychain-db"
-          KCPASS=$(openssl rand -hex 16)
-          echo "$MACOS_CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
-          security create-keychain -p "$KCPASS" "$KC"
-          security set-keychain-settings -lut 21600 "$KC"
-          security unlock-keychain -p "$KCPASS" "$KC"
-          security import "$RUNNER_TEMP/cert.p12" -k "$KC" -P "$MACOS_CERT_PASSWORD" -T /usr/bin/codesign
-          # 允许 codesign 无交互使用私钥
-          security set-key-partition-list -S apple-tool:,apple: -s -k "$KCPASS" "$KC" >/dev/null
-          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
-          rm "$RUNNER_TEMP/cert.p12"
-          IDENTITY=$(security find-identity -v -p codesigning "$KC" | awk -F'"' '/Developer ID Application/ {print $2; exit}')
-          if [ -z "$IDENTITY" ]; then
-            echo "证书中没有 Developer ID Application 身份" >&2
-            exit 1
-          fi
-          echo "SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
-      - name: 签名并公证
-        id: sign
-        if: steps.import.outcome == 'success'
-        continue-on-error: true
-        env:
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          work="$RUNNER_TEMP/macos"
-          mkdir -p "$work/notarize"
-          for tgz in dist/gately_*_darwin_*.tar.gz; do
-            name=$(basename "$tgz" .tar.gz)
-            mkdir -p "$work/$name"
-            tar xzf "$tgz" -C "$work/$name"
-            # 开启 hardened runtime 并带可信时间戳，这是公证的前提
-            codesign --force --options runtime --timestamp --identifier cn.gately.gately --sign "$SIGN_IDENTITY" "$work/$name/gately"
-            codesign --verify --strict --verbose=2 "$work/$name/gately"
-            cp "$work/$name/gately" "$work/notarize/$name"
-          done
-          # 两个架构放进同一个 zip 一次提交公证，节省排队时间
-          ditto -c -k --keepParent "$work/notarize" "$work/notarize.zip"
-          # 公证结果为 Invalid 时 notarytool 以非零码退出，这里不让脚本立即终止，交给下面按 status 判断并打印公证日志
-          xcrun notarytool submit "$work/notarize.zip" --apple-id "$APPLE_ID" --password "$APPLE_APP_PASSWORD" --team-id "$APPLE_TEAM_ID" \
-            --wait --timeout 30m --output-format json > "$work/result.json" || true
-          cat "$work/result.json"
-          status=$(plutil -extract status raw "$work/result.json" || echo unknown)
-          if [ "$status" != "Accepted" ]; then
-            id=$(plutil -extract id raw "$work/result.json" || true)
-            [ -n "$id" ] && xcrun notarytool log "$id" --apple-id "$APPLE_ID" --password "$APPLE_APP_PASSWORD" --team-id "$APPLE_TEAM_ID"
-            exit 1
-          fi
-          # 命令行二进制无法装订公证票据，Gatekeeper 首次运行时在线查询；用重新打包后的文件替换原压缩包
-          for tgz in dist/gately_*_darwin_*.tar.gz; do
-            name=$(basename "$tgz" .tar.gz)
-            (cd "$work/$name" && COPYFILE_DISABLE=1 tar --no-xattrs -czf "$GITHUB_WORKSPACE/$tgz" gately LICENSE README.md)
-          done
-      - name: 签名失败时发布未签名的 macOS 产物
-        if: steps.import.outcome == 'failure' || steps.sign.outcome == 'failure'
-        run: echo "::warning title=macOS 未签名::macOS 签名或公证失败，本次 Release 中的 darwin 压缩包未签名，请查看上面的步骤日志"
-      - name: 上传 macOS 产物
-        uses: actions/upload-artifact@v4
-        with:
-          name: dist-macos
-          path: dist/gately_*_darwin_*.tar.gz
-          retention-days: 3
-      - name: 清理钥匙串
-        if: always() && env.MACOS_CERT_P12 != ''
-        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
-
   publish:
-    needs: sign-macos
+    needs: binaries
     runs-on: ubuntu-latest
     env:
       # Windows 代码签名证书，未配置时跳过；使用 jsign 签名，支持的证书存储类型见 https://ebourg.github.io/jsign/
@@ -187,11 +126,6 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: dist-unsigned
-          path: dist
-      - name: 替换为已签名的 macOS 产物
-        uses: actions/download-artifact@v4
-        with:
-          name: dist-macos
           path: dist
       - name: 签名 Windows 二进制
         if: env.WINDOWS_SIGN_STORETYPE != ''
@@ -235,6 +169,7 @@ jobs:
       # 需要仓库 Secrets：GATELY_SIGNING_KEY（tools/sign keygen 生成的 gately.key 的完整内容）与 GATELY_SIGNING_KEY_PASSWORD（其口令）。
       # 未配置时发布失败：v0.6.8 起的版本缺少 .minisig 时在线升级会拒绝安装（见 internal/app/upgrade.go 的 firstSignedRelease）
       - name: 签名校验和文件（minisign）
+        if: ${{ !inputs.dry_run && (github.event_name == 'push' || inputs.sign_release) }}
         env:
           GATELY_SIGNING_KEY: ${{ secrets.GATELY_SIGNING_KEY }}
           GATELY_SIGNING_KEY_PASSWORD: ${{ secrets.GATELY_SIGNING_KEY_PASSWORD }}
@@ -243,15 +178,18 @@ jobs:
             echo "::error title=checksums.txt 未签名::没有配置 GATELY_SIGNING_KEY；v0.6.8 起缺少 checksums.txt.minisig 的版本无法在线升级，已中止发布"
             exit 1
           fi
-          go run ./tools/sign sign -t "gately ${GITHUB_REF_NAME} checksums.txt $(date -u +%Y-%m-%dT%H:%M:%SZ)" dist/checksums.txt
+          go run ./tools/sign sign -t "gately ${RELEASE_VERSION} checksums.txt $(date -u +%Y-%m-%dT%H:%M:%SZ)" dist/checksums.txt
           # 用编进程序的受信公钥再验证一次：私钥与代码中的公钥不匹配时中止发布，避免发出在线升级一律拒绝的签名
           go run ./tools/sign verify dist/checksums.txt
       - uses: sigstore/cosign-installer@v3
+        if: ${{ !inputs.dry_run && (github.event_name == 'push' || inputs.sign_release) }}
       - name: 签名校验和文件（cosign 无密钥）
+        if: ${{ !inputs.dry_run && (github.event_name == 'push' || inputs.sign_release) }}
         run: |
           cd dist
           cosign sign-blob --yes --bundle checksums.txt.sigstore.json checksums.txt
       - name: 生成构建来源证明
+        if: ${{ !inputs.dry_run && (github.event_name == 'push' || inputs.sign_release) }}
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: |
@@ -260,60 +198,9 @@ jobs:
             dist/*.ipk
             dist/*.apk
       - uses: softprops/action-gh-release@v2
+        if: ${{ !inputs.dry_run }}
         with:
+          tag_name: ${{ env.RELEASE_VERSION }}
+          name: ${{ env.RELEASE_VERSION }}
           files: dist/*
 
-  image:
-    runs-on: ubuntu-latest
-    env:
-      # 仓库配置了 DOCKERHUB_USERNAME 与 DOCKERHUB_TOKEN（Docker Hub 访问令牌，需 Read & Write 权限）时，
-      # 镜像同时推送到 Docker Hub 的 <用户名>/gately（官方为 vanjayak/gately），与 GHCR 使用同一份多架构清单与签名；未配置时只推送 GHCR
-      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: 登录 Docker Hub
-        if: env.DOCKERHUB_USERNAME != ''
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: 生成镜像标签
-        id: tags
-        run: |
-          {
-            echo "list<<EOF"
-            echo "ghcr.io/${{ github.repository_owner }}/gately:${{ github.ref_name }}"
-            echo "ghcr.io/${{ github.repository_owner }}/gately:latest"
-            if [ -n "$DOCKERHUB_USERNAME" ]; then
-              echo "docker.io/$DOCKERHUB_USERNAME/gately:${{ github.ref_name }}"
-              echo "docker.io/$DOCKERHUB_USERNAME/gately:latest"
-            fi
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
-      - uses: sigstore/cosign-installer@v3
-      - uses: docker/build-push-action@v6
-        id: push
-        with:
-          context: .
-          # 在镜像仓库中附带 SBOM 与构建来源证明
-          sbom: true
-          provenance: mode=max
-          platforms: linux/amd64,linux/arm64,linux/arm/v7
-          push: true
-          build-args: |
-            VERSION=${{ github.ref_name }}
-            COMMIT=${{ github.sha }}
-          tags: ${{ steps.tags.outputs.list }}
-      - name: 签名镜像（cosign 无密钥）
-        run: |
-          cosign sign --yes ghcr.io/${{ github.repository_owner }}/gately@${{ steps.push.outputs.digest }}
-          if [ -n "$DOCKERHUB_USERNAME" ]; then
-            cosign sign --yes "docker.io/$DOCKERHUB_USERNAME/gately@${{ steps.push.outputs.digest }}"
-          fi

@@ -16,6 +16,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/wangwanjie/gately/internal/binstall"
 	"github.com/wangwanjie/gately/internal/config"
 	"github.com/wangwanjie/gately/internal/crud"
 	"github.com/wangwanjie/gately/internal/fsperm"
@@ -32,6 +33,8 @@ const (
 	TypeLocal  = "local"
 	TypeWebDAV = "webdav"
 	TypeSMB    = "smb"
+	// TypeRClone 通过 rclone mount 把远程 WebDAV 挂载为本地目录
+	TypeRClone = "rclone"
 )
 
 // Mount 是一个存储挂载点。
@@ -57,10 +60,16 @@ type Mount struct {
 	SkipVerify bool `json:"skipVerify"`
 	// Domain 是 SMB 认证所用的域或工作组，仅 smb 使用，通常留空
 	Domain string `json:"domain,omitempty"`
+
+	// MountPoint 是 rclone 把远程 WebDAV 挂载到的本地目录，如 /x
+	MountPoint string `json:"mountPoint,omitempty"`
+	// RCloneOptions 是 rclone mount 的常用选项与手工参数
+	RCloneOptions
 }
 
 type fileConfig struct {
-	Mounts []Mount `json:"mounts"`
+	Mounts  []Mount             `json:"mounts"`
+	Install rcloneInstallConfig `json:"install,omitempty"`
 }
 
 // Validate 校验并规范化挂载点。
@@ -72,6 +81,9 @@ func (mt *Mount) Validate() error {
 	if mt.Name == "" {
 		return errors.New("名称不能为空")
 	}
+	// 只有 rclone 类型保留这些字段；从 rclone 改为其他类型时不留下残留配置
+	mountPoint, opts := mt.MountPoint, mt.RCloneOptions
+	mt.MountPoint, mt.RCloneOptions = "", RCloneOptions{}
 	switch mt.Type {
 	case TypeLocal:
 		mt.Path = strings.TrimSpace(mt.Path)
@@ -112,6 +124,11 @@ func (mt *Mount) Validate() error {
 		mt.URL = (&url.URL{Scheme: "smb", Host: addr, Path: p}).String()
 		mt.Domain = strings.TrimSpace(mt.Domain)
 		mt.Path, mt.SkipVerify = "", false
+	case TypeRClone:
+		mt.MountPoint, mt.RCloneOptions = mountPoint, opts
+		if err := validateRClone(mt); err != nil {
+			return err
+		}
 	default:
 		return errors.New("存储类型无效")
 	}
@@ -135,13 +152,6 @@ func isWinAbs(p string) bool {
 	return len(p) > 2 && p[1] == ':' && (p[2] == '\\' || p[2] == '/')
 }
 
-// view 是输出结构，密码脱敏。
-func (mt *Mount) view() any {
-	v := *mt
-	v.Password = crud.Mask(v.Password)
-	return v
-}
-
 // Module 是存储模块。
 type Module struct {
 	mu       sync.Mutex
@@ -150,10 +160,23 @@ type Module struct {
 	cfg      fileConfig
 	backends map[string]backend
 	coll     *crud.Collection[Mount]
+
+	// rclone 按挂载点 key 保存托管进程；rcloneMu 串行化启动、重启与停止，避免并发交错
+	rcloneMu sync.Mutex
+	rclone   map[string]*rcloneRuntime
+	install  *binstall.Installer
+	// httpClient 返回下载 rclone 使用的 HTTP 客户端，由框架按“更新代理”设置注入
+	httpClient func() *http.Client
 }
 
 // New 创建模块。
-func New() *Module { return &Module{backends: map[string]backend{}} }
+func New() *Module {
+	return &Module{
+		backends:   map[string]backend{},
+		rclone:     map[string]*rcloneRuntime{},
+		httpClient: defaultHTTPClient,
+	}
+}
 
 // ID 实现 module.Module。
 func (m *Module) ID() string { return ID }
@@ -167,6 +190,7 @@ func (m *Module) Init(env module.Env) error {
 	if _, err := m.store.Load(ID, &m.cfg); err != nil {
 		return err
 	}
+	m.install = m.newRCloneInstaller()
 	m.coll = &crud.Collection[Mount]{
 		Mu:       &m.mu,
 		Items:    &m.cfg.Mounts,
@@ -177,11 +201,11 @@ func (m *Module) Init(env module.Env) error {
 		Validate: validate,
 		Merge:    func(old, updated *Mount) { crud.KeepSecret(old.Password, &updated.Password) },
 		Copy:     func(src, dst *Mount) { crud.KeepSecret(src.Password, &dst.Password) },
-		View:     func(mt *Mount) any { return mt.view() },
+		View:     m.viewLocked,
 		// 查看被脱敏的存储密码明文
 		Secrets: func(mt *Mount) map[string]string { return map[string]string{"password": mt.Password} },
-		Changed: m.dropBackend,
-		Removed: m.dropBackend,
+		Changed: func(key string) { go m.syncRClone(key) },
+		Removed: func(key string) { go m.syncRClone(key) },
 	}
 	// 升级前保存的挂载点没有经过上面的校验：目录是配置目录或位于其中的不再提供访问（见 open），这里提示用户修改；
 	// 包含配置目录的照常提供，配置目录被自动隐藏（见 localBackend），同样记一条说明
@@ -198,11 +222,25 @@ func (m *Module) Init(env module.Env) error {
 	return nil
 }
 
-// Start 实现 module.Module，存储模块没有常驻服务。
-func (m *Module) Start(context.Context) error { return nil }
+// Start 实现 module.Module，启动已启用的 rclone 挂载。
+func (m *Module) Start(context.Context) error {
+	m.mu.Lock()
+	keys := make([]string, 0, len(m.cfg.Mounts))
+	for _, mt := range m.cfg.Mounts {
+		if mt.Type == TypeRClone && mt.Enable {
+			keys = append(keys, mt.Key)
+		}
+	}
+	m.mu.Unlock()
+	for _, k := range keys {
+		m.syncRClone(k)
+	}
+	return nil
+}
 
 // Stop 实现 module.Module。
 func (m *Module) Stop() error {
+	m.stopAllRClone()
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	for k := range m.backends {
@@ -261,6 +299,25 @@ func (m *Module) open(key string, write bool) (backend, error) {
 		b, err = newLocal(mt.Path)
 	case TypeSMB:
 		b, err = newSMB(mt.URL, mt.Username, mt.Password, mt.Domain)
+	case TypeRClone:
+		// 挂载进程未就绪时按本地目录打开会看到空目录，明确报错提示用户检查 rclone 与 FUSE
+		rt := m.rclone[key]
+		if rt == nil {
+			return nil, errors.New("rclone 挂载尚未启动")
+		}
+		if rt.err != "" {
+			return nil, errors.New(rt.err)
+		}
+		if st := rt.sup.State(); !st.Running {
+			if reason := rcloneReadinessError(st); reason != "" {
+				return nil, errors.New(reason)
+			}
+			return nil, errors.New("rclone 挂载尚未就绪，请检查 rclone 安装与 FUSE 环境")
+		}
+		if err := fsperm.CheckExposable(mt.MountPoint); err != nil {
+			return nil, err
+		}
+		b, err = newLocal(mt.MountPoint)
 	default:
 		b, err = newDAV(mt.URL, mt.Username, mt.Password, mt.SkipVerify)
 	}
@@ -299,6 +356,7 @@ func (m *Module) guard(w http.ResponseWriter, key string, write bool) backend {
 // Routes 实现 module.Module。
 func (m *Module) Routes(r module.Router) {
 	m.coll.Register(r, "/mounts")
+	m.rcloneRoutes(r)
 
 	r.HandleFunc("GET /files/{key}/list", func(w http.ResponseWriter, req *http.Request) {
 		b := m.guard(w, req.PathValue("key"), false)

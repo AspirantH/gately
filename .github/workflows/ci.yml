@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
@@ -24,6 +25,8 @@ jobs:
           go-version-file: go.mod
       - name: 前端构建与类型检查
         run: cd web && pnpm install --frozen-lockfile && pnpm build
+      - name: 生成皮肤数据
+        run: node tools/panel-themes/gen.mjs
       - name: 前端单元测试
         run: cd web && pnpm test
       - name: 格式检查
@@ -47,7 +50,9 @@ jobs:
       - name: 交叉编译
         run: |
           for target in linux/amd64 linux/arm64 linux/arm linux/mipsle linux/mips linux/riscv64 windows/amd64 darwin/arm64 freebsd/amd64; do
-            GOOS=${target%/*} GOARCH=${target#*/} GOMIPS=softfloat CGO_ENABLED=0 go build -tags coraza.disabled_operators.validateSchema -o /dev/null ./cmd/gately
+            GOOS=${target%/*} GOARCH=${target#*/}
+            go run ./tools/embed-rclone "$GOOS" "$GOARCH"
+            GOOS=$GOOS GOARCH=$GOARCH GOMIPS=softfloat CGO_ENABLED=0 go build -tags coraza.disabled_operators.validateSchema -o /dev/null ./cmd/gately
           done
       - name: 定制构建编译检查（build tag 组合）
         run: |

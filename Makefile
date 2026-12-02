@@ -18,6 +18,10 @@ web:
 build:
 	CGO_ENABLED=0 go build -trimpath -tags "$(GO_TAGS)" -ldflags "$(LDFLAGS)" -o bin/gately ./cmd/gately
 
+# 按目标平台编译精简 rclone 并写入 go:embed 文件；交叉编译时用 GOOS/GOARCH/GOARM 覆盖
+embed-rclone:
+	go run ./tools/embed-rclone $(GOOS) $(GOARCH) $(GOARM)
+
 test:
 	go test -race ./...
 

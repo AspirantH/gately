@@ -26,7 +26,8 @@
 import { reactive } from 'vue'
 import { api } from '../api'
 
-// LocalMount 是可以选作文件服务目录的存储挂载点：只有本地目录（local）有本机路径，远程 WebDAV 与 SMB 挂载不能作为共享目录
+// LocalMount 是可以选作文件服务目录的存储挂载点：本地目录（local）与 rclone 挂载（rclone）都有本机路径，
+// 远程 WebDAV 与 SMB 挂载不能作为共享目录
 export interface LocalMount {
   key: string
   name: string
@@ -37,6 +38,7 @@ export interface LocalMount {
 interface StorageMount extends LocalMount {
   type: string
   enable: boolean
+  mountPoint?: string
 }
 
 // 同一页面上多个选择器共用一份挂载点列表，首次显示时读取，展开下拉时刷新；
@@ -48,7 +50,13 @@ function load(): Promise<void> {
   loading ??= api
     .get<StorageMount[] | null>('/api/storage/mounts')
     .then((list) => {
-      state.mounts = (list ?? []).filter((m) => m.type === 'local' && m.enable && m.path).map((m) => ({ key: m.key, name: m.name, path: m.path, readOnly: !!m.readOnly }))
+      state.mounts = (list ?? [])
+        .filter((m) => (m.type === 'local' || m.type === 'rclone') && m.enable)
+        .map((m) => {
+          const path = m.type === 'rclone' ? m.mountPoint ?? '' : m.path
+          return { key: m.key, name: m.name, path, readOnly: !!m.readOnly }
+        })
+        .filter((m) => m.path)
       state.available = true
     })
     .catch(() => {

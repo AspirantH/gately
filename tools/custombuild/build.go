@@ -85,6 +85,10 @@ func build(r resolved, version, out string, skipWeb bool) error {
 		}
 		bin := filepath.Join(binDir, exe)
 		fmt.Printf("编译 %s（%s/%s）\n", t.ID, t.GOOS, t.GOARCH)
+		// 先按目标平台编译精简 rclone 写入内嵌资源，再编译 Gately
+		if err := run(".", nil, "go", "run", "./tools/embed-rclone", t.GOOS, t.GOARCH); err != nil {
+			return err
+		}
 		// mips 路由器大多没有硬件浮点，使用软浮点以免运行时报非法指令（与发布流程一致）
 		env := []string{"GOOS=" + t.GOOS, "GOARCH=" + t.GOARCH, "GOMIPS=softfloat", "CGO_ENABLED=0"}
 		if err := run(".", env, "go", "build", "-trimpath", "-tags", goTags(r.Tags), "-ldflags", ldflags, "-o", bin, "./cmd/gately"); err != nil {

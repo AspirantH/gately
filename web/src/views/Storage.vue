@@ -11,16 +11,18 @@
         <EntityCard v-bind="bind" :class="{ active: m.key === current?.key }" :compact="compact || sorting">
           <template #lead>
             <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
-            <div v-else class="mt-icon"><component :is="m.type === 'local' ? Folder : m.type === 'smb' ? Server : Cloud" :size="18" /></div>
+            <div v-else class="mt-icon"><component :is="m.type === 'local' ? Folder : m.type === 'smb' ? Server : m.type === 'rclone' ? HardDrive : Cloud" :size="18" /></div>
           </template>
           <template #title>{{ m.name }}</template>
           <template v-if="m.remark" #sub>{{ m.remark }}</template>
           <template #status>
             <StatusBadge v-if="!m.enable" type="off" :text="t('common.disabled')" />
+            <StatusBadge v-else-if="m.type === 'rclone' && m.rclone && !m.rclone.running" type="error" :text="t('storage.rcloneNotRunning')" />
             <StatusBadge v-else-if="m.readOnly" type="info" :text="t('storage.readOnly')" />
             <StatusBadge v-else type="running" :text="t('storage.readWrite')" />
           </template>
-          <Field :label="m.type === 'local' ? t('storage.localDir') : m.type === 'smb' ? 'SMB' : 'WebDAV'" mono>{{ m.type === 'local' ? m.path : m.url }}</Field>
+          <Field :label="m.type === 'local' || m.type === 'rclone' ? t('storage.mountPoint') : t('storage.url')" mono>{{ m.type === 'local' ? m.path : m.type === 'rclone' ? m.mountPoint : m.url }}</Field>
+          <Field v-if="m.type === 'rclone'" :label="t('storage.remoteWebdav')" mono>{{ m.url }}</Field>
           <template v-if="sorting" #actions>
             <SortMoves :gl="gl" :it="it" />
           </template>
@@ -91,22 +93,158 @@
       </div>
     </div>
 
+    <ProgramInstall base="/api/storage" :title="t('storage.rcloneInstall')" @changed="load" />
+    <div class="g-card rclone-bin">
+      <div class="g-card-head"><div class="g-card-title"><Package :size="16" />{{ t('storage.rcloneBinary') }}</div></div>
+      <div class="g-card-body">
+        <el-form label-width="110px" :label-position="labelPosition">
+          <el-form-item :label="t('storage.rcloneBinary')">
+            <el-input v-model="rcloneBinary" class="mono" placeholder="/usr/bin/rclone" />
+            <div class="form-help">{{ t('storage.rcloneBinaryHelp') }}</div>
+          </el-form-item>
+        </el-form>
+        <el-button type="primary" size="small" :icon="Save" @click="saveRCloneBinary">{{ t('common.save') }}</el-button>
+      </div>
+    </div>
+
     <el-dialog v-model="editorVisible" :title="editing.key ? t('storage.editMount') : t('storage.addMount')" width="540px" :fullscreen="isMobile">
       <CopyHint :from="copyFrom" secrets />
       <el-form :model="editing" label-width="110px" :label-position="labelPosition">
         <el-form-item :label="t('common.name')"><el-input v-model="editing.name" /></el-form-item>
         <GroupInput v-model="editing.group" :groups="gl.groupNames.value" />
         <el-form-item :label="t('storage.type')">
-          <el-radio-group v-model="editing.type">
+          <el-radio-group v-model="editing.type" @change="onTypeChange">
             <el-radio-button value="local">{{ t('storage.localDir') }}</el-radio-button>
             <el-radio-button value="webdav">{{ t('storage.remoteWebdav') }}</el-radio-button>
             <el-radio-button value="smb">{{ t('storage.remoteSmb') }}</el-radio-button>
+            <el-radio-button value="rclone">rclone</el-radio-button>
           </el-radio-group>
         </el-form-item>
         <el-form-item v-if="editing.type === 'local'" :label="t('storage.dir')">
           <el-input v-model="editing.path" class="mono" placeholder="/data/share" />
           <ConfigDirHint :paths="[editing.path]" />
         </el-form-item>
+        <template v-else-if="editing.type === 'rclone'">
+          <el-form-item><template #label>{{ t('storage.url') }} <FieldTip :content="t('storage.urlTip')" /></template>
+            <el-input v-model="editing.url" class="mono" placeholder="https://10.0.0.1:8888/dav" />
+          </el-form-item>
+          <el-row :gutter="12">
+            <el-col :span="12">
+              <el-form-item><template #label>{{ t('storage.vendor') }} <FieldTip :content="t('storage.vendorTip')" /></template>
+                <el-select v-model="editing.vendor" class="w-full">
+                  <el-option v-for="v in ['other', 'nextcloud', 'owncloud', 'sharepoint']" :key="v" :label="v" :value="v" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item><template #label>{{ t('storage.rootPath') }} <FieldTip :content="t('storage.rootPathTip')" /></template>
+                <el-input v-model="editing.rootPath" class="mono" placeholder="可选，远端子目录" />
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-form-item><template #label>{{ t('storage.username') }} <FieldTip :content="t('storage.usernameTip')" /></template><el-input v-model="editing.username" /></el-form-item>
+          <el-form-item><template #label>{{ t('storage.password') }} <FieldTip :content="t('storage.passwordTip')" /></template><SecretInput v-model="editing.password" :reveal="secretOf(secretKey && `/api/storage/mounts/${secretKey}/secrets`, 'password')" /></el-form-item>
+          <el-form-item><template #label>{{ t('storage.skipVerify') }} <FieldTip :content="t('storage.skipVerifyTip')" /></template>
+            <el-switch v-model="editing.skipVerify" />
+            <span class="help">{{ t('storage.skipVerifyHelp') }}</span>
+          </el-form-item>
+          <el-form-item><template #label>{{ t('storage.mountPoint') }} <FieldTip :content="t('storage.mountPointTip')" /></template>
+            <el-input v-model="editing.mountPoint" class="mono" placeholder="/alist" />
+            <div class="form-help">{{ t('storage.mountPointHelp') }}</div>
+            <ConfigDirHint :paths="[editing.mountPoint || '']" />
+          </el-form-item>
+
+          <el-collapse v-model="rcloneOpenGroups" class="rclone-collapse">
+            <el-collapse-item name="webdav" :title="t('storage.rcloneWebdavAdvanced')">
+              <el-form-item><template #label>{{ t('storage.bearerToken') }} <FieldTip :content="t('storage.bearerTokenTip')" /></template><el-input v-model="editing.bearerToken" class="mono" /></el-form-item>
+              <el-form-item><template #label>{{ t('storage.bearerTokenCommand') }} <FieldTip :content="t('storage.bearerTokenCommandTip')" /></template><el-input v-model="editing.bearerTokenCommand" class="mono" /></el-form-item>
+              <el-form-item><template #label>{{ t('storage.headers') }} <FieldTip :content="t('storage.headersTip')" /></template><el-input v-model="editing.headers" class="mono" placeholder="key,value,key,value" /></el-form-item>
+              <el-row :gutter="12">
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.encoding') }} <FieldTip :content="t('storage.encodingTip')" /></template><el-input v-model="editing.encoding" class="mono" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.pacerMinSleep') }} <FieldTip :content="t('storage.pacerMinSleepTip')" /></template><el-input v-model="editing.pacerMinSleep" class="mono" placeholder="10ms" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.chunkSize') }} <FieldTip :content="t('storage.chunkSizeTip')" /></template><el-input v-model="editing.chunkSize" class="mono" placeholder="10485760" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.unixSocket') }} <FieldTip :content="t('storage.unixSocketTip')" /></template><el-input v-model="editing.unixSocket" class="mono" placeholder="/run/webdav.sock" /></el-form-item></el-col>
+              </el-row>
+            </el-collapse-item>
+
+            <el-collapse-item name="cache" :title="t('storage.rcloneCache')">
+              <el-row :gutter="12">
+                <el-col :span="12">
+                  <el-form-item><template #label>{{ t('storage.vfsCacheMode') }} <FieldTip :content="t('storage.vfsCacheModeTip')" /></template>
+                    <el-select v-model="editing.vfsCacheMode" class="w-full">
+                      <el-option v-for="mode in ['writes', 'minimal', 'full', 'off']" :key="mode" :label="mode" :value="mode" />
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.vfsCacheMaxSize') }} <FieldTip :content="t('storage.vfsCacheMaxSizeTip')" /></template><el-input v-model="editing.vfsCacheMaxSize" class="mono" placeholder="如 4G，留空不限" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.vfsCacheMaxAge') }} <FieldTip :content="t('storage.vfsCacheMaxAgeTip')" /></template><el-input v-model="editing.vfsCacheMaxAge" class="mono" placeholder="3600s" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.vfsCacheMinFree') }} <FieldTip :content="t('storage.vfsCacheMinFreeTip')" /></template><el-input v-model="editing.vfsCacheMinFree" class="mono" placeholder="如 1G" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.dirCacheTime') }} <FieldTip :content="t('storage.dirCacheTimeTip')" /></template><el-input v-model="editing.dirCacheTime" class="mono" placeholder="100s" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.pollInterval') }} <FieldTip :content="t('storage.pollIntervalTip')" /></template><el-input v-model="editing.pollInterval" class="mono" placeholder="20s" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.readChunkSize') }} <FieldTip :content="t('storage.readChunkSizeTip')" /></template><el-input v-model="editing.readChunkSize" class="mono" placeholder="128M" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.readChunkSizeMax') }} <FieldTip :content="t('storage.readChunkSizeMaxTip')" /></template><el-input v-model="editing.readChunkSizeMax" class="mono" placeholder="off / -1" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.readChunkStreams') }} <FieldTip :content="t('storage.readChunkStreamsTip')" /></template><el-input v-model="editing.readChunkStreams" class="mono" placeholder="0" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.readAhead') }} <FieldTip :content="t('storage.readAheadTip')" /></template><el-input v-model="editing.readAhead" class="mono" placeholder="1M" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.writeBack') }} <FieldTip :content="t('storage.writeBackTip')" /></template><el-input v-model="editing.writeBack" class="mono" placeholder="5s" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.retries') }} <FieldTip :content="t('storage.retriesTip')" /></template><el-input-number v-model="editing.retries" :min="0" :max="999" class="w-full" /></el-form-item></el-col>
+              </el-row>
+              <el-form-item label-width="0" class="rclone-flags">
+                <el-checkbox v-model="editing.vfsUsedIsSize">{{ t('storage.vfsUsedIsSize') }} <FieldTip :content="t('storage.vfsUsedIsSizeTip')" /></el-checkbox>
+                <el-checkbox v-model="editing.vfsLinks">{{ t('storage.vfsLinks') }} <FieldTip :content="t('storage.vfsLinksTip')" /></el-checkbox>
+              </el-form-item>
+            </el-collapse-item>
+
+            <el-collapse-item name="fuse" :title="t('storage.rcloneFuse')">
+              <el-row :gutter="12">
+                <el-col :span="12"><el-form-item><template #label>UID <FieldTip :content="t('storage.uidTip')" /></template><el-input v-model="editing.uid" class="mono" placeholder="0" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>GID <FieldTip :content="t('storage.gidTip')" /></template><el-input v-model="editing.gid" class="mono" placeholder="0" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.umask') }} <FieldTip :content="t('storage.umaskTip')" /></template><el-input v-model="editing.umask" class="mono" placeholder="022" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.dirPerms') }} <FieldTip :content="t('storage.dirPermsTip')" /></template><el-input v-model="editing.dirPerms" class="mono" placeholder="0777" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.filePerms') }} <FieldTip :content="t('storage.filePermsTip')" /></template><el-input v-model="editing.filePerms" class="mono" placeholder="0666" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.maxReadahead') }} <FieldTip :content="t('storage.maxReadaheadTip')" /></template><el-input v-model="editing.maxReadahead" class="mono" placeholder="128K" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.devName') }} <FieldTip :content="t('storage.devNameTip')" /></template><el-input v-model="editing.devName" class="mono" :placeholder="t('storage.devNamePlaceholder')" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.volName') }} <FieldTip :content="t('storage.volNameTip')" /></template><el-input v-model="editing.volName" class="mono" :placeholder="t('storage.volNamePlaceholder')" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.attrTimeout') }} <FieldTip :content="t('storage.attrTimeoutTip')" /></template><el-input v-model="editing.attrTimeout" class="mono" placeholder="1s" /></el-form-item></el-col>
+                <el-col :span="12">
+                  <el-form-item><template #label>{{ t('storage.asyncRead') }} <FieldTip :content="t('storage.asyncReadTip')" /></template>
+                    <el-select v-model="editing.asyncRead" class="w-full">
+                      <el-option :label="t('storage.rcloneDefault')" value="" />
+                      <el-option label="true" value="true" />
+                      <el-option label="false" value="false" />
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <el-form-item label-width="0" class="rclone-flags">
+                <el-checkbox v-model="editing.allowOther">{{ t('storage.allowOther') }} <FieldTip :content="t('storage.allowOtherTip')" /></el-checkbox>
+                <el-checkbox v-model="editing.allowNonEmpty">{{ t('storage.allowNonEmpty') }} <FieldTip :content="t('storage.allowNonEmptyTip')" /></el-checkbox>
+                <el-checkbox v-model="editing.allowRoot">{{ t('storage.allowRoot') }} <FieldTip :content="t('storage.allowRootTip')" /></el-checkbox>
+                <el-checkbox v-model="editing.defaultPermissions">{{ t('storage.defaultPermissions') }} <FieldTip :content="t('storage.defaultPermissionsTip')" /></el-checkbox>
+                <el-checkbox v-model="editing.writebackCache">{{ t('storage.writebackCache') }} <FieldTip :content="t('storage.writebackCacheTip')" /></el-checkbox>
+                <el-checkbox v-model="editing.directIO">{{ t('storage.directIO') }} <FieldTip :content="t('storage.directIOTip')" /></el-checkbox>
+                <el-checkbox v-model="editing.caseInsensitive">{{ t('storage.caseInsensitive') }} <FieldTip :content="t('storage.caseInsensitiveTip')" /></el-checkbox>
+                <el-checkbox v-model="editing.debugFUSE">{{ t('storage.debugFUSE') }} <FieldTip :content="t('storage.debugFUSETip')" /></el-checkbox>
+              </el-form-item>
+            </el-collapse-item>
+
+            <el-collapse-item name="other" :title="t('storage.rcloneOther')">
+              <el-row :gutter="12">
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.timeout') }} <FieldTip :content="t('storage.timeoutTip')" /></template><el-input v-model="editing.timeout" class="mono" placeholder="1m" /></el-form-item></el-col>
+              </el-row>
+              <el-form-item label-width="0" class="rclone-flags">
+                <el-checkbox v-model="editing.noChecksum">{{ t('storage.noChecksum') }} <FieldTip :content="t('storage.noChecksumTip')" /></el-checkbox>
+                <el-checkbox v-model="editing.noSeek">{{ t('storage.noSeek') }} <FieldTip :content="t('storage.noSeekTip')" /></el-checkbox>
+                <el-checkbox v-model="editing.noModTime">{{ t('storage.noModTime') }} <FieldTip :content="t('storage.noModTimeTip')" /></el-checkbox>
+              </el-form-item>
+              <el-form-item><template #label>{{ t('storage.extraArgs') }} <FieldTip :content="t('storage.extraArgsTip')" /></template>
+                <el-input v-model="editing.extraArgs" class="mono" placeholder="--bwlimit 1M --no-traverse" />
+                <div class="form-help">{{ t('storage.extraArgsHelp') }}</div>
+              </el-form-item>
+            </el-collapse-item>
+          </el-collapse>
+          <el-alert v-if="editing.rclone?.error" type="error" :title="editing.rclone.error" :closable="false" show-icon />
+          <el-alert v-if="editing.rclone?.lastExit && editing.rclone.lastExit !== '正常退出'" type="warning" :title="editing.rclone.lastExit" :closable="false" show-icon />
+        </template>
         <template v-else>
           <el-form-item :label="t('storage.url')">
             <el-input v-model="editing.url" class="mono" :placeholder="editing.type === 'smb' ? 'smb://192.168.1.10/share' : 'https://nas.example.com:5006/dav'" />
@@ -139,10 +277,11 @@
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { Cloud, CopyPlus, Download, File, Folder, FolderOpen, FolderPlus, HardDrive, Pencil, Plus, RefreshCw, Server, Trash2, Upload } from 'lucide-vue-next'
+import { Cloud, CopyPlus, Download, File, Folder, FolderOpen, FolderPlus, HardDrive, Package, Pencil, Plus, RefreshCw, Save, Server, Trash2, Upload } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import SecretInput from '../components/SecretInput.vue'
 import ConfigDirHint from '../components/ConfigDirHint.vue'
+import FieldTip from '../components/FieldTip.vue'
 import { secretOf } from '../secrets'
 import PageHeader from '../components/PageHeader.vue'
 import ListPager from '../components/ListPager.vue'
@@ -159,6 +298,7 @@ import { useCompactView } from '../composables/useCompactView'
 import Field from '../components/Field.vue'
 import StatusBadge from '../components/StatusBadge.vue'
 import CopyHint from '../components/CopyHint.vue'
+import ProgramInstall from '../components/ProgramInstall.vue'
 import { createItem, uniqueName, type CopySource } from '../copyDraft'
 import { useFormLayout } from '../composables/useIsMobile'
 
@@ -167,7 +307,7 @@ interface Mount {
   name: string
   // group 为列表中的分组名称，只影响展示，留空为未分组
   group?: string
-  type: 'local' | 'webdav' | 'smb'
+  type: 'local' | 'webdav' | 'smb' | 'rclone'
   remark: string
   enable: boolean
   readOnly: boolean
@@ -178,6 +318,55 @@ interface Mount {
   skipVerify: boolean
   // SMB 认证所用的域或工作组，仅 smb 类型使用
   domain?: string
+  // rclone 挂载点与 mount 选项
+  mountPoint?: string
+  vendor?: string
+  rootPath?: string
+  bearerToken?: string
+  bearerTokenCommand?: string
+  encoding?: string
+  headers?: string
+  pacerMinSleep?: string
+  chunkSize?: string
+  unixSocket?: string
+  vfsCacheMode?: string
+  vfsCacheMaxSize?: string
+  vfsCacheMaxAge?: string
+  vfsCacheMinFree?: string
+  dirCacheTime?: string
+  pollInterval?: string
+  readChunkSize?: string
+  readChunkSizeMax?: string
+  readChunkStreams?: string
+  readAhead?: string
+  writeBack?: string
+  vfsUsedIsSize?: boolean
+  vfsLinks?: boolean
+  uid?: string
+  gid?: string
+  umask?: string
+  dirPerms?: string
+  filePerms?: string
+  allowOther?: boolean
+  allowNonEmpty?: boolean
+  allowRoot?: boolean
+  defaultPermissions?: boolean
+  writebackCache?: boolean
+  directIO?: boolean
+  asyncRead?: string
+  debugFUSE?: boolean
+  caseInsensitive?: boolean
+  maxReadahead?: string
+  volName?: string
+  devName?: string
+  timeout?: string
+  attrTimeout?: string
+  retries?: number
+  noChecksum?: boolean
+  noSeek?: boolean
+  noModTime?: boolean
+  extraArgs?: string
+  rclone?: { running: boolean; pid?: number; restarts: number; error?: string; lastExit?: string }
 }
 interface Entry {
   name: string
@@ -198,8 +387,12 @@ const gl = useGroupedList<Mount>({
   items: () => mounts.value,
   base: '/api/storage/mounts',
   reload: load,
-  matches: (m, q) => [m.name, m.group ?? '', m.remark, m.path, m.url].join('\n').toLowerCase().includes(q),
+  matches: (m, q) => [m.name, m.group ?? '', m.remark, m.path, m.url, m.mountPoint ?? ''].join('\n').toLowerCase().includes(q),
 })
+// rclone 可执行文件路径（全局配置，所有 rclone 挂载共用）
+const rcloneBinary = ref('')
+// 编辑框中默认展开的高级分组
+const rcloneOpenGroups = ref<string[]>(['cache'])
 const editorVisible = ref(false)
 const editing = ref<Mount>(empty())
 // 复制条目时的模板，普通新增与编辑时为 null
@@ -218,8 +411,78 @@ const fileInput = ref<HTMLInputElement>()
 const filePager = usePager(() => entries.value, { storageKey: 'storage.files', resetOn: [cwd, () => current.value?.key] })
 const browserCard = ref<HTMLElement | null>(null)
 
+// rclone 挂载的默认值，参考 Lucky wanji 的 rclone 配置
+function rcloneDefaults() {
+  return {
+    mountPoint: '/x',
+    vendor: 'other',
+    rootPath: '',
+    bearerToken: '',
+    bearerTokenCommand: '',
+    encoding: '',
+    headers: '',
+    pacerMinSleep: '',
+    chunkSize: '',
+    unixSocket: '',
+    vfsCacheMode: 'writes',
+    vfsCacheMaxSize: '',
+    vfsCacheMaxAge: '3600s',
+    vfsCacheMinFree: '',
+    dirCacheTime: '100s',
+    pollInterval: '20s',
+    readChunkSize: '128M',
+    readChunkSizeMax: '',
+    readChunkStreams: '',
+    readAhead: '',
+    writeBack: '5s',
+    vfsUsedIsSize: false,
+    vfsLinks: false,
+    uid: '0',
+    gid: '0',
+    umask: '022',
+    dirPerms: '0777',
+    filePerms: '0666',
+    allowOther: true,
+    allowNonEmpty: false,
+    allowRoot: false,
+    defaultPermissions: false,
+    writebackCache: false,
+    directIO: false,
+    asyncRead: '',
+    debugFUSE: false,
+    caseInsensitive: false,
+    maxReadahead: '128K',
+    devName: '',
+    volName: '',
+    timeout: '1m',
+    attrTimeout: '1s',
+    retries: 3,
+    noChecksum: false,
+    noSeek: false,
+    noModTime: false,
+    extraArgs: '',
+  }
+}
+
+function applyRCloneDefaults(m: Mount) {
+  const d = rcloneDefaults() as Partial<Mount>
+  for (const [k, v] of Object.entries(d)) {
+    const cur = (m as unknown as Record<string, unknown>)[k]
+    // 只补未设置的字段，保留用户显式填的 0 / false
+    if (cur === undefined || cur === '') (m as unknown as Record<string, unknown>)[k] = v
+  }
+}
+
+function onTypeChange() {
+  if (editing.value.type === 'rclone') applyRCloneDefaults(editing.value)
+}
+
 function empty(): Mount {
-  return { name: '', type: 'local', remark: '', enable: true, readOnly: false, path: '', url: '', username: '', password: '', skipVerify: false, domain: '' }
+  return {
+    name: '', type: 'local', remark: '', enable: true, readOnly: false,
+    path: '', url: '', username: '', password: '', skipVerify: false, domain: '',
+    ...rcloneDefaults(),
+  }
 }
 
 const crumbs = computed(() => {
@@ -267,6 +530,25 @@ async function load() {
   }
 }
 
+async function loadRCloneBinary() {
+  try {
+    const v = await api.get<{ binary: string }>('/api/storage/rclone')
+    rcloneBinary.value = v.binary ?? ''
+  } catch {
+    // 模块未启用或无权访问时保持为空
+  }
+}
+
+async function saveRCloneBinary() {
+  try {
+    await api.put('/api/storage/rclone', { binary: rcloneBinary.value })
+    ElMessage.success(t('common.saved'))
+    await load()
+  } catch (e) {
+    ElMessage.error((e as Error).message)
+  }
+}
+
 // openEditor 打开编辑框：copy 为 true 时以 m 为模板新建副本
 function openEditor(m?: Mount, copy = false) {
   editing.value = m ? JSON.parse(JSON.stringify(m)) : empty()
@@ -281,7 +563,11 @@ function openEditor(m?: Mount, copy = false) {
 
 async function save() {
   try {
-    const { key, ...body } = editing.value
+    const { key } = editing.value
+    const body = { ...editing.value }
+    delete body.key
+    // rclone 运行状态由后端生成，不随配置提交
+    delete body.rclone
     if (key) {
       await api.put(`/api/storage/mounts/${key}`, body)
     } else {
@@ -419,7 +705,10 @@ async function del(e: Entry) {
   }
 }
 
-onMounted(load)
+onMounted(() => {
+  void load()
+  void loadRCloneBinary()
+})
 </script>
 
 <style scoped>
@@ -462,7 +751,34 @@ onMounted(load)
   outline: 2px solid var(--el-color-primary);
   outline-offset: -2px;
 }
+.rclone-options {
+  width: 100%;
+  row-gap: 8px;
+}
+.rclone-collapse {
+  width: 100%;
+  margin-bottom: 12px;
+}
+.rclone-collapse :deep(.el-collapse-item__content) {
+  padding-bottom: 12px;
+}
+.rclone-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+.w-full {
+  width: 100%;
+}
+.rclone-bin {
+  margin-top: 16px;
+}
 @media (max-width: 767.98px) {
+  .rclone-options :deep(.el-col),
+  .rclone-collapse :deep(.el-col) {
+    width: 100%;
+    max-width: 100%;
+  }
   :deep(.hide-sm) {
     display: none;
   }

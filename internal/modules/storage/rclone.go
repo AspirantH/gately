@@ -1,0 +1,627 @@
+package storage
+
+import (
+	"crypto/aes"
+	"crypto/cipher"
+	"crypto/rand"
+	"encoding/base64"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+
+	"github.com/wangwanjie/gately/internal/binstall"
+	"github.com/wangwanjie/gately/internal/crud"
+	"github.com/wangwanjie/gately/internal/fsperm"
+	"github.com/wangwanjie/gately/internal/httpx"
+	"github.com/wangwanjie/gately/internal/module"
+	"github.com/wangwanjie/gately/internal/outbound"
+	"github.com/wangwanjie/gately/internal/proc"
+)
+
+// rcloneInstallConfig 是 rclone 可执行程序的共用配置。
+type rcloneInstallConfig struct {
+	// Binary 为自定义可执行文件路径，留空时依次查找配置目录下的 bin/rclone 与 PATH
+	Binary string `json:"binary,omitempty"`
+	// Proxy 为下载 rclone 时使用的代理，留空时沿用全局“更新代理”
+	Proxy string `json:"proxy,omitempty"`
+}
+
+// RCloneOptions 是 rclone mount 的常用选项，按用途分组。
+// 留空的项使用 rclone 自带默认值；其他未列出的参数可在 ExtraArgs 中手工填写，原样追加到命令行。
+type RCloneOptions struct {
+	// WebDAV 远端：厂商预设与协议兼容参数
+	Vendor             string `json:"vendor,omitempty"`
+	RootPath           string `json:"rootPath,omitempty"`
+	BearerToken        string `json:"bearerToken,omitempty"`
+	BearerTokenCommand string `json:"bearerTokenCommand,omitempty"`
+	Encoding           string `json:"encoding,omitempty"`
+	Headers            string `json:"headers,omitempty"`
+	PacerMinSleep      string `json:"pacerMinSleep,omitempty"`
+	ChunkSize          string `json:"chunkSize,omitempty"`
+	UnixSocket         string `json:"unixSocket,omitempty"`
+	// 缓存与 VFS
+	VFSCacheMode     string `json:"vfsCacheMode,omitempty"`
+	VFSCacheMaxSize  string `json:"vfsCacheMaxSize,omitempty"`
+	VFSCacheMaxAge   string `json:"vfsCacheMaxAge,omitempty"`
+	VFSCacheMinFree  string `json:"vfsCacheMinFree,omitempty"`
+	DirCacheTime     string `json:"dirCacheTime,omitempty"`
+	PollInterval     string `json:"pollInterval,omitempty"`
+	ReadChunkSize    string `json:"readChunkSize,omitempty"`
+	ReadChunkSizeMax string `json:"readChunkSizeMax,omitempty"`
+	ReadChunkStreams string `json:"readChunkStreams,omitempty"`
+	ReadAhead        string `json:"readAhead,omitempty"`
+	WriteBack        string `json:"writeBack,omitempty"`
+	VFSUsedIsSize    bool   `json:"vfsUsedIsSize,omitempty"`
+	VFSLinks         bool   `json:"vfsLinks,omitempty"`
+	// 权限与 FUSE
+	UID                string `json:"uid,omitempty"`
+	GID                string `json:"gid,omitempty"`
+	Umask              string `json:"umask,omitempty"`
+	DirPerms           string `json:"dirPerms,omitempty"`
+	FilePerms          string `json:"filePerms,omitempty"`
+	AllowOther         bool   `json:"allowOther,omitempty"`
+	AllowNonEmpty      bool   `json:"allowNonEmpty,omitempty"`
+	AllowRoot          bool   `json:"allowRoot,omitempty"`
+	DefaultPermissions bool   `json:"defaultPermissions,omitempty"`
+	WritebackCache     bool   `json:"writebackCache,omitempty"`
+	DirectIO           bool   `json:"directIO,omitempty"`
+	AsyncRead          string `json:"asyncRead,omitempty"`
+	DebugFUSE          bool   `json:"debugFUSE,omitempty"`
+	CaseInsensitive    bool   `json:"caseInsensitive,omitempty"`
+	MaxReadahead       string `json:"maxReadahead,omitempty"`
+	VolName            string `json:"volName,omitempty"`
+	// DevName 是 Linux FUSE 的文件系统名（mount/df 中显示）；留空时取挂载点的最后一段。
+	// rclone 在 Linux 用 --devname 作为 FUSE FSName，--volname 仅在 Windows/macOS 生效。
+	DevName string `json:"devName,omitempty"`
+	// 超时、重试与其它开关
+	Timeout     string `json:"timeout,omitempty"`
+	AttrTimeout string `json:"attrTimeout,omitempty"`
+	Retries     int    `json:"retries,omitempty"`
+	NoChecksum  bool   `json:"noChecksum,omitempty"`
+	NoSeek      bool   `json:"noSeek,omitempty"`
+	NoModTime   bool   `json:"noModTime,omitempty"`
+	ExtraArgs   string `json:"extraArgs,omitempty"`
+}
+
+// rcloneRuntime 是一个 rclone 挂载点的运行时信息。
+type rcloneRuntime struct {
+	sup *proc.Supervisor
+	// err 保存配置或可执行文件路径错误；进程自身退出由 Supervisor 自动重启并记录
+	err string
+}
+
+// rcloneView 是列表接口中附加的 rclone 运行状态。
+type rcloneView struct {
+	Running  bool   `json:"running"`
+	PID      int    `json:"pid,omitempty"`
+	Restarts int    `json:"restarts"`
+	Error    string `json:"error,omitempty"`
+	// LastExit 是 mount 进程最近一次退出的原因，启动失败时用于区分配置错误与 FUSE 问题
+	LastExit string `json:"lastExit,omitempty"`
+}
+
+// rcloneReadinessError 返回挂载点未就绪的具体原因；进程启动后立即退出时
+// Error 为空而原因记录在 LastExit，直接返回通用提示会掩盖真实错误。
+func rcloneReadinessError(st proc.State) string {
+	if st.Error != "" {
+		return st.Error
+	}
+	if st.LastExit != "" && st.LastExit != "正常退出" {
+		return st.LastExit
+	}
+	return ""
+}
+
+// mountView 在挂载点配置之外附带只读的运行状态。
+type mountView struct {
+	*Mount
+	RClone *rcloneView `json:"rclone,omitempty"`
+}
+
+// validateRClone 校验并规范化 rclone 挂载点。
+func validateRClone(mt *Mount) error {
+	u := strings.TrimSpace(mt.URL)
+	if u != "" {
+		if parsed, err := parseHTTPURL(u); err != nil {
+			return err
+		} else {
+			mt.URL = parsed
+		}
+	}
+	if mt.URL == "" {
+		return errors.New("WebDAV 地址不能为空")
+	}
+	mt.MountPoint = strings.TrimSpace(mt.MountPoint)
+	if !filepath.IsAbs(mt.MountPoint) {
+		return errors.New("挂载点需为绝对路径，例如 /x")
+	}
+	if err := fsperm.CheckExposable(mt.MountPoint); err != nil {
+		return err
+	}
+	// 允许 Gately 自动创建挂载目录：OpenWrt 上挂载点通常是 /x 这类新建目录
+	if err := os.MkdirAll(mt.MountPoint, 0o755); err != nil {
+		return fmt.Errorf("创建挂载目录失败: %w", err)
+	}
+	mt.Path = ""
+	mt.Domain = ""
+	mt.Username = strings.TrimSpace(mt.Username)
+	o := &mt.RCloneOptions
+	o.VFSCacheMode = strings.ToLower(strings.TrimSpace(o.VFSCacheMode))
+	switch o.VFSCacheMode {
+	case "", "off", "minimal", "writes", "full":
+	default:
+		return errors.New("VFS 缓存模式只能是 off、minimal、writes 或 full")
+	}
+	o.Vendor = strings.ToLower(strings.TrimSpace(o.Vendor))
+	switch o.Vendor {
+	case "", "other", "nextcloud", "owncloud", "sharepoint":
+	default:
+		return errors.New("WebDAV 厂商只能是 other、nextcloud、owncloud 或 sharepoint")
+	}
+	// 根路径是 webdav: 之后的远端子目录，统一去掉两端斜杠
+	o.RootPath = strings.Trim(strings.TrimSpace(o.RootPath), "/")
+	if o.Retries < 0 {
+		return errors.New("重试次数不能为负数")
+	}
+	if v := strings.TrimSpace(o.ReadChunkStreams); v != "" {
+		if _, err := strconv.Atoi(v); err != nil {
+			return errors.New("并发块数必须是整数")
+		}
+	}
+	// 权限项复用已有的八进制校验文案，避免引入待翻译文案
+	for _, v := range []string{o.Umask, o.DirPerms, o.FilePerms} {
+		if s := strings.TrimSpace(v); s != "" {
+			if _, err := strconv.ParseUint(s, 8, 32); err != nil {
+				return errors.New("权限必须是八进制数字，例如 755")
+			}
+		}
+	}
+	if len(mt.ExtraArgs) > 4096 {
+		return errors.New("手工参数不能超过 4096 个字符")
+	}
+	if _, err := splitArgs(mt.ExtraArgs); err != nil {
+		return err
+	}
+	return nil
+}
+
+// parseHTTPURL 校验 rclone 使用的 WebDAV 地址。
+func parseHTTPURL(raw string) (string, error) {
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return "", errors.New("WebDAV 地址需以 http:// 或 https:// 开头")
+	}
+	return u.String(), nil
+}
+
+// rcloneCacheDir 返回每个挂载点独立的缓存目录，避免多个挂载共用缓存造成串扰。
+func (m *Module) rcloneCacheDir(key string) string {
+	return filepath.Join(m.store.Dir(), "cache", "rclone", key)
+}
+
+// splitArgs 按 shell 习惯拆分手工参数：支持单引号、双引号与反斜杠转义。
+// 不使用 shell 执行，参数原样传给 exec.Command，因此不会带来命令注入风险。
+func splitArgs(s string) ([]string, error) {
+	var out []string
+	var cur strings.Builder
+	var quote rune
+	escaped, started := false, false
+	for _, r := range s {
+		switch {
+		case escaped:
+			cur.WriteRune(r)
+			escaped = false
+		case r == '\\' && quote != '\'':
+			escaped = true
+		case quote != 0:
+			if r == quote {
+				quote = 0
+			} else {
+				cur.WriteRune(r)
+			}
+		case r == '\'' || r == '"':
+			quote, started = r, true
+		case r == ' ' || r == '\t' || r == '\n' || r == '\r':
+			if started {
+				out = append(out, cur.String())
+				cur.Reset()
+				started = false
+			}
+		default:
+			cur.WriteRune(r)
+			started = true
+		}
+	}
+	if escaped {
+		return nil, errors.New("手工参数末尾的反斜杠缺少转义字符")
+	}
+	if quote != 0 {
+		return nil, errors.New("手工参数中的引号没有闭合")
+	}
+	if started {
+		out = append(out, cur.String())
+	}
+	return out, nil
+}
+
+// buildRCloneArgs 生成 rclone mount 的命令行。凭据通过环境变量传递，不出现在命令行中。
+func buildRCloneArgs(mt *Mount, cacheDir string) ([]string, error) {
+	remote := "webdav:"
+	if root := strings.Trim(strings.TrimSpace(mt.RootPath), "/"); root != "" {
+		remote += root
+	}
+	args := []string{"mount", remote, mt.MountPoint}
+	if mt.ReadOnly {
+		args = append(args, "--read-only")
+	}
+	if cacheDir != "" {
+		args = append(args, "--cache-dir", cacheDir)
+	}
+	o := mt.RCloneOptions
+	// Linux 的 mount/df 显示 rclone 的 --devname（FUSE FSName），默认用挂载点最后一段，
+	// 例如 /alist 显示为 alist，避免默认的 webdav{bgheC}: 这类随机名。
+	// --volname 只在 Windows/macOS 生效，留空时也用同一名称。
+	devName := strings.TrimSpace(o.DevName)
+	if devName == "" {
+		devName = strings.TrimSpace(o.VolName)
+	}
+	if devName == "" {
+		devName = filepath.Base(filepath.Clean(mt.MountPoint))
+		if devName == "." || devName == string(filepath.Separator) || devName == "" {
+			devName = "rclone"
+		}
+	}
+	if devName != "" {
+		args = append(args, "--devname="+devName)
+	}
+	if v := strings.TrimSpace(o.VolName); v != "" {
+		args = append(args, "--volname="+v)
+	} else {
+		args = append(args, "--volname="+devName)
+	}
+	// async-read 是布尔 flag，必须用 --async-read=false 形式；用空格分隔会把 false 当成
+	// mount 的第三个位置参数，导致 rclone 以“needs 2 arguments maximum”立即退出。
+	if v := strings.TrimSpace(o.AsyncRead); v == "true" || v == "false" {
+		args = append(args, "--async-read="+v)
+	}
+	for _, pair := range []struct{ flag, value string }{
+		{"vfs-cache-mode", o.VFSCacheMode},
+		{"vfs-cache-max-size", o.VFSCacheMaxSize},
+		{"vfs-cache-max-age", o.VFSCacheMaxAge},
+		{"vfs-cache-min-free-space", o.VFSCacheMinFree},
+		{"dir-cache-time", o.DirCacheTime},
+		{"poll-interval", o.PollInterval},
+		{"vfs-read-chunk-size", o.ReadChunkSize},
+		{"vfs-read-chunk-size-limit", o.ReadChunkSizeMax},
+		{"vfs-read-chunk-streams", o.ReadChunkStreams},
+		{"vfs-read-ahead", o.ReadAhead},
+		{"vfs-write-back", o.WriteBack},
+		{"attr-timeout", o.AttrTimeout},
+		{"timeout", o.Timeout},
+		{"uid", o.UID},
+		{"gid", o.GID},
+		{"umask", o.Umask},
+		{"dir-perms", o.DirPerms},
+		{"file-perms", o.FilePerms},
+		{"max-read-ahead", o.MaxReadahead},
+	} {
+		if v := strings.TrimSpace(pair.value); v != "" && v != "-1" {
+			args = append(args, "--"+pair.flag, v)
+		}
+	}
+	for _, pair := range []struct {
+		flag string
+		on   bool
+	}{
+		{"allow-other", o.AllowOther},
+		{"allow-non-empty", o.AllowNonEmpty},
+		{"allow-root", o.AllowRoot},
+		{"default-permissions", o.DefaultPermissions},
+		{"write-back-cache", o.WritebackCache},
+		{"direct-io", o.DirectIO},
+		{"debug-fuse", o.DebugFUSE},
+		{"vfs-used-is-size", o.VFSUsedIsSize},
+		{"vfs-links", o.VFSLinks},
+		{"no-checksum", o.NoChecksum},
+		{"no-seek", o.NoSeek},
+		{"no-modtime", o.NoModTime},
+	} {
+		if pair.on {
+			args = append(args, "--"+pair.flag)
+		}
+	}
+	if o.CaseInsensitive {
+		// rclone 的该参数是 Tristate，用等号形式避免被当成位置参数
+		args = append(args, "--mount-case-insensitive=true")
+	}
+	if o.Retries > 0 {
+		args = append(args, "--retries", strconv.Itoa(o.Retries))
+	}
+	extra, err := splitArgs(o.ExtraArgs)
+	if err != nil {
+		return nil, err
+	}
+	return append(args, extra...), nil
+}
+
+// rcloneObscureKey 与 rclone fs/config/obscure 包中的固定密钥一致。
+var rcloneObscureKey = []byte{
+	0x9c, 0x93, 0x5b, 0x48, 0x73, 0x0a, 0x55, 0x4d,
+	0x6b, 0xfd, 0x7c, 0x63, 0xc8, 0x86, 0xa9, 0x2b,
+	0xd3, 0x90, 0x19, 0x8e, 0xb8, 0x12, 0x8a, 0xfb,
+	0xf4, 0xde, 0x16, 0x2b, 0x8b, 0x95, 0xf6, 0x38,
+}
+
+// rcloneObscure 按 rclone 的 obscure 算法加密明文：AES-CTR + 随机 IV + base64.RawURLEncoding。
+// rclone 从配置段环境变量读取密码时要求该格式，否则会以 "couldn't decrypt password" 退出。
+func rcloneObscure(value string) (string, error) {
+	plaintext := []byte(value)
+	block, err := aes.NewCipher(rcloneObscureKey)
+	if err != nil {
+		return "", err
+	}
+	out := make([]byte, aes.BlockSize+len(plaintext))
+	if _, err := io.ReadFull(rand.Reader, out[:aes.BlockSize]); err != nil {
+		return "", err
+	}
+	cipher.NewCTR(block, out[:aes.BlockSize]).XORKeyStream(out[aes.BlockSize:], plaintext)
+	return base64.RawURLEncoding.EncodeToString(out), nil
+}
+
+// rcloneEnv 把 WebDAV 凭据与高级选项交给 rclone 的环境变量，避免出现在进程命令行里。
+// rclone 的名称式 remote（如 webdav:）从 RCLONE_CONFIG_<段名>_<选项> 读取配置段，
+// 仅设置 RCLONE_WEBDAV_* 后端默认值不会创建该段，导致 "didn't find section in config file"。
+func rcloneEnv(mt *Mount) ([]string, error) {
+	env := []string{
+		"RCLONE_CONFIG_WEBDAV_TYPE=webdav",
+		"RCLONE_CONFIG_WEBDAV_URL=" + mt.URL,
+		"RCLONE_CONFIG_WEBDAV_USER=" + mt.Username,
+	}
+	if mt.Password != "" {
+		obscured, err := rcloneObscure(mt.Password)
+		if err != nil {
+			return nil, fmt.Errorf("加密 rclone 密码失败: %w", err)
+		}
+		env = append(env, "RCLONE_CONFIG_WEBDAV_PASS="+obscured)
+	}
+	for _, pair := range []struct{ key, value string }{
+		{"RCLONE_CONFIG_WEBDAV_VENDOR", mt.Vendor},
+		{"RCLONE_CONFIG_WEBDAV_BEARER_TOKEN", mt.BearerToken},
+		{"RCLONE_CONFIG_WEBDAV_BEARER_TOKEN_COMMAND", mt.BearerTokenCommand},
+		{"RCLONE_CONFIG_WEBDAV_ENCODING", mt.Encoding},
+		{"RCLONE_CONFIG_WEBDAV_HEADERS", mt.Headers},
+		{"RCLONE_CONFIG_WEBDAV_PACER_MIN_SLEEP", mt.PacerMinSleep},
+		// webdav 后端只有 nextcloud_chunk_size
+		{"RCLONE_CONFIG_WEBDAV_NEXTCLOUD_CHUNK_SIZE", mt.ChunkSize},
+	} {
+		if v := strings.TrimSpace(pair.value); v != "" {
+			env = append(env, pair.key+"="+v)
+		}
+	}
+	// 全局选项：unix_socket 属于 fshttp，no_check_certificate 属于网络配置
+	if v := strings.TrimSpace(mt.UnixSocket); v != "" {
+		env = append(env, "RCLONE_UNIX_SOCKET="+v)
+	}
+	if mt.SkipVerify {
+		env = append(env, "RCLONE_NO_CHECK_CERTIFICATE=true")
+	}
+	return env, nil
+}
+
+// rcloneSpecLocked 构造进程规格，调用方需持有 m.mu。
+func (m *Module) rcloneSpecLocked(key string, mt *Mount) (proc.Spec, error) {
+	bin, err := proc.Resolve(m.cfg.Install.Binary, m.store.Dir(), "rclone")
+	if err != nil {
+		// 用户显式指定了无效路径时不降级，避免误用内置版本掩盖配置错误
+		if m.cfg.Install.Binary != "" {
+			return proc.Spec{}, err
+		}
+		// 外部程序未安装时使用编译时内嵌的精简版
+		bin, err = m.embeddedRClonePath()
+		if err != nil {
+			return proc.Spec{}, fmt.Errorf("查找 rclone 失败: %w", err)
+		}
+	}
+	args, err := buildRCloneArgs(mt, m.rcloneCacheDir(key))
+	if err != nil {
+		return proc.Spec{}, err
+	}
+	logger := m.logs.Logger("rclone/" + mt.Name)
+	snapshot := *mt
+	env, err := rcloneEnv(&snapshot)
+	if err != nil {
+		return proc.Spec{}, err
+	}
+	return proc.Spec{
+		Path:    bin,
+		Args:    args,
+		Env:     env,
+		Module:  ID,
+		Name:    snapshot.Name,
+		OnStart: func() { logger.Infof("已将 %s 挂载到 %s", snapshot.URL, snapshot.MountPoint) },
+		LogLine: func(line string) string { return proc.MaskURLPaths(line) },
+	}, nil
+}
+
+// syncRClone 按当前配置启动、重启或停止某个挂载点的 rclone 进程。
+// 由 crud 的变更回调异步调用：回调执行时持有 m.mu，不能在其中等待进程退出。
+func (m *Module) syncRClone(key string) {
+	m.rcloneMu.Lock()
+	defer m.rcloneMu.Unlock()
+
+	m.mu.Lock()
+	mt := m.coll.Find(key)
+	rt := m.rclone[key]
+	if mt == nil || mt.Type != TypeRClone || !mt.Enable {
+		m.dropBackend(key)
+		delete(m.rclone, key)
+		m.mu.Unlock()
+		if rt != nil {
+			rt.sup.Stop()
+		}
+		return
+	}
+	var spec proc.Spec
+	var err error
+	if err = os.MkdirAll(m.rcloneCacheDir(key), 0o700); err == nil {
+		spec, err = m.rcloneSpecLocked(key, mt)
+	}
+	if rt == nil {
+		rt = &rcloneRuntime{sup: proc.New(m.logs.Logger("rclone/" + mt.Name))}
+		m.rclone[key] = rt
+	}
+	rt.err = ""
+	if err != nil {
+		rt.err = err.Error()
+	}
+	m.mu.Unlock()
+
+	rt.sup.Stop()
+	if err != nil {
+		m.logs.Logger("rclone/"+mt.Name).Errorf("无法启动 rclone: %v", err)
+		return
+	}
+	rt.sup.Start(spec)
+}
+
+// stopAllRClone 停止全部 rclone 挂载进程。
+func (m *Module) stopAllRClone() {
+	m.rcloneMu.Lock()
+	defer m.rcloneMu.Unlock()
+	m.mu.Lock()
+	runtimes := make([]*rcloneRuntime, 0, len(m.rclone))
+	for _, rt := range m.rclone {
+		runtimes = append(runtimes, rt)
+	}
+	m.rclone = map[string]*rcloneRuntime{}
+	m.mu.Unlock()
+	for _, rt := range runtimes {
+		rt.sup.Stop()
+	}
+}
+
+// viewLocked 在列表输出中附加 rclone 运行状态，调用方需持有 m.mu。
+func (m *Module) viewLocked(mt *Mount) any {
+	v := *mt
+	v.Password = crud.Mask(v.Password)
+	if mt.Type != TypeRClone {
+		return v
+	}
+	out := &mountView{Mount: &v}
+	if rt := m.rclone[mt.Key]; rt != nil {
+		st := rt.sup.State()
+		out.RClone = &rcloneView{
+			Running: st.Running, PID: st.PID, Restarts: st.Restarts,
+			Error: rt.err, LastExit: st.LastExit,
+		}
+		if out.RClone.Error == "" {
+			out.RClone.Error = rcloneReadinessError(st)
+		}
+	} else {
+		out.RClone = &rcloneView{}
+	}
+	return out
+}
+
+// rcloneRoutes 注册 rclone 在线安装接口。
+func (m *Module) rcloneRoutes(r module.Router) {
+	m.install.Register(r)
+	r.HandleFunc("GET /rclone", func(w http.ResponseWriter, _ *http.Request) {
+		m.mu.Lock()
+		bin := strings.TrimSpace(m.cfg.Install.Binary)
+		m.mu.Unlock()
+		httpx.OK(w, map[string]string{"binary": bin})
+	})
+	r.HandleFunc("PUT /rclone", func(w http.ResponseWriter, req *http.Request) {
+		var body struct {
+			Binary string `json:"binary"`
+		}
+		if err := httpx.ReadJSON(req, &body); err != nil {
+			httpx.Error(w, http.StatusBadRequest, "%v", err)
+			return
+		}
+		body.Binary = strings.TrimSpace(body.Binary)
+		m.mu.Lock()
+		old := m.cfg.Install.Binary
+		m.cfg.Install.Binary = body.Binary
+		if err := m.store.Save(ID, m.cfg); err != nil {
+			m.cfg.Install.Binary = old
+			m.mu.Unlock()
+			httpx.Error(w, http.StatusInternalServerError, "保存失败: %v", err)
+			return
+		}
+		keys := make([]string, 0)
+		for _, mt := range m.cfg.Mounts {
+			if mt.Type == TypeRClone && mt.Enable {
+				keys = append(keys, mt.Key)
+			}
+		}
+		m.mu.Unlock()
+		for _, k := range keys {
+			m.syncRClone(k)
+		}
+		httpx.OK(w, map[string]bool{"ok": true})
+	})
+}
+
+// newRCloneInstaller 创建 rclone 在线安装器。
+func (m *Module) newRCloneInstaller() *binstall.Installer {
+	return binstall.New(rcloneInstallSpec(), binstall.Options{
+		BinDir: filepath.Join(m.store.Dir(), "bin"),
+		Logs:   m.logs,
+		Client: func() *http.Client { return m.httpClient() },
+		GetProxy: func() string {
+			m.mu.Lock()
+			defer m.mu.Unlock()
+			return m.cfg.Install.Proxy
+		},
+		SetProxy: func(proxy string) error {
+			m.mu.Lock()
+			defer m.mu.Unlock()
+			old := m.cfg.Install.Proxy
+			m.cfg.Install.Proxy = proxy
+			if err := m.store.Save(ID, m.cfg); err != nil {
+				m.cfg.Install.Proxy = old
+				return err
+			}
+			return nil
+		},
+		OnChange: func() {
+			m.mu.Lock()
+			keys := make([]string, 0)
+			for _, mt := range m.cfg.Mounts {
+				if mt.Type == TypeRClone && mt.Enable {
+					keys = append(keys, mt.Key)
+				}
+			}
+			m.mu.Unlock()
+			for _, k := range keys {
+				m.syncRClone(k)
+			}
+		},
+	})
+}
+
+// SetHTTPClient 实现 module.HTTPClientAware。
+func (m *Module) SetHTTPClient(fn func() *http.Client) {
+	if fn != nil {
+		m.httpClient = fn
+	}
+}
+
+// ProgramInstallers 返回 rclone 安装器，供全局更新检查使用。
+func (m *Module) ProgramInstallers() []*binstall.Installer {
+	if m.install == nil {
+		return nil
+	}
+	return []*binstall.Installer{m.install}
+}
+
+// defaultHTTPClient 是未注入时的兜底客户端。
+func defaultHTTPClient() *http.Client { return outbound.DefaultClient() }

@@ -101,7 +101,10 @@ func (m *Module) MountPath(key string) (string, bool) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	for _, mt := range m.cfg.Mounts {
-		if mt.Key == key && mt.Type == TypeLocal {
+		if mt.Key == key && (mt.Type == TypeLocal || mt.Type == TypeRClone) {
+			if mt.Type == TypeRClone {
+				return mt.MountPoint, true
+			}
 			return mt.Path, true
 		}
 	}
