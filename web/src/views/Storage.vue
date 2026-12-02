@@ -93,7 +93,6 @@
       </div>
     </div>
 
-    <LogCard url="/api/storage/logs" :clearable="!isReadonly" />
     <ProgramInstall base="/api/storage" :title="t('storage.rcloneInstall')" @changed="load" />
     <div class="g-card rclone-bin">
       <div class="g-card-head"><div class="g-card-title"><Package :size="16" />{{ t('storage.rcloneBinary') }}</div></div>
@@ -121,6 +120,8 @@
         </div>
       </div>
     </div>
+
+    <LogCard url="/api/storage/logs" :clearable="!isReadonly" />
 
     <el-dialog v-model="editorVisible" :title="editing.key ? t('storage.editMount') : t('storage.addMount')" width="680px" :fullscreen="isMobile">
       <CopyHint :from="copyFrom" secrets />

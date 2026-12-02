@@ -15,6 +15,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/wangwanjie/gately/internal/binstall"
 	"github.com/wangwanjie/gately/internal/crud"
@@ -504,8 +505,8 @@ func (m *Module) syncRClone(key string) {
 		if rt != nil {
 			rt.sup.Stop()
 		}
+		// 只卸载本实例实际启动过的挂载点；新配置的路径可能已被别的挂载占用，不能碰
 		rcloneUnmount(oldMountPoint)
-		rcloneUnmount(mountPoint)
 		return
 	}
 	var spec proc.Spec
@@ -525,9 +526,12 @@ func (m *Module) syncRClone(key string) {
 	m.mu.Unlock()
 
 	rt.sup.Stop()
-	// 先卸载残留挂载（含改路径前的旧挂载点），否则新的 mount 会因挂载点占用而启动失败
+	// 只卸载本实例记录过的旧挂载点。此前还会无条件卸载新配置路径，改路径到另一个
+	// 挂载点正在使用的目录时会把对方的 FUSE 挂载卸掉，其进程仍在运行，浏览该目录
+	// 就报 "transport endpoint is not connected"；新路径上的残留应由用户自行清理。
 	rcloneUnmount(oldMountPoint)
-	rcloneUnmount(mountPoint)
+	// FUSE 卸载后内核清理是异步的，立刻重挂到同一路径会继承断开的状态
+	time.Sleep(100 * time.Millisecond)
 	if err != nil {
 		m.logs.Logger(storageLogSource(mt.Name)).Errorf("无法启动 rclone: %v", err)
 		return
