@@ -169,6 +169,7 @@
     "checkUpdate": "Проверить обновления",
     "newVersion": "Новая версия {version}",
     "latestVersion": "Последняя версия {version} (проверено {time})",
+    "assetUrl": "Official download for this platform:",
     "checkFailed": "Не удалось проверить обновления: {error}",
     "latestOnly": "Последняя версия — {version}"
   },

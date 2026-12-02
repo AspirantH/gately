@@ -19,6 +19,9 @@ type Latest struct {
 	CheckedAt time.Time `json:"checkedAt"`
 	// Error 为最近一次查询的错误，成功时为空
 	Error string `json:"error,omitempty"`
+	// AssetURL 为最新版本适配当前平台的安装包直链（GitHub 发布资产的 browser_download_url），
+	// 未查询过或查询失败时为空。前端据此展示/提供手动下载。
+	AssetURL string `json:"assetUrl,omitempty"`
 	// HasUpdate 表示最新版本比 bin 下安装的版本新，由 View 按当前安装的版本计算
 	HasUpdate bool `json:"hasUpdate"`
 }
@@ -53,9 +56,10 @@ func (in *Installer) CheckLatest(ctx context.Context) (Latest, error) {
 	in.mu.Lock()
 	in.latest.CheckedAt = time.Now()
 	if err != nil {
-		in.latest.Error = err.Error()
+		in.latest.Error, in.latest.AssetURL = err.Error(), ""
 	} else {
 		in.latest.Version, in.latest.Error = rel.Version, ""
+		in.latest.AssetURL = rel.Asset.URL
 	}
 	in.mu.Unlock()
 	return in.LatestInfo(), err

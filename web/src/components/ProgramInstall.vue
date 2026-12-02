@@ -32,6 +32,10 @@
           <div v-if="info.latest" class="form-help">
             <template v-if="info.latest.version">{{ t('components.programInstall.latestVersion', { version: info.latest.version, time: new Date(info.latest.checkedAt).toLocaleString() }) }}</template>
             <span v-if="info.latest.error" class="warn">{{ t('components.programInstall.checkFailed', { error: info.latest.error }) }}</span>
+            <div v-if="info.latest.assetUrl" class="asset-link">
+              {{ t('components.programInstall.assetUrl') }}
+              <a :href="info.latest.assetUrl" target="_blank" rel="noopener noreferrer">{{ info.latest.assetUrl }}</a>
+            </div>
           </div>
           <div v-if="notUsed" class="form-help warn">{{ t('components.programInstall.notUsed', { path: notUsed }) }}</div>
         </el-form-item>
@@ -106,6 +110,7 @@ interface Latest {
   version?: string
   checkedAt: string
   error?: string
+  assetUrl?: string
   hasUpdate: boolean
 }
 interface InstallView {
@@ -353,5 +358,12 @@ defineExpose({ install })
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+}
+.asset-link {
+  margin-top: 3px;
+  word-break: break-all;
+}
+.asset-link a {
+  color: var(--el-color-primary);
 }
 </style>

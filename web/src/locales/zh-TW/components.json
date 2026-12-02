@@ -169,6 +169,7 @@
     "checkUpdate": "檢查更新",
     "newVersion": "新版本 {version}",
     "latestVersion": "最新版本 {version}（檢查於 {time}）",
+    "assetUrl": "適用目前架構的官方下載直鏈：",
     "checkFailed": "檢查更新失敗：{error}",
     "latestOnly": "最新版本為 {version}"
   },

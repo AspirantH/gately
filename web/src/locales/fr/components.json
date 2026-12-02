@@ -169,6 +169,7 @@
     "checkUpdate": "Rechercher des mises à jour",
     "newVersion": "Nouvelle version {version}",
     "latestVersion": "Dernière version {version} (vérifiée le {time})",
+    "assetUrl": "Official download for this platform:",
     "checkFailed": "Échec de la vérification des mises à jour : {error}",
     "latestOnly": "La dernière version est {version}"
   },

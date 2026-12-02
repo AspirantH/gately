@@ -178,6 +178,37 @@ func New() *Module {
 	}
 }
 
+// storageLogSource 是挂载点操作日志的来源标签，与 rclone 进程日志保持一致。
+func storageLogSource(name string) string {
+	if name == "" {
+		return "挂载"
+	}
+	return "挂载/" + name
+}
+
+// mountName 返回挂载点名称，供文件操作日志标注来源。
+func (m *Module) mountName(key string) string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if mt := m.coll.Find(key); mt != nil {
+		return mt.Name
+	}
+	return key
+}
+
+// LogSources 实现 module.LogSourcer：列出全部挂载点（含未启动的），
+// 让日志页来源下拉可以选择还没有访问记录的挂载点。
+func (m *Module) LogSources() []string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	out := make([]string, 0, len(m.cfg.Mounts)+1)
+	out = append(out, "挂载")
+	for _, mt := range m.cfg.Mounts {
+		out = append(out, storageLogSource(mt.Name))
+	}
+	return out
+}
+
 // ID 实现 module.Module。
 func (m *Module) ID() string { return ID }
 
@@ -371,9 +402,11 @@ func (m *Module) Routes(r module.Router) {
 		p := cleanPath(req.URL.Query().Get("path"))
 		entries, err := b.List(p)
 		if err != nil {
+			m.logs.Logger(storageLogSource(m.mountName(req.PathValue("key")))).Warnf("浏览失败 %s: %v", p, err)
 			fail(w, err)
 			return
 		}
+		m.logs.Logger(storageLogSource(m.mountName(req.PathValue("key")))).Infof("浏览 %s（%d 项）", p, len(entries))
 		httpx.OK(w, map[string]any{"path": p, "entries": entries})
 	})
 
@@ -385,10 +418,12 @@ func (m *Module) Routes(r module.Router) {
 		p := cleanPath(req.URL.Query().Get("path"))
 		rc, size, mod, err := b.Open(p)
 		if err != nil {
+			m.logs.Logger(storageLogSource(m.mountName(req.PathValue("key")))).Warnf("下载失败 %s: %v", p, err)
 			fail(w, err)
 			return
 		}
 		defer rc.Close()
+		m.logs.Logger(storageLogSource(m.mountName(req.PathValue("key")))).Infof("下载 %s（%d 字节）", p, size)
 		name := path.Base(p)
 		w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": name}))
 		w.Header().Set("Content-Type", "application/octet-stream")
@@ -435,13 +470,14 @@ func (m *Module) Routes(r module.Router) {
 				continue
 			}
 			if err := b.Put(path.Join(dir, name), part, size); err != nil {
+				m.logs.Logger(storageLogSource(m.mountName(req.PathValue("key")))).Warnf("上传 %s 失败: %v", name, err)
 				fail(w, err)
 				return
 			}
 			saved++
-		}
-		m.logs.Add(logbuf.LevelInfo, "", fmt.Sprintf("上传 %d 个文件到 %s/%s", saved, req.PathValue("key"), dir))
-		httpx.OK(w, map[string]int{"saved": saved})
+			}
+			m.logs.Logger(storageLogSource(m.mountName(req.PathValue("key")))).Infof("上传 %d 个文件到 %s", saved, dir)
+			httpx.OK(w, map[string]int{"saved": saved})
 	})
 
 	r.HandleFunc("POST /files/{key}/mkdir", func(w http.ResponseWriter, req *http.Request) {
@@ -457,9 +493,11 @@ func (m *Module) Routes(r module.Router) {
 			return
 		}
 		if err := b.Mkdir(cleanPath(body.Path)); err != nil {
+			m.logs.Logger(storageLogSource(m.mountName(req.PathValue("key")))).Warnf("新建目录 %s 失败: %v", body.Path, err)
 			fail(w, err)
 			return
 		}
+		m.logs.Logger(storageLogSource(m.mountName(req.PathValue("key")))).Infof("新建目录 %s", body.Path)
 		httpx.OK(w, map[string]bool{"ok": true})
 	})
 
@@ -477,9 +515,11 @@ func (m *Module) Routes(r module.Router) {
 			return
 		}
 		if err := b.Rename(cleanPath(body.From), cleanPath(body.To)); err != nil {
+			m.logs.Logger(storageLogSource(m.mountName(req.PathValue("key")))).Warnf("重命名 %s → %s 失败: %v", body.From, body.To, err)
 			fail(w, err)
 			return
 		}
+		m.logs.Logger(storageLogSource(m.mountName(req.PathValue("key")))).Infof("重命名 %s → %s", body.From, body.To)
 		httpx.OK(w, map[string]bool{"ok": true})
 	})
 
@@ -490,10 +530,11 @@ func (m *Module) Routes(r module.Router) {
 		}
 		p := cleanPath(req.URL.Query().Get("path"))
 		if err := b.Remove(p); err != nil {
+			m.logs.Logger(storageLogSource(m.mountName(req.PathValue("key")))).Warnf("删除 %s 失败: %v", p, err)
 			fail(w, err)
 			return
 		}
-		m.logs.Add(logbuf.LevelInfo, "", fmt.Sprintf("删除 %s%s", req.PathValue("key"), p))
+		m.logs.Logger(storageLogSource(m.mountName(req.PathValue("key")))).Infof("删除 %s", p)
 		httpx.OK(w, map[string]bool{"ok": true})
 	})
 }

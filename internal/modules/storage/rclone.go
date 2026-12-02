@@ -564,6 +564,20 @@ func (m *Module) viewLocked(mt *Mount) any {
 func (m *Module) rcloneRoutes(r module.Router) {
 	m.install.Register(r)
 	r.HandleFunc("POST /rclone/upload", m.handleRCloneUpload)
+	// 查询适配当前平台的最新版 rclone 下载直链；按 GitHub Releases latest 解析，
+	// 上游发布包名或版本变化后无需改这里，避免硬编码官网下载路径。
+	r.HandleFunc("GET /rclone/download-url", func(w http.ResponseWriter, req *http.Request) {
+		latest, err := m.install.CheckLatest(req.Context())
+		if err != nil && latest.AssetURL == "" {
+			httpx.Error(w, http.StatusBadGateway, "查询 rclone 最新版本失败: %v", err)
+			return
+		}
+		httpx.OK(w, map[string]any{
+			"url":     latest.AssetURL,
+			"version": latest.Version,
+			"error":   latest.Error,
+		})
+	})
 	r.HandleFunc("GET /rclone", func(w http.ResponseWriter, _ *http.Request) {
 		m.mu.Lock()
 		bin := strings.TrimSpace(m.cfg.Install.Binary)

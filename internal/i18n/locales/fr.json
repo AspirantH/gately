@@ -4047,5 +4047,18 @@
   "VFS 参数映射错误: %+v": "VFS option mapping error: %+v",
   "FUSE 与手工参数映射错误: %+v": "FUSE and extra argument mapping error: %+v",
   "应能按 Lucky 远程 Key 查到 rclone 挂载点": "Should resolve the rclone mount point by Lucky remote key",
-  "dry-run 不应写入: %+v %v": "dry-run must not write: %+v %v"
+  "dry-run 不应写入: %+v %v": "dry-run must not write: %+v %v",
+  "查询 rclone 最新版本失败: %v": "Failed to query the latest rclone version: %v",
+  "浏览失败 %s: %v": "Browse failed %s: %v",
+  "浏览 %s（%d 项）": "Browsed %s (%d items)",
+  "下载失败 %s: %v": "Download failed %s: %v",
+  "下载 %s（%d 字节）": "Downloaded %s (%d bytes)",
+  "上传 %s 失败: %v": "Upload %s failed: %v",
+  "上传 %d 个文件到 %s": "Uploaded %d files to %s",
+  "新建目录 %s 失败: %v": "Create directory %s failed: %v",
+  "新建目录 %s": "Created directory %s",
+  "重命名 %s → %s 失败: %v": "Rename %s to %s failed: %v",
+  "重命名 %s → %s": "Renamed %s to %s",
+  "删除 %s 失败: %v": "Delete %s failed: %v",
+  "删除 %s": "Deleted %s"
 }

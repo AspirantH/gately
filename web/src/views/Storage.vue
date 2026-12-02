@@ -93,6 +93,7 @@
       </div>
     </div>
 
+    <LogCard url="/api/storage/logs" :clearable="!isReadonly" />
     <ProgramInstall base="/api/storage" :title="t('storage.rcloneInstall')" @changed="load" />
     <div class="g-card rclone-bin">
       <div class="g-card-head"><div class="g-card-title"><Package :size="16" />{{ t('storage.rcloneBinary') }}</div></div>
@@ -110,7 +111,9 @@
         </div>
         <div class="form-help rclone-download">
           {{ t('storage.rcloneBinaryDownload') }}
-          <a href="https://rclone.org/downloads/" target="_blank" rel="noopener noreferrer">https://rclone.org/downloads/</a>
+          <a v-if="rcloneDownloadUrl" :href="rcloneDownloadUrl" target="_blank" rel="noopener noreferrer">{{ rcloneDownloadUrl }}</a>
+          <a v-else href="https://rclone.org/downloads/" target="_blank" rel="noopener noreferrer">https://rclone.org/downloads/</a>
+          <span v-if="rcloneDownloadUrl" class="rclone-download-meta">{{ t('storage.rcloneDownloadMeta', { version: rcloneDownloadVersion, platform: rcloneDownloadPlatform }) }}</span>
         </div>
       </div>
     </div>
@@ -287,6 +290,8 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { Cloud, CopyPlus, Download, File, Folder, FolderOpen, FolderPlus, HardDrive, Package, Pencil, Plus, RefreshCw, Save, Server, Trash2, Upload } from 'lucide-vue-next'
 import { api, errorText } from '../api'
+import { isReadonly } from '../nav'
+import LogCard from '../components/LogCard.vue'
 import SecretInput from '../components/SecretInput.vue'
 import ConfigDirHint from '../components/ConfigDirHint.vue'
 import FieldTip from '../components/FieldTip.vue'
@@ -401,6 +406,10 @@ const gl = useGroupedList<Mount>({
 const rcloneBinary = ref('')
 const rcloneBinaryInput = ref<HTMLInputElement>()
 const uploadingBinary = ref(false)
+// 适配当前平台的最新版 rclone 下载直链（由后端按 GitHub Releases latest 解析）
+const rcloneDownloadUrl = ref('')
+const rcloneDownloadVersion = ref('')
+const rcloneDownloadPlatform = ref('')
 // 编辑框中默认展开的高级分组
 const rcloneOpenGroups = ref<string[]>(['cache'])
 const editorVisible = ref(false)
@@ -537,6 +546,22 @@ async function load() {
     loadError.value = ''
   } catch (e) {
     loadError.value = errorText(e)
+  }
+}
+
+// 查询适配当前 CPU 架构/系统的最新版 rclone 直链；失败时保留官网下载页兜底
+async function loadRCloneDownloadUrl() {
+  try {
+    const [dl, status] = await Promise.all([
+      api.get<{ url: string; version: string; error?: string }>('/api/storage/rclone/download-url'),
+      api.get<{ os: string; arch: string }>('/api/status'),
+    ])
+    rcloneDownloadUrl.value = dl.url ?? ''
+    rcloneDownloadVersion.value = dl.version ?? ''
+    rcloneDownloadPlatform.value = status ? `${status.os}/${status.arch}` : ''
+  } catch {
+    rcloneDownloadUrl.value = ''
+    rcloneDownloadVersion.value = ''
   }
 }
 
@@ -744,6 +769,7 @@ async function del(e: Entry) {
 onMounted(() => {
   void load()
   void loadRCloneBinary()
+  void loadRCloneDownloadUrl()
 })
 </script>
 
@@ -827,6 +853,11 @@ onMounted(() => {
 }
 .rclone-download a {
   color: var(--el-color-primary);
+}
+.rclone-download-meta {
+  display: block;
+  margin-top: 2px;
+  opacity: 0.8;
 }
 @media (max-width: 767.98px) {
   .rclone-options :deep(.el-col),

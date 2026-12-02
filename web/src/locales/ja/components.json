@@ -169,6 +169,7 @@
     "checkUpdate": "更新を確認",
     "newVersion": "新しいバージョン {version}",
     "latestVersion": "最新バージョン {version}（{time} に確認）",
+    "assetUrl": "Official download for this platform:",
     "checkFailed": "更新の確認に失敗しました：{error}",
     "latestOnly": "最新バージョンは {version} です"
   },

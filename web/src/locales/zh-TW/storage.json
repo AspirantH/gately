@@ -91,6 +91,7 @@
   "rcloneUpload": "上傳程式",
   "rcloneBinaryDownload": "沒有 rclone 程式？可從官網下載對應系統的二進位檔：",
   "rcloneUploaded": "已上傳 rclone 程式：{path}",
+  "rcloneDownloadMeta": "已按目前平台解析為 {version} · {platform} 的官方壓縮檔，瀏覽器下載後請放到設定目錄 bin 並解壓（線上安裝會自動解壓）",
   "rcloneInstall": "Online install",
   "rcloneNotRunning": "rclone mount is not running",
   "rcloneCache": "Cache & VFS",

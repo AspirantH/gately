@@ -169,6 +169,7 @@
     "checkUpdate": "업데이트 확인",
     "newVersion": "새 버전 {version}",
     "latestVersion": "최신 버전 {version} ({time} 확인)",
+    "assetUrl": "Official download for this platform:",
     "checkFailed": "업데이트 확인 실패: {error}",
     "latestOnly": "최신 버전은 {version} 입니다"
   },
