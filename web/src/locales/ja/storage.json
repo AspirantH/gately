@@ -88,6 +88,8 @@
   "mountPointHelp": "Absolute local path, e.g. /alist",
   "rcloneBinary": "rclone binary",
   "rcloneBinaryHelp": "Empty uses the config dir bin, PATH and the embedded copy in order",
+  "rcloneCacheDir": "キャッシュのルートディレクトリ",
+  "rcloneCacheDirHelp": "空欄の場合は入力欄に表示されたシステムの一時ディレクトリを使用します。各マウントは独自のサブディレクトリを使用します。Gately 設定ディレクトリ外の絶対パスが必要です。保存後、対象のマウントが再起動します。",
   "rcloneUpload": "Upload binary",
   "rcloneBinaryDownload": "Need a rclone binary? Download the official build for your system:",
   "rcloneUploaded": "rclone binary uploaded: {path}",

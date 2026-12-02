@@ -88,6 +88,8 @@
   "mountPointHelp": "Absolute local path, e.g. /alist",
   "rcloneBinary": "rclone binary",
   "rcloneBinaryHelp": "Empty uses the config dir bin, PATH and the embedded copy in order",
+  "rcloneCacheDir": "Diretório raiz do cache",
+  "rcloneCacheDirHelp": "Deixe em branco para usar o diretório temporário do sistema mostrado no campo; cada montagem usa seu próprio subdiretório. Deve ser um caminho absoluto fora do diretório de configuração do Gately. As montagens afetadas são reiniciadas após salvar.",
   "rcloneUpload": "Upload binary",
   "rcloneBinaryDownload": "Need a rclone binary? Download the official build for your system:",
   "rcloneUploaded": "rclone binary uploaded: {path}",

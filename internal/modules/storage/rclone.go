@@ -32,6 +32,9 @@ type rcloneInstallConfig struct {
 	Binary string `json:"binary,omitempty"`
 	// Proxy 为下载 rclone 时使用的代理，留空时沿用全局“更新代理”
 	Proxy string `json:"proxy,omitempty"`
+	// CacheDir 为 rclone VFS 缓存根目录，留空时使用系统临时目录下的 gately-rclone。
+	// 每个挂载点仍在此目录下使用独立子目录，避免串扰。
+	CacheDir string `json:"cacheDir,omitempty"`
 }
 
 // RCloneOptions 是 rclone mount 的常用选项，按用途分组。
@@ -205,8 +208,27 @@ func parseHTTPURL(raw string) (string, error) {
 }
 
 // rcloneCacheDir 返回每个挂载点独立的缓存目录，避免多个挂载共用缓存造成串扰。
+// 默认使用系统临时目录（Linux 上即 /tmp/gately-rclone/<key>），避免把可再生的
+// VFS 缓存写进配置目录；可在 rclone 程序设置中自定义根目录。
+// 调用方需持有 m.mu（syncRClone 与 rcloneSpecLocked 均已持有）。
 func (m *Module) rcloneCacheDir(key string) string {
-	return filepath.Join(m.store.Dir(), "cache", "rclone", key)
+	root := strings.TrimSpace(m.cfg.Install.CacheDir)
+	if root == "" {
+		root = filepath.Join(os.TempDir(), "gately-rclone")
+	}
+	return filepath.Join(root, key)
+}
+
+// validateRCloneCacheDir 校验自定义缓存根目录：必须是绝对路径，且不能位于
+// Gately 配置目录内（缓存是可再生的，不应混入配置或备份）。
+func validateRCloneCacheDir(dir string) error {
+	if !filepath.IsAbs(dir) {
+		return errors.New("缓存目录需为绝对路径")
+	}
+	if inside := fsperm.Inside(dir); inside != "" {
+		return errors.New("缓存目录不能在 Gately 配置目录内")
+	}
+	return nil
 }
 
 // splitArgs 按 shell 习惯拆分手工参数：支持单引号、双引号与反斜杠转义。
@@ -581,23 +603,33 @@ func (m *Module) rcloneRoutes(r module.Router) {
 	r.HandleFunc("GET /rclone", func(w http.ResponseWriter, _ *http.Request) {
 		m.mu.Lock()
 		bin := strings.TrimSpace(m.cfg.Install.Binary)
+		cacheDir := strings.TrimSpace(m.cfg.Install.CacheDir)
 		m.mu.Unlock()
-		httpx.OK(w, map[string]string{"binary": bin})
+		httpx.OK(w, map[string]string{"binary": bin, "cacheDir": cacheDir, "defaultCacheDir": filepath.Join(os.TempDir(), "gately-rclone")})
 	})
 	r.HandleFunc("PUT /rclone", func(w http.ResponseWriter, req *http.Request) {
 		var body struct {
-			Binary string `json:"binary"`
+			Binary   string `json:"binary"`
+			CacheDir string `json:"cacheDir"`
 		}
 		if err := httpx.ReadJSON(req, &body); err != nil {
 			httpx.Error(w, http.StatusBadRequest, "%v", err)
 			return
 		}
 		body.Binary = strings.TrimSpace(body.Binary)
+		body.CacheDir = strings.TrimSpace(body.CacheDir)
+		if body.CacheDir != "" {
+			if err := validateRCloneCacheDir(body.CacheDir); err != nil {
+				httpx.Error(w, http.StatusBadRequest, "%v", err)
+				return
+			}
+		}
 		m.mu.Lock()
-		old := m.cfg.Install.Binary
+		old, oldCache := m.cfg.Install.Binary, m.cfg.Install.CacheDir
 		m.cfg.Install.Binary = body.Binary
+		m.cfg.Install.CacheDir = body.CacheDir
 		if err := m.store.Save(ID, m.cfg); err != nil {
-			m.cfg.Install.Binary = old
+			m.cfg.Install.Binary, m.cfg.Install.CacheDir = old, oldCache
 			m.mu.Unlock()
 			httpx.Error(w, http.StatusInternalServerError, "保存失败: %v", err)
 			return

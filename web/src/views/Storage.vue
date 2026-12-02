@@ -103,6 +103,10 @@
             <el-input v-model="rcloneBinary" class="mono" placeholder="/usr/bin/rclone" />
             <div class="form-help">{{ t('storage.rcloneBinaryHelp') }}</div>
           </el-form-item>
+          <el-form-item :label="t('storage.rcloneCacheDir')">
+            <el-input v-model="rcloneCacheDir" class="mono" :placeholder="rcloneDefaultCacheDir" />
+            <div class="form-help">{{ t('storage.rcloneCacheDirHelp') }}</div>
+          </el-form-item>
         </el-form>
         <div class="rclone-bin-actions">
           <el-button type="primary" size="small" :icon="Save" @click="saveRCloneBinary">{{ t('common.save') }}</el-button>
@@ -402,8 +406,10 @@ const gl = useGroupedList<Mount>({
   reload: load,
   matches: (m, q) => [m.name, m.group ?? '', m.remark, m.path, m.url, m.mountPoint ?? ''].join('\n').toLowerCase().includes(q),
 })
-// rclone 可执行文件路径（全局配置，所有 rclone 挂载共用）
+// rclone 可执行文件路径与缓存根目录（全局配置，所有 rclone 挂载共用）
 const rcloneBinary = ref('')
+const rcloneCacheDir = ref('')
+const rcloneDefaultCacheDir = ref('')
 const rcloneBinaryInput = ref<HTMLInputElement>()
 const uploadingBinary = ref(false)
 // 适配当前平台的最新版 rclone 下载直链（由后端按 GitHub Releases latest 解析）
@@ -567,8 +573,10 @@ async function loadRCloneDownloadUrl() {
 
 async function loadRCloneBinary() {
   try {
-    const v = await api.get<{ binary: string }>('/api/storage/rclone')
+    const v = await api.get<{ binary: string; cacheDir: string; defaultCacheDir: string }>('/api/storage/rclone')
     rcloneBinary.value = v.binary ?? ''
+    rcloneCacheDir.value = v.cacheDir ?? ''
+    rcloneDefaultCacheDir.value = v.defaultCacheDir ?? ''
   } catch {
     // 模块未启用或无权访问时保持为空
   }
@@ -576,7 +584,7 @@ async function loadRCloneBinary() {
 
 async function saveRCloneBinary() {
   try {
-    await api.put('/api/storage/rclone', { binary: rcloneBinary.value })
+    await api.put('/api/storage/rclone', { binary: rcloneBinary.value, cacheDir: rcloneCacheDir.value })
     ElMessage.success(t('common.saved'))
     await load()
   } catch (e) {

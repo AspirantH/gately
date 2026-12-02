@@ -88,6 +88,8 @@
   "mountPointHelp": "Absolute local path, e.g. /alist",
   "rcloneBinary": "rclone binary",
   "rcloneBinaryHelp": "Empty uses config dir bin/rclone first (the embedded build is extracted there on first start; online install and upload also update it), then falls back to PATH",
+  "rcloneCacheDir": "Cache root directory",
+  "rcloneCacheDirHelp": "Leave empty to use the system temp directory shown in the field; each mount gets its own subdirectory. Must be an absolute path outside the Gately config dir. Related mounts restart after saving.",
   "rcloneUpload": "Upload binary",
   "rcloneBinaryDownload": "Need a rclone binary? Download the official build for your system:",
   "rcloneUploaded": "rclone binary uploaded: {path}",

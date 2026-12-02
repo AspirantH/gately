@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/wangwanjie/gately/internal/binstall"
+	"github.com/wangwanjie/gately/internal/fsperm"
 	"github.com/wangwanjie/gately/internal/proc"
 )
 
@@ -256,6 +257,39 @@ func TestRCloneReadinessError(t *testing.T) {
 	for _, c := range cases {
 		if got := rcloneReadinessError(c.state); got != c.want {
 			t.Errorf("rcloneReadinessError(%+v) = %q, want %q", c.state, got, c.want)
+		}
+	}
+}
+
+func TestRCloneCacheDir(t *testing.T) {
+	m := &Module{}
+	want := filepath.Join(os.TempDir(), "gately-rclone", "key1")
+	if got := m.rcloneCacheDir("key1"); got != want {
+		t.Fatalf("默认缓存目录 = %q, want %q", got, want)
+	}
+	if got := m.rcloneCacheDir("key2"); got == want {
+		t.Fatal("不同挂载点应使用不同缓存子目录")
+	}
+	root := filepath.Join(t.TempDir(), "rclone-cache")
+	m.cfg.Install.CacheDir = root
+	if got := m.rcloneCacheDir("key1"); got != filepath.Join(root, "key1") {
+		t.Fatalf("自定义缓存目录 = %q, want %q", got, filepath.Join(root, "key1"))
+	}
+}
+
+func TestValidateRCloneCacheDir(t *testing.T) {
+	if err := validateRCloneCacheDir("relative/cache"); err == nil {
+		t.Fatal("相对路径应被拒绝")
+	}
+	dir := filepath.Join(t.TempDir(), "cache")
+	if err := validateRCloneCacheDir(dir); err != nil {
+		t.Fatalf("合法绝对路径被拒绝: %v", err)
+	}
+	cfgDir := filepath.Join(t.TempDir(), "gately")
+	fsperm.Protect(cfgDir)
+	for _, p := range []string{cfgDir, filepath.Join(cfgDir, "cache", "rclone")} {
+		if err := validateRCloneCacheDir(p); err == nil {
+			t.Fatalf("配置目录内的路径 %q 应被拒绝", p)
 		}
 	}
 }

@@ -88,6 +88,8 @@
   "mountPointHelp": "Absolute local path, e.g. /alist",
   "rcloneBinary": "rclone binary",
   "rcloneBinaryHelp": "Empty uses the config dir bin, PATH and the embedded copy in order",
+  "rcloneCacheDir": "캐시 루트 디렉터리",
+  "rcloneCacheDirHelp": "비워 두면 입력란에 표시된 시스템 임시 디렉터리를 사용하며, 각 마운트는 자체 하위 디렉터리를 사용합니다. Gately 설정 디렉터리 밖의 절대 경로여야 합니다. 저장하면 관련 마운트가 다시 시작됩니다.",
   "rcloneUpload": "Upload binary",
   "rcloneBinaryDownload": "Need a rclone binary? Download the official build for your system:",
   "rcloneUploaded": "rclone binary uploaded: {path}",

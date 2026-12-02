@@ -88,6 +88,8 @@
   "mountPointHelp": "Absolute local path, e.g. /alist",
   "rcloneBinary": "rclone binary",
   "rcloneBinaryHelp": "Empty uses the config dir bin, PATH and the embedded copy in order",
+  "rcloneCacheDir": "Cache-Stammverzeichnis",
+  "rcloneCacheDirHelp": "Leer lassen verwendet das im Eingabefeld angezeigte temporäre Systemverzeichnis; jede Bereitstellung erhält ein eigenes Unterverzeichnis. Muss ein absoluter Pfad außerhalb des Gately-Konfigurationsverzeichnisses sein. Nach dem Speichern werden betroffene Bereitstellungen neu gestartet.",
   "rcloneUpload": "Upload binary",
   "rcloneBinaryDownload": "Need a rclone binary? Download the official build for your system:",
   "rcloneUploaded": "rclone binary uploaded: {path}",

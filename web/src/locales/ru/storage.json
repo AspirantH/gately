@@ -88,6 +88,8 @@
   "mountPointHelp": "Absolute local path, e.g. /alist",
   "rcloneBinary": "rclone binary",
   "rcloneBinaryHelp": "Empty uses the config dir bin, PATH and the embedded copy in order",
+  "rcloneCacheDir": "Корневой каталог кэша",
+  "rcloneCacheDirHelp": "Оставьте пустым, чтобы использовать системный каталог временных файлов, указанный в поле; каждая точка монтирования использует отдельный подкаталог. Требуется абсолютный путь вне каталога конфигурации Gately. После сохранения затронутые монтирования перезапускаются.",
   "rcloneUpload": "Upload binary",
   "rcloneBinaryDownload": "Need a rclone binary? Download the official build for your system:",
   "rcloneUploaded": "rclone binary uploaded: {path}",

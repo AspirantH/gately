@@ -88,6 +88,8 @@
   "mountPointHelp": "Absolute local path, e.g. /alist",
   "rcloneBinary": "rclone binary",
   "rcloneBinaryHelp": "留空時優先使用設定目錄 bin/rclone（內嵌版首次啟動會解壓至此，線上安裝和上傳也會更新它），再回退到 PATH",
+  "rcloneCacheDir": "快取根目錄",
+  "rcloneCacheDirHelp": "留空時使用輸入框中顯示的系統暫存目錄，每個掛載點使用獨立子目錄；需為絕對路徑且不能位於 Gately 設定目錄內，儲存後自動重啟相關掛載",
   "rcloneUpload": "上傳程式",
   "rcloneBinaryDownload": "沒有 rclone 程式？可從官網下載對應系統的二進位檔：",
   "rcloneUploaded": "已上傳 rclone 程式：{path}",
