@@ -6,8 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Usage questions** (how to configure, which option to use) go to [Discussions Q&A](https://github.com/wangwanjie/gately/discussions/categories/q-a), where answers stay searchable (the [Telegram group](https://t.me/gately_chat) is there for instant chat). **Security vulnerabilities** go to [private reporting](https://github.com/wangwanjie/gately/security/advisories/new).
-        **使用问题**（怎么配置、该用哪个选项）请到 [Discussions Q&A](https://github.com/wangwanjie/gately/discussions/categories/q-a) 提问，回答可被搜索（即时交流可用 [Telegram 群](https://t.me/gately_chat)）。**安全漏洞**请走[私密报告](https://github.com/wangwanjie/gately/security/advisories/new)。
+        **Usage questions** (how to configure, which option to use) go to [Discussions Q&A](https://github.com/AspirantH/gately/discussions/categories/q-a), where answers stay searchable (the [Telegram group](https://t.me/gately_chat) is there for instant chat). **Security vulnerabilities** go to [private reporting](https://github.com/AspirantH/gately/security/advisories/new).
+        **使用问题**（怎么配置、该用哪个选项）请到 [Discussions Q&A](https://github.com/AspirantH/gately/discussions/categories/q-a) 提问，回答可被搜索（即时交流可用 [Telegram 群](https://t.me/gately_chat)）。**安全漏洞**请走[私密报告](https://github.com/AspirantH/gately/security/advisories/new)。
 
         One problem per issue. / 每个 issue 只写一个问题。
   - type: checkboxes
@@ -108,8 +108,8 @@ body:
     attributes:
       label: Diagnostics bundle / 诊断包
       description: |
-        Settings → Diagnostics, then drag the zip here. It is generated locally, contains no passwords, tokens, domains or real IP addresses, and you can preview it before downloading. Details: [DIAGNOSTICS.md](https://github.com/wangwanjie/gately/blob/main/docs/en/DIAGNOSTICS.md)
-        设置 → 诊断，然后把 zip 拖到这里。诊断包在本机生成，不含密码、令牌、域名和真实 IP，下载前可预览。详见 [DIAGNOSTICS.md](https://github.com/wangwanjie/gately/blob/main/docs/DIAGNOSTICS.md)
+        Settings → Diagnostics, then drag the zip here. It is generated locally, contains no passwords, tokens, domains or real IP addresses, and you can preview it before downloading. Details: [DIAGNOSTICS.md](https://github.com/AspirantH/gately/blob/main/docs/en/DIAGNOSTICS.md)
+        设置 → 诊断，然后把 zip 拖到这里。诊断包在本机生成，不含密码、令牌、域名和真实 IP，下载前可预览。详见 [DIAGNOSTICS.md](https://github.com/AspirantH/gately/blob/main/docs/DIAGNOSTICS.md)
       placeholder: Drag the zip file here / 把 zip 文件拖到这里
   - type: textarea
     id: extra

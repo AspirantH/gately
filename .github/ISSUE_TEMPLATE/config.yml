@@ -1,13 +1,13 @@
 blank_issues_enabled: false
 contact_links:
   - name: Usage questions / 使用问题
-    url: https://github.com/wangwanjie/gately/discussions/categories/q-a
+    url: https://github.com/AspirantH/gately/discussions/categories/q-a
     about: Ask in Discussions Q&A so the answer stays searchable. / 在 Discussions Q&A 提问，回答可被搜索。
   - name: Telegram group / Telegram 群
     url: https://t.me/gately_chat
     about: Instant chat with the community. / 即时交流。
   - name: Security vulnerability / 安全漏洞
-    url: https://github.com/wangwanjie/gately/security/advisories/new
+    url: https://github.com/AspirantH/gately/security/advisories/new
     about: Report privately; do not open a public issue. / 请私密报告，不要公开提 issue。
   - name: Documentation / 文档
     url: https://gately.cn
