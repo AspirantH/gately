@@ -87,7 +87,7 @@
   "mountPoint": "Mount point",
   "mountPointHelp": "Absolute local path, e.g. /alist",
   "rcloneBinary": "rclone binary",
-  "rcloneBinaryHelp": "Empty uses the config dir bin, PATH and the embedded copy in order",
+  "rcloneBinaryHelp": "Empty uses config dir bin/rclone first (the embedded build is extracted there on first start; online install and upload also update it), then falls back to PATH",
   "rcloneUpload": "Upload binary",
   "rcloneBinaryDownload": "Need a rclone binary? Download the official build for your system:",
   "rcloneUploaded": "rclone binary uploaded: {path}",

@@ -87,7 +87,7 @@
   "mountPoint": "Mount point",
   "mountPointHelp": "Absolute local path, e.g. /alist",
   "rcloneBinary": "rclone binary",
-  "rcloneBinaryHelp": "Empty uses the config dir bin, PATH and the embedded copy in order",
+  "rcloneBinaryHelp": "留空時優先使用設定目錄 bin/rclone（內嵌版首次啟動會解壓至此，線上安裝和上傳也會更新它），再回退到 PATH",
   "rcloneUpload": "上傳程式",
   "rcloneBinaryDownload": "沒有 rclone 程式？可從官網下載對應系統的二進位檔：",
   "rcloneUploaded": "已上傳 rclone 程式：{path}",

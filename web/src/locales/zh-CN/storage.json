@@ -87,7 +87,7 @@
   "mountPoint": "挂载点",
   "mountPointHelp": "本地绝对路径，例如 /alist",
   "rcloneBinary": "rclone 程序",
-  "rcloneBinaryHelp": "留空时依次使用配置目录 bin、PATH 与内嵌版",
+  "rcloneBinaryHelp": "留空时优先使用配置目录 bin/rclone（内嵌版首次启动会解压至此，在线安装和上传也会更新它），再回退到 PATH",
   "rcloneUpload": "上传程序",
   "rcloneBinaryDownload": "没有 rclone 程序？可从官网下载对应系统的二进制文件：",
   "rcloneUploaded": "已上传 rclone 程序：{path}",

@@ -3,9 +3,7 @@ package storage
 import (
 	"bytes"
 	"compress/gzip"
-	"crypto/sha256"
 	_ "embed"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -20,30 +18,34 @@ var embeddedRCloneGZ []byte
 // 构建脚本未运行时仓库里保留的是空占位文件，低于该阈值视为“当前构建未内嵌”。
 const embeddedRCloneMinSize = 1 << 20
 
-// embeddedRClonePath 把内嵌的精简 rclone 解压到配置目录 bin/.embedded/<摘要>/，
-// 与在线安装器管理的 bin/rclone 分开，避免覆盖或混淆用户下载的版本。
+// embeddedRClonePath 把内嵌的精简 rclone 固化解压到配置目录 bin/rclone（Windows 为 rclone.exe）。
+//
+// 与在线安装器、上传接口共用同一路径：如果 bin/rclone 已存在（用户上传或在线安装的版本），
+// 直接复用而不覆盖，避免反复把用户版本还原成内嵌版。历史 bin/.embedded/<摘要>/ 目录
+// 在首次解压时清理一次，避免升级后留下无用副本。
 func (m *Module) embeddedRClonePath() (string, error) {
-	if len(embeddedRCloneGZ) < embeddedRCloneMinSize {
-		return "", errors.New("当前构建未内嵌 rclone")
-	}
-	sum := sha256.Sum256(embeddedRCloneGZ)
-	dir := filepath.Join(m.store.Dir(), "bin", ".embedded", hex.EncodeToString(sum[:8]))
+	binDir := filepath.Join(m.store.Dir(), "bin")
 	name := "rclone"
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
-	path := filepath.Join(dir, name)
-	if st, err := os.Stat(path); err == nil && st.Size() > 0 {
+	path := filepath.Join(binDir, name)
+	if st, err := os.Stat(path); err == nil && st.Size() > 0 && !st.IsDir() {
 		return path, nil
+	}
+	if len(embeddedRCloneGZ) < embeddedRCloneMinSize {
+		return "", errors.New("当前构建未内嵌 rclone")
+	}
+	// 清理旧版内嵌缓存（新版本已固化到 bin/rclone）
+	_ = os.RemoveAll(filepath.Join(binDir, ".embedded"))
+	if err := os.MkdirAll(binDir, 0o755); err != nil {
+		return "", err
 	}
 	gz, err := gzip.NewReader(bytes.NewReader(embeddedRCloneGZ))
 	if err != nil {
 		return "", fmt.Errorf("解压内置 rclone 失败: %w", err)
 	}
 	defer gz.Close()
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return "", err
-	}
 	tmp := path + ".tmp"
 	out, err := os.OpenFile(tmp, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o755)
 	if err != nil {
@@ -58,6 +60,7 @@ func (m *Module) embeddedRClonePath() (string, error) {
 		}
 		return "", closeErr
 	}
+	// Windows 不允许 Rename 覆盖已存在文件；先移除可能的残留临时目标
 	if err := os.Rename(tmp, path); err != nil {
 		os.Remove(tmp)
 		return "", err

@@ -27,7 +27,8 @@ import (
 
 // rcloneInstallConfig 是 rclone 可执行程序的共用配置。
 type rcloneInstallConfig struct {
-	// Binary 为自定义可执行文件路径，留空时依次查找配置目录下的 bin/rclone 与 PATH
+	// Binary 为自定义可执行文件路径，留空时优先使用固化在配置目录 bin/rclone 的版本
+	// （内嵌版首次启动解压至此，在线安装与上传也会更新它），再回退到 PATH。
 	Binary string `json:"binary,omitempty"`
 	// Proxy 为下载 rclone 时使用的代理，留空时沿用全局“更新代理”
 	Proxy string `json:"proxy,omitempty"`
@@ -425,7 +426,7 @@ func (m *Module) rcloneSpecLocked(key string, mt *Mount) (proc.Spec, error) {
 		if m.cfg.Install.Binary != "" {
 			return proc.Spec{}, err
 		}
-		// 外部程序未安装时使用编译时内嵌的精简版
+		// 未找到外部程序时，使用固化到 bin/rclone 的编译时内嵌精简版
 		bin, err = m.embeddedRClonePath()
 		if err != nil {
 			return proc.Spec{}, fmt.Errorf("查找 rclone 失败: %w", err)
