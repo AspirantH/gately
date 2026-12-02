@@ -171,9 +171,9 @@
 
           <el-collapse v-model="rcloneOpenGroups" class="rclone-collapse" :class="{ 'rclone-collapse-top': labelPosition === 'top' }">
             <el-collapse-item name="webdav" :title="t('storage.rcloneWebdavAdvanced')">
-              <el-form-item><template #label>{{ t('storage.bearerToken') }} <FieldTip :content="t('storage.bearerTokenTip')" /></template><el-input v-model="editing.bearerToken" class="mono" /></el-form-item>
-              <el-form-item><template #label>{{ t('storage.bearerTokenCommand') }} <FieldTip :content="t('storage.bearerTokenCommandTip')" /></template><el-input v-model="editing.bearerTokenCommand" class="mono" /></el-form-item>
-              <el-form-item><template #label>{{ t('storage.headers') }} <FieldTip :content="t('storage.headersTip')" /></template><el-input v-model="editing.headers" class="mono" placeholder="key,value,key,value" /></el-form-item>
+              <el-form-item><template #label>{{ t('storage.bearerToken') }} <FieldTip :content="t('storage.bearerTokenTip')" /></template><SecretInput v-model="editing.bearerToken" class="mono" :reveal="secretOf(secretKey && `/api/storage/mounts/${secretKey}/secrets`, 'bearerToken')" /></el-form-item>
+              <el-form-item><template #label>{{ t('storage.bearerTokenCommand') }} <FieldTip :content="t('storage.bearerTokenCommandTip')" /></template><SecretInput v-model="editing.bearerTokenCommand" class="mono" :reveal="secretOf(secretKey && `/api/storage/mounts/${secretKey}/secrets`, 'bearerTokenCommand')" /></el-form-item>
+              <el-form-item><template #label>{{ t('storage.headers') }} <FieldTip :content="t('storage.headersTip')" /></template><SecretInput v-model="editing.headers" class="mono" placeholder="key,value,key,value" :reveal="secretOf(secretKey && `/api/storage/mounts/${secretKey}/secrets`, 'headers')" /></el-form-item>
               <el-row :gutter="12">
                 <el-col :span="12"><el-form-item><template #label>{{ t('storage.encoding') }} <FieldTip :content="t('storage.encodingTip')" /></template><el-input v-model="editing.encoding" class="mono" /></el-form-item></el-col>
                 <el-col :span="12"><el-form-item><template #label>{{ t('storage.pacerMinSleep') }} <FieldTip :content="t('storage.pacerMinSleepTip')" /></template><el-input v-model="editing.pacerMinSleep" class="mono" placeholder="10ms" /></el-form-item></el-col>

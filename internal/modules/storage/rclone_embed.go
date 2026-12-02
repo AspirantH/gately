@@ -31,7 +31,15 @@ func (m *Module) embeddedRClonePath() (string, error) {
 	}
 	path := filepath.Join(binDir, name)
 	if st, err := os.Stat(path); err == nil && st.Size() > 0 && !st.IsDir() {
-		return path, nil
+		// 仅凭文件大小不足以判断可用：残留的损坏文件会让 rclone 启动时报难以理解的错误。
+		if f, err := os.Open(path); err == nil {
+			head := make([]byte, 4)
+			_, readErr := io.ReadFull(f, head)
+			_ = f.Close()
+			if readErr == nil && rcloneExecutable(head) {
+				return path, nil
+			}
+		}
 	}
 	if len(embeddedRCloneGZ) < embeddedRCloneMinSize {
 		return "", errors.New("当前构建未内嵌 rclone")
@@ -60,7 +68,8 @@ func (m *Module) embeddedRClonePath() (string, error) {
 		}
 		return "", closeErr
 	}
-	// Windows 不允许 Rename 覆盖已存在文件；先移除可能的残留临时目标
+	// Windows 不允许 Rename 覆盖已存在文件；覆盖损坏的残留文件前先移除
+	_ = os.Remove(path)
 	if err := os.Rename(tmp, path); err != nil {
 		os.Remove(tmp)
 		return "", err

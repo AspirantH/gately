@@ -230,11 +230,26 @@ func (m *Module) Init(env module.Env) error {
 		Enabled:  func(mt *Mount) *bool { return &mt.Enable },
 		Group:    func(mt *Mount) *string { return &mt.Group },
 		Validate: validate,
-		Merge:    func(old, updated *Mount) { crud.KeepSecret(old.Password, &updated.Password) },
-		Copy:     func(src, dst *Mount) { crud.KeepSecret(src.Password, &dst.Password) },
-		View:     m.viewLocked,
-		// 查看被脱敏的存储密码明文
-		Secrets: func(mt *Mount) map[string]string { return map[string]string{"password": mt.Password} },
+		Merge: func(old, updated *Mount) {
+			crud.KeepSecret(old.Password, &updated.Password)
+			crud.KeepSecret(old.BearerToken, &updated.BearerToken)
+			crud.KeepSecret(old.BearerTokenCommand, &updated.BearerTokenCommand)
+			crud.KeepSecret(old.Headers, &updated.Headers)
+		},
+		Copy: func(src, dst *Mount) {
+			crud.KeepSecret(src.Password, &dst.Password)
+			crud.KeepSecret(src.BearerToken, &dst.BearerToken)
+			crud.KeepSecret(src.BearerTokenCommand, &dst.BearerTokenCommand)
+			crud.KeepSecret(src.Headers, &dst.Headers)
+		},
+		View: m.viewLocked,
+		// 查看被脱敏的凭据明文（按写权限鉴权）
+		Secrets: func(mt *Mount) map[string]string {
+			return map[string]string{
+				"password": mt.Password, "bearerToken": mt.BearerToken,
+				"bearerTokenCommand": mt.BearerTokenCommand, "headers": mt.Headers,
+			}
+		},
 		Changed: func(key string) { go m.syncRClone(key) },
 		Removed: func(key string) { go m.syncRClone(key) },
 	}

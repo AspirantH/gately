@@ -149,6 +149,8 @@ func convertLuckyRClone(it luckyimport.RCloneItem, opts luckyimport.Options) (mt
 		Password:   it.Params.Pass,
 		SkipVerify: it.HttpClienInsecureSkipVerify,
 	}
+	// SystemMount.Root 是远端 WebDAV 下的子目录，对应 rclone 的 webdav: 后路径。
+	mt.RootPath = strings.Trim(strings.TrimSpace(sm.Root), "/")
 	// Lucky 的厂商预设比 Gately 多，未覆盖的按 other 导入，避免校验失败丢弃整个挂载。
 	vendor := strings.ToLower(strings.TrimSpace(it.Params.Vendor))
 	switch vendor {

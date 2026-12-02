@@ -216,7 +216,12 @@ func (m *Module) rcloneCacheDir(key string) string {
 	if root == "" {
 		root = filepath.Join(os.TempDir(), "gately-rclone")
 	}
-	return filepath.Join(root, key)
+	// Lucky 导入可沿用配置里的 Key；清洗路径分隔符，避免缓存写到根目录之外。
+	name := filepath.Base(key)
+	if name == "." || name == ".." || name == string(filepath.Separator) {
+		name = "default"
+	}
+	return filepath.Join(root, name)
 }
 
 // validateRCloneCacheDir 校验自定义缓存根目录：必须是绝对路径，且不能位于
@@ -458,7 +463,7 @@ func (m *Module) rcloneSpecLocked(key string, mt *Mount) (proc.Spec, error) {
 	if err != nil {
 		return proc.Spec{}, err
 	}
-	logger := m.logs.Logger("rclone/" + mt.Name)
+	logger := m.logs.Logger(storageLogSource(mt.Name))
 	snapshot := *mt
 	env, err := rcloneEnv(&snapshot)
 	if err != nil {
@@ -509,7 +514,7 @@ func (m *Module) syncRClone(key string) {
 		spec, err = m.rcloneSpecLocked(key, mt)
 	}
 	if rt == nil {
-		rt = &rcloneRuntime{sup: proc.New(m.logs.Logger("rclone/" + mt.Name))}
+		rt = &rcloneRuntime{sup: proc.New(m.logs.Logger(storageLogSource(mt.Name)))}
 		m.rclone[key] = rt
 	}
 	rt.mountPoint = mountPoint
@@ -524,7 +529,7 @@ func (m *Module) syncRClone(key string) {
 	rcloneUnmount(oldMountPoint)
 	rcloneUnmount(mountPoint)
 	if err != nil {
-		m.logs.Logger("rclone/"+mt.Name).Errorf("无法启动 rclone: %v", err)
+		m.logs.Logger(storageLogSource(mt.Name)).Errorf("无法启动 rclone: %v", err)
 		return
 	}
 	rt.sup.Start(spec)
@@ -555,6 +560,9 @@ func (m *Module) stopAllRClone() {
 func (m *Module) viewLocked(mt *Mount) any {
 	v := *mt
 	v.Password = crud.Mask(v.Password)
+	v.BearerToken = crud.Mask(v.BearerToken)
+	v.BearerTokenCommand = crud.Mask(v.BearerTokenCommand)
+	v.Headers = crud.Mask(v.Headers)
 	if mt.Type != TypeRClone {
 		return v
 	}
@@ -572,7 +580,8 @@ func (m *Module) viewLocked(mt *Mount) any {
 			out.RClone.Error, out.RClone.LastExit = "", ""
 		} else {
 			out.RClone.Error = rt.err
-			if out.RClone.Error == "" {
+			// 进程已在运行仅挂载探测暂未通过时，不要拿上次退出的旧原因当当前错误
+			if out.RClone.Error == "" && !st.Running {
 				out.RClone.Error = rcloneReadinessError(st)
 			}
 		}
@@ -695,6 +704,9 @@ func (m *Module) handleRCloneUpload(w http.ResponseWriter, req *http.Request) {
 		name += ".exe"
 	}
 	path := filepath.Join(binDir, name)
+	// 备份旧二进制：配置保存失败时还原，避免磁盘程序与配置指向的程序不一致
+	oldBin, readOldErr := os.ReadFile(path)
+	hadBin := readOldErr == nil
 	tmp := path + ".tmp"
 	if err := os.WriteFile(tmp, data, 0o755); err != nil {
 		httpx.Error(w, http.StatusInternalServerError, "保存失败: %v", err)
@@ -720,6 +732,12 @@ func (m *Module) handleRCloneUpload(w http.ResponseWriter, req *http.Request) {
 	err = m.store.Save(ID, m.cfg)
 	if err != nil {
 		m.cfg.Install.Binary = oldBinary
+		// 磁盘文件已被替换，配置保存失败时还原，避免实际程序与配置不一致
+		if hadBin {
+			_ = os.WriteFile(path, oldBin, 0o755)
+		} else {
+			_ = os.Remove(path)
+		}
 	}
 	keys := make([]string, 0)
 	if err == nil {

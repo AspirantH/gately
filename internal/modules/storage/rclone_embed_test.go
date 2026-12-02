@@ -39,7 +39,8 @@ func TestEmbeddedRClonePathFixedLocation(t *testing.T) {
 		t.Fatal(err)
 	}
 	path := filepath.Join(binDir, name)
-	marker := []byte("user-supplied binary")
+	// 模拟真实的用户二进制：带 ELF 头，确保格式校验通过后仍不覆盖
+	marker := append([]byte{0x7f, 'E', 'L', 'F', 0, 0, 0, 0}, []byte("user-supplied binary")...)
 	if err := os.WriteFile(path, marker, 0o755); err != nil {
 		t.Fatal(err)
 	}

@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/wangwanjie/gately/internal/binstall"
+	"github.com/wangwanjie/gately/internal/crud"
 	"github.com/wangwanjie/gately/internal/fsperm"
 	"github.com/wangwanjie/gately/internal/proc"
 )
@@ -261,6 +262,28 @@ func TestRCloneReadinessError(t *testing.T) {
 	}
 }
 
+func TestRCloneViewMasksSecrets(t *testing.T) {
+	m := &Module{}
+	mt := &Mount{
+		Key: "k1", Name: "test", Type: TypeRClone, Password: "pw",
+		RCloneOptions: RCloneOptions{
+			BearerToken: "token", BearerTokenCommand: "cmd", Headers: "Authorization: Bearer x",
+		},
+	}
+	v, ok := m.viewLocked(mt).(*mountView)
+	if !ok {
+		t.Fatal("rclone 挂载应返回带运行状态的视图")
+	}
+	for name, got := range map[string]string{
+		"password": v.Password, "bearerToken": v.BearerToken,
+		"bearerTokenCommand": v.BearerTokenCommand, "headers": v.Headers,
+	} {
+		if got != crud.SecretMask {
+			t.Errorf("%s 未脱敏: %q", name, got)
+		}
+	}
+}
+
 func TestRCloneCacheDir(t *testing.T) {
 	m := &Module{}
 	want := filepath.Join(os.TempDir(), "gately-rclone", "key1")
@@ -274,6 +297,12 @@ func TestRCloneCacheDir(t *testing.T) {
 	m.cfg.Install.CacheDir = root
 	if got := m.rcloneCacheDir("key1"); got != filepath.Join(root, "key1") {
 		t.Fatalf("自定义缓存目录 = %q, want %q", got, filepath.Join(root, "key1"))
+	}
+	for _, bad := range []string{"../evil", "..", "/abs", "a/b"} {
+		got := m.rcloneCacheDir(bad)
+		if filepath.Dir(got) != root {
+			t.Errorf("缓存 key %q 逃逸出根目录: %s", bad, got)
+		}
 	}
 }
 

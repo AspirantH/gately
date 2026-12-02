@@ -28,6 +28,7 @@ func rCloneDoc(t *testing.T, mountPoint string) luckyimport.Document {
 		},
 		"SystemMount": map[string]any{
 			"Enable": true, "ReadOnly": false, "MountPoint": mountPoint,
+			"Root":       "/remote.php/dav/files/user",
 			"AllowOther": true, "AllowNonEmpty": true, "WriteBackCache": true,
 			"DirectIO": true, "DebugFUSE": true, "AsyncRead": false,
 			"VFSCacheMode": "writes", "VFSCacheMaxSize": "-1", "VFSCacheMaxAge": "3600s",
@@ -70,6 +71,9 @@ func TestImportLuckyRClone(t *testing.T) {
 		got.MountPoint != dir || got.URL != "https://10.0.0.1:8888/dav" ||
 		got.Username != "root" || got.Password != "pw" || !got.SkipVerify || !got.Enable {
 		t.Fatalf("rclone 挂载映射错误: %+v", got)
+	}
+	if got.RootPath != "remote.php/dav/files/user" {
+		t.Fatalf("远端子目录未迁移: %q", got.RootPath)
 	}
 	if got.Vendor != "other" || got.BearerToken != "token" || got.Encoding != "Slash" ||
 		got.Headers != "X-Test: 1" || got.PacerMinSleep != "10ms" || got.ChunkSize != "10485760" {
