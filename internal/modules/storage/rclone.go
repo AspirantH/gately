@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 
@@ -94,6 +95,8 @@ type rcloneRuntime struct {
 	sup *proc.Supervisor
 	// err 保存配置或可执行文件路径错误；进程自身退出由 Supervisor 自动重启并记录
 	err string
+	// mountPoint 记录启动时实际使用的挂载点，配置改路径后仍能卸载旧挂载
+	mountPoint string
 }
 
 // rcloneView 是列表接口中附加的 rclone 运行状态。
@@ -458,6 +461,14 @@ func (m *Module) syncRClone(key string) {
 	m.mu.Lock()
 	mt := m.coll.Find(key)
 	rt := m.rclone[key]
+	oldMountPoint := ""
+	if rt != nil {
+		oldMountPoint = rt.mountPoint
+	}
+	mountPoint := ""
+	if mt != nil {
+		mountPoint = mt.MountPoint
+	}
 	if mt == nil || mt.Type != TypeRClone || !mt.Enable {
 		m.dropBackend(key)
 		delete(m.rclone, key)
@@ -465,6 +476,8 @@ func (m *Module) syncRClone(key string) {
 		if rt != nil {
 			rt.sup.Stop()
 		}
+		rcloneUnmount(oldMountPoint)
+		rcloneUnmount(mountPoint)
 		return
 	}
 	var spec proc.Spec
@@ -476,6 +489,7 @@ func (m *Module) syncRClone(key string) {
 		rt = &rcloneRuntime{sup: proc.New(m.logs.Logger("rclone/" + mt.Name))}
 		m.rclone[key] = rt
 	}
+	rt.mountPoint = mountPoint
 	rt.err = ""
 	if err != nil {
 		rt.err = err.Error()
@@ -483,6 +497,9 @@ func (m *Module) syncRClone(key string) {
 	m.mu.Unlock()
 
 	rt.sup.Stop()
+	// 先卸载残留挂载（含改路径前的旧挂载点），否则新的 mount 会因挂载点占用而启动失败
+	rcloneUnmount(oldMountPoint)
+	rcloneUnmount(mountPoint)
 	if err != nil {
 		m.logs.Logger("rclone/"+mt.Name).Errorf("无法启动 rclone: %v", err)
 		return
@@ -490,19 +507,24 @@ func (m *Module) syncRClone(key string) {
 	rt.sup.Start(spec)
 }
 
-// stopAllRClone 停止全部 rclone 挂载进程。
+// stopAllRClone 停止全部 rclone 挂载进程并卸载挂载点。
 func (m *Module) stopAllRClone() {
 	m.rcloneMu.Lock()
 	defer m.rcloneMu.Unlock()
 	m.mu.Lock()
-	runtimes := make([]*rcloneRuntime, 0, len(m.rclone))
+	type stopped struct {
+		sup        *proc.Supervisor
+		mountPoint string
+	}
+	runtimes := make([]stopped, 0, len(m.rclone))
 	for _, rt := range m.rclone {
-		runtimes = append(runtimes, rt)
+		runtimes = append(runtimes, stopped{sup: rt.sup, mountPoint: rt.mountPoint})
 	}
 	m.rclone = map[string]*rcloneRuntime{}
 	m.mu.Unlock()
 	for _, rt := range runtimes {
 		rt.sup.Stop()
+		rcloneUnmount(rt.mountPoint)
 	}
 }
 
@@ -514,17 +536,25 @@ func (m *Module) viewLocked(mt *Mount) any {
 		return v
 	}
 	out := &mountView{Mount: &v}
+	// 以内核中的真实挂载为准：rclone 以 --daemon 启动、或由外部脚本挂载时，
+	// 进程已退出但挂载目录依然可用，不能报告为“未运行”。
+	mounted := rcloneMounted(mt.MountPoint)
 	if rt := m.rclone[mt.Key]; rt != nil {
 		st := rt.sup.State()
 		out.RClone = &rcloneView{
-			Running: st.Running, PID: st.PID, Restarts: st.Restarts,
-			Error: rt.err, LastExit: st.LastExit,
+			Running: st.Running || mounted, PID: st.PID, Restarts: st.Restarts,
+			LastExit: st.LastExit,
 		}
-		if out.RClone.Error == "" {
-			out.RClone.Error = rcloneReadinessError(st)
+		if mounted {
+			out.RClone.Error, out.RClone.LastExit = "", ""
+		} else {
+			out.RClone.Error = rt.err
+			if out.RClone.Error == "" {
+				out.RClone.Error = rcloneReadinessError(st)
+			}
 		}
 	} else {
-		out.RClone = &rcloneView{}
+		out.RClone = &rcloneView{Running: mounted}
 	}
 	return out
 }
@@ -532,6 +562,7 @@ func (m *Module) viewLocked(mt *Mount) any {
 // rcloneRoutes 注册 rclone 在线安装接口。
 func (m *Module) rcloneRoutes(r module.Router) {
 	m.install.Register(r)
+	r.HandleFunc("POST /rclone/upload", m.handleRCloneUpload)
 	r.HandleFunc("GET /rclone", func(w http.ResponseWriter, _ *http.Request) {
 		m.mu.Lock()
 		bin := strings.TrimSpace(m.cfg.Install.Binary)
@@ -568,6 +599,98 @@ func (m *Module) rcloneRoutes(r module.Router) {
 		}
 		httpx.OK(w, map[string]bool{"ok": true})
 	})
+}
+
+const maxRCloneUpload = 256 << 20
+
+// rcloneExecutable 只做基础的可执行格式校验，避免把网页等文本文件当成 rclone 保存。
+func rcloneExecutable(data []byte) bool {
+	if len(data) < 4 {
+		return false
+	}
+	return (data[0] == 0x7f && data[1] == 'E' && data[2] == 'L' && data[3] == 'F') ||
+		(data[0] == 'M' && data[1] == 'Z') ||
+		(data[0] == 0xfe && data[1] == 0xed) ||
+		(data[0] == 0xce && data[1] == 0xfa)
+}
+
+// handleRCloneUpload 接收用户从 rclone 官网下载的二进制，保存到配置目录 bin 并立即生效。
+func (m *Module) handleRCloneUpload(w http.ResponseWriter, req *http.Request) {
+	req.Body = http.MaxBytesReader(w, req.Body, maxRCloneUpload+(1<<20))
+	if err := req.ParseMultipartForm(32 << 20); err != nil {
+		httpx.Error(w, http.StatusBadRequest, "请求格式错误")
+		return
+	}
+	defer req.MultipartForm.RemoveAll()
+	f, _, err := req.FormFile("file")
+	if err != nil {
+		httpx.Error(w, http.StatusBadRequest, "请求格式错误")
+		return
+	}
+	defer f.Close()
+	data, err := io.ReadAll(io.LimitReader(f, maxRCloneUpload+1))
+	if err != nil || len(data) > maxRCloneUpload {
+		httpx.Error(w, http.StatusRequestEntityTooLarge, "文件不能超过 %d MB", maxRCloneUpload>>20)
+		return
+	}
+	if !rcloneExecutable(data) {
+		httpx.Error(w, http.StatusBadRequest, "格式错误")
+		return
+	}
+
+	binDir := filepath.Join(m.store.Dir(), "bin")
+	if err := os.MkdirAll(binDir, 0o755); err != nil {
+		httpx.Error(w, http.StatusInternalServerError, "保存失败: %v", err)
+		return
+	}
+	name := "rclone"
+	if runtime.GOOS == "windows" {
+		name += ".exe"
+	}
+	path := filepath.Join(binDir, name)
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, data, 0o755); err != nil {
+		httpx.Error(w, http.StatusInternalServerError, "保存失败: %v", err)
+		return
+	}
+	if err := os.Chmod(tmp, 0o755); err != nil {
+		os.Remove(tmp)
+		httpx.Error(w, http.StatusInternalServerError, "保存失败: %v", err)
+		return
+	}
+	// Windows 不允许 Rename 覆盖已存在的文件
+	_ = os.Remove(path)
+	if err := os.Rename(tmp, path); err != nil {
+		os.Remove(tmp)
+		httpx.Error(w, http.StatusInternalServerError, "保存失败: %v", err)
+		return
+	}
+
+	// 清空自定义路径，让刚上传的 bin/rclone 优先生效，再重启所有启用的挂载。
+	m.mu.Lock()
+	oldBinary := m.cfg.Install.Binary
+	m.cfg.Install.Binary = ""
+	err = m.store.Save(ID, m.cfg)
+	if err != nil {
+		m.cfg.Install.Binary = oldBinary
+	}
+	keys := make([]string, 0)
+	if err == nil {
+		for _, mt := range m.cfg.Mounts {
+			if mt.Type == TypeRClone && mt.Enable {
+				keys = append(keys, mt.Key)
+			}
+		}
+	}
+	m.mu.Unlock()
+	if err != nil {
+		httpx.Error(w, http.StatusInternalServerError, "保存失败: %v", err)
+		return
+	}
+	for _, k := range keys {
+		m.syncRClone(k)
+	}
+	httpx.OK(w, map[string]any{"ok": true, "binary": path})
 }
 
 // newRCloneInstaller 创建 rclone 在线安装器。

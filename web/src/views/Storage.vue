@@ -103,11 +103,19 @@
             <div class="form-help">{{ t('storage.rcloneBinaryHelp') }}</div>
           </el-form-item>
         </el-form>
-        <el-button type="primary" size="small" :icon="Save" @click="saveRCloneBinary">{{ t('common.save') }}</el-button>
+        <div class="rclone-bin-actions">
+          <el-button type="primary" size="small" :icon="Save" @click="saveRCloneBinary">{{ t('common.save') }}</el-button>
+          <el-button size="small" :icon="Upload" :loading="uploadingBinary" @click="pickRCloneBinary">{{ t('storage.rcloneUpload') }}</el-button>
+          <input ref="rcloneBinaryInput" type="file" hidden @change="onRCloneBinaryPicked" />
+        </div>
+        <div class="form-help rclone-download">
+          {{ t('storage.rcloneBinaryDownload') }}
+          <a href="https://rclone.org/downloads/" target="_blank" rel="noopener noreferrer">https://rclone.org/downloads/</a>
+        </div>
       </div>
     </div>
 
-    <el-dialog v-model="editorVisible" :title="editing.key ? t('storage.editMount') : t('storage.addMount')" width="540px" :fullscreen="isMobile">
+    <el-dialog v-model="editorVisible" :title="editing.key ? t('storage.editMount') : t('storage.addMount')" width="680px" :fullscreen="isMobile">
       <CopyHint :from="copyFrom" secrets />
       <el-form :model="editing" label-width="110px" :label-position="labelPosition">
         <el-form-item :label="t('common.name')"><el-input v-model="editing.name" /></el-form-item>
@@ -154,7 +162,7 @@
             <ConfigDirHint :paths="[editing.mountPoint || '']" />
           </el-form-item>
 
-          <el-collapse v-model="rcloneOpenGroups" class="rclone-collapse">
+          <el-collapse v-model="rcloneOpenGroups" class="rclone-collapse" :class="{ 'rclone-collapse-top': labelPosition === 'top' }">
             <el-collapse-item name="webdav" :title="t('storage.rcloneWebdavAdvanced')">
               <el-form-item><template #label>{{ t('storage.bearerToken') }} <FieldTip :content="t('storage.bearerTokenTip')" /></template><el-input v-model="editing.bearerToken" class="mono" /></el-form-item>
               <el-form-item><template #label>{{ t('storage.bearerTokenCommand') }} <FieldTip :content="t('storage.bearerTokenCommandTip')" /></template><el-input v-model="editing.bearerTokenCommand" class="mono" /></el-form-item>
@@ -391,6 +399,8 @@ const gl = useGroupedList<Mount>({
 })
 // rclone 可执行文件路径（全局配置，所有 rclone 挂载共用）
 const rcloneBinary = ref('')
+const rcloneBinaryInput = ref<HTMLInputElement>()
+const uploadingBinary = ref(false)
 // 编辑框中默认展开的高级分组
 const rcloneOpenGroups = ref<string[]>(['cache'])
 const editorVisible = ref(false)
@@ -546,6 +556,32 @@ async function saveRCloneBinary() {
     await load()
   } catch (e) {
     ElMessage.error((e as Error).message)
+  }
+}
+
+function pickRCloneBinary() {
+  rcloneBinaryInput.value?.click()
+}
+
+// 上传官网下载的二进制到配置目录 bin/rclone，并清空自定义路径使其立即生效
+async function onRCloneBinaryPicked(e: Event) {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+  uploadingBinary.value = true
+  try {
+    const fd = new FormData()
+    fd.append('file', file, file.name)
+    const v = await api.post<{ binary: string }>('/api/storage/rclone/upload', fd)
+    rcloneBinary.value = ''
+    ElMessage.success(t('storage.rcloneUploaded', { path: v.binary }))
+    await load()
+    await loadRCloneBinary()
+  } catch (e) {
+    ElMessage.error((e as Error).message)
+  } finally {
+    uploadingBinary.value = false
   }
 }
 
@@ -762,6 +798,11 @@ onMounted(() => {
 .rclone-collapse :deep(.el-collapse-item__content) {
   padding-bottom: 12px;
 }
+/* 高级参数标签较长：加宽标签列避免换行，输入框相应收窄，两列仍保持对齐 */
+.rclone-collapse:not(.rclone-collapse-top) :deep(.el-form-item:not(.rclone-flags) > .el-form-item__label) {
+  flex: 0 0 170px !important;
+  width: 170px !important;
+}
 .rclone-flags {
   display: flex;
   flex-wrap: wrap;
@@ -772,6 +813,20 @@ onMounted(() => {
 }
 .rclone-bin {
   margin-top: 16px;
+}
+.rclone-bin-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 10px;
+}
+.rclone-download {
+  margin-top: 8px;
+  word-break: break-all;
+}
+.rclone-download a {
+  color: var(--el-color-primary);
 }
 @media (max-width: 767.98px) {
   .rclone-options :deep(.el-col),

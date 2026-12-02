@@ -300,19 +300,24 @@ func (m *Module) open(key string, write bool) (backend, error) {
 	case TypeSMB:
 		b, err = newSMB(mt.URL, mt.Username, mt.Password, mt.Domain)
 	case TypeRClone:
-		// 挂载进程未就绪时按本地目录打开会看到空目录，明确报错提示用户检查 rclone 与 FUSE
+		// 进程未就绪时按本地目录打开会看到空目录；但 daemon 或外部启动的挂载
+		// 虽无托管进程却真实可用，以内核挂载状态为准，不能拒绝访问。
+		mounted := rcloneMounted(mt.MountPoint)
 		rt := m.rclone[key]
 		if rt == nil {
-			return nil, errors.New("rclone 挂载尚未启动")
-		}
-		if rt.err != "" {
-			return nil, errors.New(rt.err)
-		}
-		if st := rt.sup.State(); !st.Running {
-			if reason := rcloneReadinessError(st); reason != "" {
-				return nil, errors.New(reason)
+			if !mounted {
+				return nil, errors.New("rclone 挂载尚未启动")
 			}
-			return nil, errors.New("rclone 挂载尚未就绪，请检查 rclone 安装与 FUSE 环境")
+		} else {
+			if rt.err != "" && !mounted {
+				return nil, errors.New(rt.err)
+			}
+			if st := rt.sup.State(); !st.Running && !mounted {
+				if reason := rcloneReadinessError(st); reason != "" {
+					return nil, errors.New(reason)
+				}
+				return nil, errors.New("rclone 挂载尚未就绪，请检查 rclone 安装与 FUSE 环境")
+			}
 		}
 		if err := fsperm.CheckExposable(mt.MountPoint); err != nil {
 			return nil, err
