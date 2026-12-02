@@ -186,10 +186,16 @@ func resolveMount(typ, param string, opts Options) (dir, why string) {
 		}
 		return opts.ResolveStore(param)
 	case "rclone":
+		// rclone 挂载来自 lucky_rclone.lkcf，解析失败时的提示应指向该文件，
+		// 不能沿用通用存储引用的 lucky_storagemanagement.lkcf。
 		if opts.ResolveStore == nil {
 			return "", "引用了 rclone 挂载，请同时导入 lucky_rclone.lkcf"
 		}
-		return opts.ResolveStore(param)
+		dir, why := opts.ResolveStore(param)
+		if why != "" {
+			return "", "引用了 rclone 挂载，请同时导入 lucky_rclone.lkcf"
+		}
+		return dir, ""
 	default:
 		return "", fmt.Sprintf("不支持的挂载类型 %q", typ)
 	}
