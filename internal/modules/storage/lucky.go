@@ -29,7 +29,6 @@ func (m *Module) ImportLucky(doc luckyimport.Document, opts luckyimport.Options)
 			}
 			mounts = append(mounts, mt)
 		}
-		return nil
 	}
 	if items, ok, err := luckyimport.StorageList(doc); ok {
 		if err != nil {
