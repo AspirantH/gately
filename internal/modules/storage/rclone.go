@@ -62,7 +62,10 @@ type RCloneOptions struct {
 	ReadChunkSizeMax string `json:"readChunkSizeMax,omitempty"`
 	ReadChunkStreams string `json:"readChunkStreams,omitempty"`
 	ReadAhead        string `json:"readAhead,omitempty"`
+	WriteWait        string `json:"writeWait,omitempty"`
 	WriteBack        string `json:"writeBack,omitempty"`
+	ReadWait         string `json:"readWait,omitempty"`
+	DiskSpaceTotal   string `json:"diskSpaceTotal,omitempty"`
 	VFSUsedIsSize    bool   `json:"vfsUsedIsSize,omitempty"`
 	VFSLinks         bool   `json:"vfsLinks,omitempty"`
 	// 权限与 FUSE
@@ -71,6 +74,7 @@ type RCloneOptions struct {
 	Umask              string `json:"umask,omitempty"`
 	DirPerms           string `json:"dirPerms,omitempty"`
 	FilePerms          string `json:"filePerms,omitempty"`
+	LinkPerms          string `json:"linkPerms,omitempty"`
 	AllowOther         bool   `json:"allowOther,omitempty"`
 	AllowNonEmpty      bool   `json:"allowNonEmpty,omitempty"`
 	AllowRoot          bool   `json:"allowRoot,omitempty"`
@@ -85,6 +89,9 @@ type RCloneOptions struct {
 	// DevName 是 Linux FUSE 的文件系统名（mount/df 中显示）；留空时取挂载点的最后一段。
 	// rclone 在 Linux 用 --devname 作为 FUSE FSName，--volname 仅在 Windows/macOS 生效。
 	DevName string `json:"devName,omitempty"`
+	// 额外 fuse 参数：选项传给 libfuse/WinFsp 的 -o，flags 为独立开关；用逗号分隔。
+	FuseExtraOptions string `json:"fuseExtraOptions,omitempty"`
+	ExtraFlags       string `json:"extraFlags,omitempty"`
 	// 超时、重试与其它开关
 	Timeout     string `json:"timeout,omitempty"`
 	AttrTimeout string `json:"attrTimeout,omitempty"`
@@ -171,9 +178,9 @@ func validateRClone(mt *Mount) error {
 	}
 	o.Vendor = strings.ToLower(strings.TrimSpace(o.Vendor))
 	switch o.Vendor {
-	case "", "other", "nextcloud", "owncloud", "sharepoint":
+	case "", "other", "nextcloud", "owncloud", "sharepoint", "sharepoint-ntlm", "fastmail", "rclone":
 	default:
-		return errors.New("WebDAV 厂商只能是 other、nextcloud、owncloud 或 sharepoint")
+		return errors.New("WebDAV 厂商只能是 other、nextcloud、owncloud、sharepoint、sharepoint-ntlm、fastmail 或 rclone")
 	}
 	// 根路径是 webdav: 之后的远端子目录，统一去掉两端斜杠
 	o.RootPath = strings.Trim(strings.TrimSpace(o.RootPath), "/")
@@ -336,7 +343,10 @@ func buildRCloneArgs(mt *Mount, cacheDir string) ([]string, error) {
 		{"vfs-read-chunk-size-limit", o.ReadChunkSizeMax},
 		{"vfs-read-chunk-streams", o.ReadChunkStreams},
 		{"vfs-read-ahead", o.ReadAhead},
+		{"vfs-write-wait", o.WriteWait},
 		{"vfs-write-back", o.WriteBack},
+		{"vfs-read-wait", o.ReadWait},
+		{"vfs-disk-space-total-size", o.DiskSpaceTotal},
 		{"attr-timeout", o.AttrTimeout},
 		{"timeout", o.Timeout},
 		{"uid", o.UID},
@@ -344,6 +354,7 @@ func buildRCloneArgs(mt *Mount, cacheDir string) ([]string, error) {
 		{"umask", o.Umask},
 		{"dir-perms", o.DirPerms},
 		{"file-perms", o.FilePerms},
+		{"link-perms", o.LinkPerms},
 		{"max-read-ahead", o.MaxReadahead},
 	} {
 		if v := strings.TrimSpace(pair.value); v != "" && v != "-1" {
@@ -377,6 +388,14 @@ func buildRCloneArgs(mt *Mount, cacheDir string) ([]string, error) {
 	}
 	if o.Retries > 0 {
 		args = append(args, "--retries", strconv.Itoa(o.Retries))
+	}
+	// fuse 选项与 flags 用逗号分隔，逐项作为 --fuse-flag 传给 libfuse/WinFsp。
+	for _, group := range []string{o.FuseExtraOptions, o.ExtraFlags} {
+		for _, item := range strings.Split(group, ",") {
+			if v := strings.TrimSpace(item); v != "" {
+				args = append(args, "--fuse-flag="+v)
+			}
+		}
 	}
 	extra, err := splitArgs(o.ExtraArgs)
 	if err != nil {

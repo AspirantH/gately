@@ -103,6 +103,44 @@ func TestBuildRCloneArgs(t *testing.T) {
 	}
 }
 
+func TestBuildRCloneArgsNewOptions(t *testing.T) {
+	mt := &Mount{
+		Type: TypeRClone, URL: "https://nas.example.com/dav", MountPoint: "/x",
+		RCloneOptions: RCloneOptions{
+			WriteWait: "1s", ReadWait: "20ms", DiskSpaceTotal: "10G", LinkPerms: "0666",
+			FuseExtraOptions: "attr_timeout=1s,max_readahead=256k", ExtraFlags: "debug,allow_root",
+		},
+	}
+	args, err := buildRCloneArgs(mt, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	joined := strings.Join(args, " ")
+	for _, want := range []string{
+		"--vfs-write-wait 1s", "--vfs-read-wait 20ms", "--vfs-disk-space-total-size 10G",
+		"--link-perms 0666", "--fuse-flag=attr_timeout=1s", "--fuse-flag=max_readahead=256k",
+		"--fuse-flag=debug", "--fuse-flag=allow_root",
+	} {
+		if !strings.Contains(joined, want) {
+			t.Errorf("命令行缺少 %q: %s", want, joined)
+		}
+	}
+}
+
+func TestValidateRCloneVendors(t *testing.T) {
+	for _, v := range []string{"", "other", "nextcloud", "owncloud", "sharepoint", "sharepoint-ntlm", "fastmail", "rclone"} {
+		mt := &Mount{Type: TypeRClone, URL: "https://nas.example.com/dav", MountPoint: filepath.Join(t.TempDir(), "mnt")}
+		mt.Vendor = v
+		if err := validateRClone(mt); err != nil {
+			t.Errorf("厂商 %q 应被接受: %v", v, err)
+		}
+	}
+	mt := &Mount{Type: TypeRClone, URL: "https://nas.example.com/dav", MountPoint: filepath.Join(t.TempDir(), "mnt"), RCloneOptions: RCloneOptions{Vendor: "unknown"}}
+	if err := validateRClone(mt); err == nil {
+		t.Error("未知厂商应被拒绝")
+	}
+}
+
 func TestRCloneExtendedOptions(t *testing.T) {
 	mt := &Mount{
 		Type:       TypeRClone,

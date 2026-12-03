@@ -123,9 +123,9 @@
 
     <LogCard url="/api/storage/logs" :clearable="!isReadonly" />
 
-    <el-dialog v-model="editorVisible" :title="editing.key ? t('storage.editMount') : t('storage.addMount')" width="680px" :fullscreen="isMobile">
+    <el-dialog v-model="editorVisible" :title="editing.key ? t('storage.editMount') : t('storage.addMount')" width="760px" :fullscreen="isMobile">
       <CopyHint :from="copyFrom" secrets />
-      <el-form :model="editing" label-width="110px" :label-position="labelPosition">
+      <el-form :model="editing" label-width="130px" :label-position="labelPosition">
         <el-form-item :label="t('common.name')"><el-input v-model="editing.name" /></el-form-item>
         <GroupInput v-model="editing.group" :groups="gl.groupNames.value" />
         <el-form-item :label="t('storage.type')">
@@ -148,7 +148,7 @@
             <el-col :span="12">
               <el-form-item><template #label>{{ t('storage.vendor') }} <FieldTip :content="t('storage.vendorTip')" /></template>
                 <el-select v-model="editing.vendor" class="w-full">
-                  <el-option v-for="v in ['other', 'nextcloud', 'owncloud', 'sharepoint']" :key="v" :label="v" :value="v" />
+                  <el-option v-for="v in ['nextcloud', 'owncloud', 'sharepoint', 'sharepoint-ntlm', 'fastmail', 'rclone', 'other']" :key="v" :label="vendorLabel(v)" :value="v" />
                 </el-select>
               </el-form-item>
             </el-col>
@@ -201,7 +201,10 @@
                 <el-col :span="12"><el-form-item><template #label>{{ t('storage.readChunkSizeMax') }} <FieldTip :content="t('storage.readChunkSizeMaxTip')" /></template><el-input v-model="editing.readChunkSizeMax" class="mono" placeholder="off / -1" /></el-form-item></el-col>
                 <el-col :span="12"><el-form-item><template #label>{{ t('storage.readChunkStreams') }} <FieldTip :content="t('storage.readChunkStreamsTip')" /></template><el-input v-model="editing.readChunkStreams" class="mono" placeholder="0" /></el-form-item></el-col>
                 <el-col :span="12"><el-form-item><template #label>{{ t('storage.readAhead') }} <FieldTip :content="t('storage.readAheadTip')" /></template><el-input v-model="editing.readAhead" class="mono" placeholder="1M" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.writeWait') }} <FieldTip :content="t('storage.writeWaitTip')" /></template><el-input v-model="editing.writeWait" class="mono" placeholder="1s" /></el-form-item></el-col>
                 <el-col :span="12"><el-form-item><template #label>{{ t('storage.writeBack') }} <FieldTip :content="t('storage.writeBackTip')" /></template><el-input v-model="editing.writeBack" class="mono" placeholder="5s" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.readWait') }} <FieldTip :content="t('storage.readWaitTip')" /></template><el-input v-model="editing.readWait" class="mono" placeholder="20ms" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.diskSpaceTotal') }} <FieldTip :content="t('storage.diskSpaceTotalTip')" /></template><el-input v-model="editing.diskSpaceTotal" class="mono" placeholder="-1" /></el-form-item></el-col>
                 <el-col :span="12"><el-form-item><template #label>{{ t('storage.retries') }} <FieldTip :content="t('storage.retriesTip')" /></template><el-input-number v-model="editing.retries" :min="0" :max="999" class="w-full" /></el-form-item></el-col>
               </el-row>
               <el-form-item label-width="0" class="rclone-flags">
@@ -214,13 +217,16 @@
               <el-row :gutter="12">
                 <el-col :span="12"><el-form-item><template #label>UID <FieldTip :content="t('storage.uidTip')" /></template><el-input v-model="editing.uid" class="mono" placeholder="0" /></el-form-item></el-col>
                 <el-col :span="12"><el-form-item><template #label>GID <FieldTip :content="t('storage.gidTip')" /></template><el-input v-model="editing.gid" class="mono" placeholder="0" /></el-form-item></el-col>
-                <el-col :span="12"><el-form-item><template #label>{{ t('storage.umask') }} <FieldTip :content="t('storage.umaskTip')" /></template><el-input v-model="editing.umask" class="mono" placeholder="022" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.umask') }} <FieldTip :content="t('storage.umaskTip')" /></template><el-input v-model="editing.umask" class="mono" placeholder="如022" /></el-form-item></el-col>
                 <el-col :span="12"><el-form-item><template #label>{{ t('storage.dirPerms') }} <FieldTip :content="t('storage.dirPermsTip')" /></template><el-input v-model="editing.dirPerms" class="mono" placeholder="0777" /></el-form-item></el-col>
                 <el-col :span="12"><el-form-item><template #label>{{ t('storage.filePerms') }} <FieldTip :content="t('storage.filePermsTip')" /></template><el-input v-model="editing.filePerms" class="mono" placeholder="0666" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.linkPerms') }} <FieldTip :content="t('storage.linkPermsTip')" /></template><el-input v-model="editing.linkPerms" class="mono" placeholder="0666" /></el-form-item></el-col>
                 <el-col :span="12"><el-form-item><template #label>{{ t('storage.maxReadahead') }} <FieldTip :content="t('storage.maxReadaheadTip')" /></template><el-input v-model="editing.maxReadahead" class="mono" placeholder="128K" /></el-form-item></el-col>
                 <el-col :span="12"><el-form-item><template #label>{{ t('storage.devName') }} <FieldTip :content="t('storage.devNameTip')" /></template><el-input v-model="editing.devName" class="mono" :placeholder="t('storage.devNamePlaceholder')" /></el-form-item></el-col>
                 <el-col :span="12"><el-form-item><template #label>{{ t('storage.volName') }} <FieldTip :content="t('storage.volNameTip')" /></template><el-input v-model="editing.volName" class="mono" :placeholder="t('storage.volNamePlaceholder')" /></el-form-item></el-col>
                 <el-col :span="12"><el-form-item><template #label>{{ t('storage.attrTimeout') }} <FieldTip :content="t('storage.attrTimeoutTip')" /></template><el-input v-model="editing.attrTimeout" class="mono" placeholder="1s" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.fuseExtraOptions') }} <FieldTip :content="t('storage.fuseExtraOptionsTip')" /></template><el-input v-model="editing.fuseExtraOptions" class="mono" placeholder="如 'attr_timeout=1s,max_readahead=256k'" /></el-form-item></el-col>
+                <el-col :span="12"><el-form-item><template #label>{{ t('storage.extraFlags') }} <FieldTip :content="t('storage.extraFlagsTip')" /></template><el-input v-model="editing.extraFlags" class="mono" placeholder="如 'debug,allow_root'" /></el-form-item></el-col>
                 <el-col :span="12">
                   <el-form-item><template #label>{{ t('storage.asyncRead') }} <FieldTip :content="t('storage.asyncReadTip')" /></template>
                     <el-select v-model="editing.asyncRead" class="w-full">
@@ -357,7 +363,10 @@ interface Mount {
   readChunkSizeMax?: string
   readChunkStreams?: string
   readAhead?: string
+  writeWait?: string
   writeBack?: string
+  readWait?: string
+  diskSpaceTotal?: string
   vfsUsedIsSize?: boolean
   vfsLinks?: boolean
   uid?: string
@@ -365,6 +374,7 @@ interface Mount {
   umask?: string
   dirPerms?: string
   filePerms?: string
+  linkPerms?: string
   allowOther?: boolean
   allowNonEmpty?: boolean
   allowRoot?: boolean
@@ -377,6 +387,8 @@ interface Mount {
   maxReadahead?: string
   volName?: string
   devName?: string
+  fuseExtraOptions?: string
+  extraFlags?: string
   timeout?: string
   attrTimeout?: string
   retries?: number
@@ -437,6 +449,14 @@ const fileInput = ref<HTMLInputElement>()
 const filePager = usePager(() => entries.value, { storageKey: 'storage.files', resetOn: [cwd, () => current.value?.key] })
 const browserCard = ref<HTMLElement | null>(null)
 
+// 厂商显示名：rclone 内部值多为小写，按 Lucky 的预制名称展示
+const vendorNames: Record<string, string> = {
+  nextcloud: 'Nextcloud', owncloud: 'Owncloud', sharepoint: 'SharePoint',
+  'sharepoint-ntlm': 'SharePoint-NTLM', fastmail: 'Fastmail',
+  rclone: 'Rclone WebDAV', other: 'Other',
+}
+function vendorLabel(v: string) { return vendorNames[v] ?? v }
+
 // rclone 挂载的默认值，参考 Lucky wanji 的 rclone 配置
 function rcloneDefaults() {
   return {
@@ -451,24 +471,28 @@ function rcloneDefaults() {
     chunkSize: '',
     unixSocket: '',
     vfsCacheMode: 'writes',
-    vfsCacheMaxSize: '',
+    vfsCacheMaxSize: '-1',
     vfsCacheMaxAge: '3600s',
-    vfsCacheMinFree: '',
-    dirCacheTime: '100s',
-    pollInterval: '20s',
+    vfsCacheMinFree: '-1',
+    dirCacheTime: '300s',
+    pollInterval: '60s',
     readChunkSize: '128M',
-    readChunkSizeMax: '',
-    readChunkStreams: '',
-    readAhead: '',
+    readChunkSizeMax: '-1',
+    readChunkStreams: '0',
+    readAhead: '1M',
+    writeWait: '1s',
     writeBack: '5s',
+    readWait: '20ms',
+    diskSpaceTotal: '-1',
     vfsUsedIsSize: false,
     vfsLinks: false,
     uid: '0',
     gid: '0',
-    umask: '022',
+    umask: '',
     dirPerms: '0777',
     filePerms: '0666',
-    allowOther: true,
+    linkPerms: '0666',
+    allowOther: false,
     allowNonEmpty: false,
     allowRoot: false,
     defaultPermissions: false,
@@ -480,6 +504,8 @@ function rcloneDefaults() {
     maxReadahead: '128K',
     devName: '',
     volName: '',
+    fuseExtraOptions: '',
+    extraFlags: '',
     timeout: '1m',
     attrTimeout: '1s',
     retries: 3,

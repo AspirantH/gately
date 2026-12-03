@@ -533,6 +533,7 @@
   "Web 终端模块未包含在此构建中，无法远程关机": "The Web Terminal module is not included in this build, so remote shutdown is unavailable",
   "Web 诱饵路径": "Web decoy paths",
   "WebDAV 厂商只能是 other、nextcloud、owncloud 或 sharepoint": "WebDAV vendor must be other, nextcloud, owncloud or sharepoint",
+  "WebDAV 厂商只能是 other、nextcloud、owncloud、sharepoint、sharepoint-ntlm、fastmail 或 rclone": "WebDAV vendor must be other, nextcloud, owncloud, sharepoint, sharepoint-ntlm, fastmail or rclone",
   "WebDAV 地址不能为空": "WebDAV URL cannot be empty",
   "WebDAV 地址需以 http:// 或 https:// 开头": "WebDAV address must start with http:// or https://",
   "WebDAV 已启用且只使用共享用户，至少保留一个共享用户": "WebDAV is enabled with shared users only, keep at least one shared user",

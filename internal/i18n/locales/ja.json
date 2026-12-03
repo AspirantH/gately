@@ -533,6 +533,7 @@
   "Web 终端模块未包含在此构建中，无法远程关机": "この構成には Web ターミナルモジュールが含まれていないため、リモートシャットダウンできません",
   "Web 诱饵路径": "Web おとりパス",
   "WebDAV 厂商只能是 other、nextcloud、owncloud 或 sharepoint": "WebDAV vendor must be other, nextcloud, owncloud or sharepoint",
+  "WebDAV 厂商只能是 other、nextcloud、owncloud、sharepoint、sharepoint-ntlm、fastmail 或 rclone": "WebDAV ベンダーは other、nextcloud、owncloud、sharepoint、sharepoint-ntlm、fastmail、rclone のいずれかです",
   "WebDAV 地址不能为空": "WebDAV URL cannot be empty",
   "WebDAV 地址需以 http:// 或 https:// 开头": "WebDAV アドレスは http:// または https:// で始まる必要があります",
   "WebDAV 已启用且只使用共享用户，至少保留一个共享用户": "WebDAV は共有ユーザーだけで有効になっています。共有ユーザーを 1 人以上残してください",

@@ -533,6 +533,7 @@
   "Web 终端模块未包含在此构建中，无法远程关机": "Web 終端模組未包含在此建置中，無法遠端關機",
   "Web 诱饵路径": "Web 誘餌路徑",
   "WebDAV 厂商只能是 other、nextcloud、owncloud 或 sharepoint": "WebDAV vendor must be other, nextcloud, owncloud or sharepoint",
+  "WebDAV 厂商只能是 other、nextcloud、owncloud、sharepoint、sharepoint-ntlm、fastmail 或 rclone": "WebDAV 廠商只能是 other、nextcloud、owncloud、sharepoint、sharepoint-ntlm、fastmail 或 rclone",
   "WebDAV 地址不能为空": "WebDAV 位址不能為空",
   "WebDAV 地址需以 http:// 或 https:// 开头": "WebDAV 位址需以 http:// 或 https:// 開頭",
   "WebDAV 已启用且只使用共享用户，至少保留一个共享用户": "WebDAV 已啟用且只使用共用使用者，至少保留一個共用使用者",

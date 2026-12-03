@@ -533,6 +533,7 @@
   "Web 终端模块未包含在此构建中，无法远程关机": "O módulo de terminal web não está incluído nesta compilação; o desligamento remoto não está disponível",
   "Web 诱饵路径": "Caminhos isca web",
   "WebDAV 厂商只能是 other、nextcloud、owncloud 或 sharepoint": "WebDAV vendor must be other, nextcloud, owncloud or sharepoint",
+  "WebDAV 厂商只能是 other、nextcloud、owncloud、sharepoint、sharepoint-ntlm、fastmail 或 rclone": "O provedor WebDAV deve ser other, nextcloud, owncloud, sharepoint, sharepoint-ntlm, fastmail ou rclone",
   "WebDAV 地址不能为空": "WebDAV URL cannot be empty",
   "WebDAV 地址需以 http:// 或 https:// 开头": "O endereço WebDAV deve começar com http:// ou https://",
   "WebDAV 已启用且只使用共享用户，至少保留一个共享用户": "O WebDAV está ativado só com usuários compartilhados; mantenha pelo menos um usuário compartilhado",

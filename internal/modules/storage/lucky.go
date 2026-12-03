@@ -154,7 +154,7 @@ func convertLuckyRClone(it luckyimport.RCloneItem, opts luckyimport.Options) (mt
 	// Lucky 的厂商预设比 Gately 多，未覆盖的按 other 导入，避免校验失败丢弃整个挂载。
 	vendor := strings.ToLower(strings.TrimSpace(it.Params.Vendor))
 	switch vendor {
-	case "", "other", "nextcloud", "owncloud", "sharepoint":
+	case "", "other", "nextcloud", "owncloud", "sharepoint", "sharepoint-ntlm", "fastmail", "rclone":
 		mt.Vendor = vendor
 	default:
 		mt.Vendor = "other"
@@ -178,7 +178,10 @@ func convertLuckyRClone(it luckyimport.RCloneItem, opts luckyimport.Options) (mt
 	mt.ReadChunkSizeMax = sm.VFSReadChunkLimit
 	mt.ReadChunkStreams = strconv.Itoa(sm.VFSReadChunkStreams)
 	mt.ReadAhead = sm.VFSReadAhead
+	mt.WriteWait = sm.VFSWriteWait
 	mt.WriteBack = sm.VFSWriteBack
+	mt.ReadWait = sm.VFSReadWait
+	mt.DiskSpaceTotal = sm.DiskSpaceTotalSize
 	mt.VFSUsedIsSize = sm.UsedIsSize
 	mt.VFSLinks = sm.VFSLinks
 
@@ -187,6 +190,7 @@ func convertLuckyRClone(it luckyimport.RCloneItem, opts luckyimport.Options) (mt
 	mt.Umask = sm.Umask
 	mt.DirPerms = sm.DirPerms
 	mt.FilePerms = sm.FilePerms
+	mt.LinkPerms = sm.LinkPerms
 	mt.AllowOther = sm.AllowOther
 	mt.AllowNonEmpty = sm.AllowNonEmpty
 	mt.AllowRoot = sm.AllowRoot

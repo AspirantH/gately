@@ -75,7 +75,7 @@ func TestImportLuckyRClone(t *testing.T) {
 	if got.RootPath != "remote.php/dav/files/user" {
 		t.Fatalf("远端子目录未迁移: %q", got.RootPath)
 	}
-	if got.Vendor != "other" || got.BearerToken != "token" || got.Encoding != "Slash" ||
+	if got.Vendor != "fastmail" || got.BearerToken != "token" || got.Encoding != "Slash" ||
 		got.Headers != "X-Test: 1" || got.PacerMinSleep != "10ms" || got.ChunkSize != "10485760" {
 		t.Fatalf("WebDAV 高级参数映射错误: %+v", got.RCloneOptions)
 	}
@@ -93,7 +93,7 @@ func TestImportLuckyRClone(t *testing.T) {
 		t.Fatal("应能按 Lucky 远程 Key 查到 rclone 挂载点")
 	}
 	joined := strings.Join(rep.Warnings, "\n")
-	for _, want := range []string{"fastmail", "代理", "daemon", "aliyunpan"} {
+	for _, want := range []string{"代理", "daemon", "aliyunpan"} {
 		if !strings.Contains(joined, want) {
 			t.Errorf("缺少提示 %q:\n%s", want, joined)
 		}
