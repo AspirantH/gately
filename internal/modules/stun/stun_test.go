@@ -85,19 +85,34 @@ type testEnv struct {
 	hookCalls []string
 }
 
+// CI 上多个包并行跑测试时，端口 0 选出的临时端口也可能撞上其他进程刚释放的端口；
+// 只对 EADDRINUSE 重试，其他错误立即失败，避免掩盖真实配置问题。
+func retryAddrInUse[T any](t *testing.T, what string, fn func() (T, error)) T {
+	t.Helper()
+	for i := 0; i < 10; i++ {
+		v, err := fn()
+		if err == nil {
+			return v
+		}
+		if !strings.Contains(err.Error(), "address already in use") || i == 9 {
+			t.Fatalf("%s 监听失败: %v", what, err)
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	var zero T
+	return zero
+}
+
 func newTestEnv(t *testing.T) *testEnv {
 	t.Helper()
 	e := &testEnv{}
-	var err error
-	e.stun, err = stunproto.ListenServer("127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
+	e.stun = retryAddrInUse(t, "STUN 服务", func() (*stunproto.Server, error) {
+		return stunproto.ListenServer("127.0.0.1:0")
+	})
 	e.keepAlive = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
-	e.tcpEcho, err = net.Listen("tcp4", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
+	e.tcpEcho = retryAddrInUse(t, "TCP 回显", func() (net.Listener, error) {
+		return net.Listen("tcp4", "127.0.0.1:0")
+	})
 	go func() {
 		for {
 			c, err := e.tcpEcho.Accept()
@@ -110,10 +125,9 @@ func newTestEnv(t *testing.T) *testEnv {
 			}()
 		}
 	}()
-	e.udpEcho, err = net.ListenPacket("udp4", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
+	e.udpEcho = retryAddrInUse(t, "UDP 回显", func() (net.PacketConn, error) {
+		return net.ListenPacket("udp4", "127.0.0.1:0")
+	})
 	go func() {
 		buf := make([]byte, 2048)
 		for {
