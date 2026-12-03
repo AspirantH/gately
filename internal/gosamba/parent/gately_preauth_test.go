@@ -257,8 +257,12 @@ func TestServeConnPreAuthSlotsLimit(t *testing.T) {
 	}
 	// 关闭一条后名额归还，新连接可以登录；登录后名额释放，不占用认证前的上限
 	held[0].Close()
-	for slots.InUse() != 1 && time.Now().Before(deadline.Add(time.Second)) {
+	releaseDeadline := time.Now().Add(2 * time.Second)
+	for slots.InUse() != 1 && time.Now().Before(releaseDeadline) {
 		time.Sleep(10 * time.Millisecond)
+	}
+	if n := slots.InUse(); n != 1 {
+		t.Fatalf("关闭连接后应归还一个名额，实际 %d", n)
 	}
 	nc, err := net.Dial("tcp", addr)
 	if err != nil {
@@ -272,6 +276,12 @@ func TestServeConnPreAuthSlotsLimit(t *testing.T) {
 		t.Fatalf("名额归还后应能登录: %v", err)
 	}
 	defer sess.Logoff()
+	// 服务端在写完 SESSION_SETUP 响应后才释放名额，客户端可能先收到响应；
+	// 等待名额实际归还，避免把正常的时序差当成失败。
+	authDeadline := time.Now().Add(2 * time.Second)
+	for slots.InUse() != 1 && time.Now().Before(authDeadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
 	if n := slots.InUse(); n != 1 {
 		t.Fatalf("登录后应只剩一条未登录连接占用名额，实际 %d", n)
 	}
