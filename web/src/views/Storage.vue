@@ -23,6 +23,9 @@
           </template>
           <Field :label="m.type === 'local' || m.type === 'rclone' ? t('storage.mountPoint') : t('storage.url')" mono>{{ m.type === 'local' ? m.path : m.type === 'rclone' ? m.mountPoint : m.url }}</Field>
           <Field v-if="m.type === 'rclone'" :label="t('storage.remoteWebdav')" mono>{{ m.url }}</Field>
+          <div v-if="m.type === 'rclone' && (m.rclone?.error || (m.rclone?.lastExit && m.rclone.lastExit !== '正常退出'))" class="rclone-error">
+            {{ m.rclone.error || m.rclone.lastExit }}
+          </div>
           <template v-if="sorting" #actions>
             <SortMoves :gl="gl" :it="it" />
           </template>
@@ -862,6 +865,13 @@ onMounted(() => {
 .active {
   outline: 2px solid var(--el-color-primary);
   outline-offset: -2px;
+}
+.rclone-error {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--el-color-danger);
+  word-break: break-all;
 }
 .rclone-options {
   width: 100%;

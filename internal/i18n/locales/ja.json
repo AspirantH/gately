@@ -547,6 +547,7 @@
   "Webhook 地址无效": "Webhook アドレスが無効です",
   "Webhook 调用失败: %v": "Webhook の呼び出しに失敗しました: %v",
   "Webhook 调用成功": "Webhook の呼び出しに成功しました",
+  "Windows 上 rclone 挂载需要 WinFsp，请先安装 https://winfsp.dev/rel/ 后重试": "Windows で rclone マウントには WinFsp が必要です。https://winfsp.dev/rel/ からインストールしてから再試行してください。",
   "Windows 不支持命令来源": "Windows ではコマンドソースを利用できません",
   "WireGuard 端口 %d 已被实例 %s 使用": "WireGuard ポート %d はインスタンス %s で使用されています",
   "WireGuard 端口 %d 已被实例 %s 使用（0 表示默认的 51820），请为其中一个填写其他端口": "WireGuard ポート %d はインスタンス %s で使用中です（0 は既定の 51820）。どちらかに別のポートを指定してください",

@@ -48,3 +48,6 @@ func rcloneUnmount(mountPoint string) {
 	}
 	_ = exec.Command("umount", "-l", mountPoint).Run()
 }
+
+// rclonePreflight 在非 Windows 平台无需额外依赖。
+func rclonePreflight() error { return nil }

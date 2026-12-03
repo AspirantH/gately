@@ -547,6 +547,7 @@
   "Webhook 地址无效": "Invalid Webhook URL",
   "Webhook 调用失败: %v": "Webhook call failed: %v",
   "Webhook 调用成功": "Webhook call succeeded",
+  "Windows 上 rclone 挂载需要 WinFsp，请先安装 https://winfsp.dev/rel/ 后重试": "Windows rclone mounts require WinFsp. Please install it from https://winfsp.dev/rel/ and try again.",
   "Windows 不支持命令来源": "The command source is not supported on Windows",
   "WireGuard 端口 %d 已被实例 %s 使用": "WireGuard port %d is already used by instance %s",
   "WireGuard 端口 %d 已被实例 %s 使用（0 表示默认的 51820），请为其中一个填写其他端口": "WireGuard port %d is already used by instance %s (0 means the default 51820); use another port for one of them",

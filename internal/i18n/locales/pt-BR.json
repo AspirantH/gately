@@ -547,6 +547,7 @@
   "Webhook 地址无效": "Endereço de Webhook inválido",
   "Webhook 调用失败: %v": "Falha na chamada do Webhook: %v",
   "Webhook 调用成功": "Chamada do Webhook bem-sucedida",
+  "Windows 上 rclone 挂载需要 WinFsp，请先安装 https://winfsp.dev/rel/ 后重试": "Montagens rclone no Windows exigem o WinFsp. Instale em https://winfsp.dev/rel/ e tente novamente.",
   "Windows 不支持命令来源": "A origem do tipo comando não é suportada no Windows",
   "WireGuard 端口 %d 已被实例 %s 使用": "A porta WireGuard %d já é usada pela instância %s",
   "WireGuard 端口 %d 已被实例 %s 使用（0 表示默认的 51820），请为其中一个填写其他端口": "A porta WireGuard %d já é usada pela instância %s (0 significa a padrão 51820); use outra porta em uma delas",

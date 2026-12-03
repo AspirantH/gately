@@ -100,6 +100,18 @@ func TestSupervisorLogsAndRestarts(t *testing.T) {
 	}
 }
 
+func TestRunIncludesTailOnFailure(t *testing.T) {
+	_, log := newLog()
+	spec := Spec{Path: "sh", Args: []string{"-c", "echo boom >&2; exit 3"}}
+	if runtime.GOOS == "windows" {
+		spec = Spec{Path: "cmd", Args: []string{"/c", "echo boom 1>&2 & exit /b 3"}}
+	}
+	err := Run(context.Background(), spec, log)
+	if err == nil || !strings.Contains(err.Error(), "boom") || !strings.Contains(err.Error(), "3") {
+		t.Errorf("exit error should include tail output: %v", err)
+	}
+}
+
 func TestSupervisorStop(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("依赖 sh")

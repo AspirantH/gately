@@ -551,6 +551,9 @@ func rcloneEnv(mt *Mount) ([]string, error) {
 
 // rcloneSpecLocked 构造进程规格，调用方需持有 m.mu。
 func (m *Module) rcloneSpecLocked(key string, mt *Mount) (proc.Spec, error) {
+	if err := rclonePreflight(); err != nil {
+		return proc.Spec{}, err
+	}
 	bin, err := proc.Resolve(m.cfg.Install.Binary, m.store.Dir(), "rclone")
 	if err != nil {
 		// 用户显式指定了无效路径时不降级，避免误用内置版本掩盖配置错误

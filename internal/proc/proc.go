@@ -344,12 +344,22 @@ func execOnce(ctx context.Context, spec Spec, log *logbuf.Logger, onStarted func
 		return cmd.Process.Signal(syscall.SIGTERM)
 	}
 	cmd.WaitDelay = stopGrace
-	w := &lineWriter{handle: func(line string) {
+	var w *lineWriter
+	w = &lineWriter{handle: func(line string) {
 		logged := line
 		if spec.LogLine != nil {
 			logged = spec.LogLine(line)
 		}
 		log.Log(classify(logged), logged)
+		// 保留末尾几行脱敏后的输出：进程异常退出时 Go 只给出 exit status N，
+		// 真实原因（如依赖缺失、认证失败）都在最后几行 stdout/stderr 里。
+		if len(logged) > 240 {
+			logged = logged[:240]
+		}
+		w.tail = append(w.tail, logged)
+		if len(w.tail) > 2 {
+			w.tail = w.tail[len(w.tail)-2:]
+		}
 		if spec.OnLine != nil {
 			spec.OnLine(line)
 		}
@@ -376,6 +386,11 @@ func execOnce(ctx context.Context, spec Spec, log *logbuf.Logger, onStarted func
 	if onExited != nil {
 		onExited()
 	}
+	if err != nil {
+		if tail := w.tailText(); tail != "" {
+			return nil, fmt.Errorf("%v：%s", err, tail)
+		}
+	}
 	return nil, err
 }
 
@@ -384,6 +399,13 @@ type lineWriter struct {
 	mu     sync.Mutex
 	buf    []byte
 	handle func(line string)
+	tail   []string
+}
+
+func (w *lineWriter) tailText() string {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return strings.Join(w.tail, " ")
 }
 
 func (w *lineWriter) Write(p []byte) (int, error) {

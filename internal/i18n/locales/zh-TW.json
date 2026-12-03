@@ -547,6 +547,7 @@
   "Webhook 地址无效": "Webhook 位址無效",
   "Webhook 调用失败: %v": "Webhook 呼叫失敗: %v",
   "Webhook 调用成功": "Webhook 呼叫成功",
+  "Windows 上 rclone 挂载需要 WinFsp，请先安装 https://winfsp.dev/rel/ 后重试": "Windows 上 rclone 掛載需要 WinFsp，請先從 https://winfsp.dev/rel/ 安裝後重試",
   "Windows 不支持命令来源": "Windows 不支援命令來源",
   "WireGuard 端口 %d 已被实例 %s 使用": "WireGuard 連接埠 %d 已被實例 %s 使用",
   "WireGuard 端口 %d 已被实例 %s 使用（0 表示默认的 51820），请为其中一个填写其他端口": "WireGuard 連接埠 %d 已被執行個體 %s 使用（0 表示預設的 51820），請為其中一個填寫其他連接埠",
