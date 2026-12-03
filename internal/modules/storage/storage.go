@@ -160,13 +160,21 @@ func isWinDriveRoot(p string) bool {
 	return len(p) == 3 && p[1] == ':' && (p[2] == '\\' || p[2] == '/')
 }
 
+// cachedBackend 跟踪正在使用的后端：配置变更淘汰旧后端时，
+// 先等所有在途文件操作退出，避免 os.Root 被提前关闭。
+type cachedBackend struct {
+	backend
+	ops     int
+	retired bool
+}
+
 // Module 是存储模块。
 type Module struct {
 	mu       sync.Mutex
 	store    *config.Store
 	logs     *logbuf.Buffer
 	cfg      fileConfig
-	backends map[string]backend
+	backends map[string]*cachedBackend
 	coll     *crud.Collection[Mount]
 	// storageKey 是主口令派生出的本地密钥，不写入任何 JSON 配置，因此不会随备份泄露。
 	storageKey []byte
@@ -190,7 +198,7 @@ type Module struct {
 // New 创建模块。
 func New() *Module {
 	return &Module{
-		backends:      map[string]backend{},
+		backends:      map[string]*cachedBackend{},
 		rclone:        map[string]*rcloneRuntime{},
 		rcloneWant:    map[string]uint64{},
 		rcloneApplied: map[string]uint64{},
@@ -347,11 +355,17 @@ func (m *Module) Stop() error {
 	return nil
 }
 
-// dropBackend 关闭并丢弃缓存的后端，调用方需持有 mu。
+// dropBackend 淘汰缓存的后端，调用方需持有 mu。
+// 若还有文件操作正在使用它，只标记为退役，由最后一个操作退出时关闭。
 func (m *Module) dropBackend(key string) {
-	if b, ok := m.backends[key]; ok {
-		_ = b.Close()
-		delete(m.backends, key)
+	cb, ok := m.backends[key]
+	if !ok {
+		return
+	}
+	delete(m.backends, key)
+	cb.retired = true
+	if cb.ops == 0 {
+		_ = cb.Close()
 	}
 }
 
@@ -369,33 +383,42 @@ func (m *Module) Summary() []module.SummaryItem {
 }
 
 // open 返回挂载点对应的后端（惰性创建并缓存），write 为 true 时要求挂载可写。
-func (m *Module) open(key string, write bool) (backend, error) {
+// 调用方必须在操作结束后调用返回的 release，否则配置变更时无法安全关闭旧后端。
+func (m *Module) open(key string, write bool) (backend, func(), error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	mt := m.coll.Find(key)
 	if mt == nil {
-		return nil, errors.New("挂载点不存在")
+		return nil, nil, errors.New("挂载点不存在")
 	}
 	if !mt.Enable {
-		return nil, errors.New("挂载点已停用")
+		return nil, nil, errors.New("挂载点已停用")
 	}
 	if write && mt.ReadOnly {
-		return nil, errors.New("挂载点为只读")
+		return nil, nil, errors.New("挂载点为只读")
 	}
-	if b, ok := m.backends[key]; ok {
-		return b, nil
+	if cb, ok := m.backends[key]; ok {
+		cb.ops++
+		return cb.backend, func() {
+			m.mu.Lock()
+			defer m.mu.Unlock()
+			cb.ops--
+			if cb.ops == 0 && cb.retired {
+				_ = cb.Close()
+			}
+		}, nil
 	}
 	var b backend
 	var err error
 	if err := passwordLocked(mt.Password); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	switch mt.Type {
 	case TypeLocal:
 		// 保存时已拒绝；这里兜住升级前保存的挂载点，以及保存之后目录才被换成指向配置目录的符号链接的情况
 		// （后端按挂载点缓存，修改或停用挂载点后重新打开时再次检查）
 		if err := fsperm.CheckExposable(mt.Path); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		b, err = newLocal(mt.Path)
 	case TypeSMB:
@@ -407,31 +430,39 @@ func (m *Module) open(key string, write bool) (backend, error) {
 		rt := m.rclone[key]
 		if rt == nil {
 			if !mounted {
-				return nil, errors.New("rclone 挂载尚未启动")
+				return nil, nil, errors.New("rclone 挂载尚未启动")
 			}
 		} else {
 			if rt.err != "" && !mounted {
-				return nil, errors.New(rt.err)
+				return nil, nil, errors.New(rt.err)
 			}
 			if st := rt.sup.State(); !st.Running && !mounted {
 				if reason := rcloneReadinessError(st); reason != "" {
-					return nil, errors.New(reason)
+					return nil, nil, errors.New(reason)
 				}
-				return nil, errors.New("rclone 挂载尚未就绪，请检查 rclone 安装与 FUSE 环境")
+				return nil, nil, errors.New("rclone 挂载尚未就绪，请检查 rclone 安装与 FUSE 环境")
 			}
 		}
 		if err := fsperm.CheckExposable(mt.MountPoint); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		b, err = newLocal(mt.MountPoint)
 	default:
-		return nil, fmt.Errorf("不支持的存储类型 %q", mt.Type)
+		return nil, nil, fmt.Errorf("不支持的存储类型 %q", mt.Type)
 	}
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	m.backends[key] = b
-	return b, nil
+	cb := &cachedBackend{backend: b, ops: 1}
+	m.backends[key] = cb
+	return b, func() {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		cb.ops--
+		if cb.ops == 0 && cb.retired {
+			_ = cb.Close()
+		}
+	}, nil
 }
 
 // fail 把后端错误转换为 HTTP 响应。
@@ -450,13 +481,13 @@ func fail(w http.ResponseWriter, err error) {
 }
 
 // guard 先取后端再执行 fn；挂载点问题统一返回 400。
-func (m *Module) guard(w http.ResponseWriter, key string, write bool) backend {
-	b, err := m.open(key, write)
+func (m *Module) guard(w http.ResponseWriter, key string, write bool) (backend, func()) {
+	b, release, err := m.open(key, write)
 	if err != nil {
 		httpx.Error(w, http.StatusBadRequest, "%v", err)
-		return nil
+		return nil, nil
 	}
-	return b
+	return b, release
 }
 
 // Routes 实现 module.Module。
@@ -466,10 +497,11 @@ func (m *Module) Routes(r module.Router) {
 	m.registerPasswordRoutes(r)
 
 	r.HandleFunc("GET /files/{key}/list", func(w http.ResponseWriter, req *http.Request) {
-		b := m.guard(w, req.PathValue("key"), false)
+		b, release := m.guard(w, req.PathValue("key"), false)
 		if b == nil {
 			return
 		}
+		defer release()
 		p := cleanPath(req.URL.Query().Get("path"))
 		entries, err := b.List(p)
 		if err != nil {
@@ -482,10 +514,11 @@ func (m *Module) Routes(r module.Router) {
 	})
 
 	r.HandleFunc("GET /files/{key}/download", func(w http.ResponseWriter, req *http.Request) {
-		b := m.guard(w, req.PathValue("key"), false)
+		b, release := m.guard(w, req.PathValue("key"), false)
 		if b == nil {
 			return
 		}
+		defer release()
 		p := cleanPath(req.URL.Query().Get("path"))
 		rc, size, mod, err := b.Open(p)
 		if err != nil {
@@ -509,10 +542,11 @@ func (m *Module) Routes(r module.Router) {
 
 	// 上传：multipart 流式读取，不把整个文件载入内存
 	r.HandleFunc("POST /files/{key}/upload", func(w http.ResponseWriter, req *http.Request) {
-		b := m.guard(w, req.PathValue("key"), true)
+		b, release := m.guard(w, req.PathValue("key"), true)
 		if b == nil {
 			return
 		}
+		defer release()
 		dir := cleanPath(req.URL.Query().Get("path"))
 		mr, err := req.MultipartReader()
 		if err != nil {
@@ -559,10 +593,11 @@ func (m *Module) Routes(r module.Router) {
 			httpx.Error(w, http.StatusBadRequest, "%v", err)
 			return
 		}
-		b := m.guard(w, req.PathValue("key"), true)
+		b, release := m.guard(w, req.PathValue("key"), true)
 		if b == nil {
 			return
 		}
+		defer release()
 		if err := b.Mkdir(cleanPath(body.Path)); err != nil {
 			m.logs.Logger(storageLogSource(m.mountName(req.PathValue("key")))).Warnf("新建目录 %s 失败: %v", body.Path, err)
 			fail(w, err)
@@ -581,10 +616,11 @@ func (m *Module) Routes(r module.Router) {
 			httpx.Error(w, http.StatusBadRequest, "%v", err)
 			return
 		}
-		b := m.guard(w, req.PathValue("key"), true)
+		b, release := m.guard(w, req.PathValue("key"), true)
 		if b == nil {
 			return
 		}
+		defer release()
 		if err := b.Rename(cleanPath(body.From), cleanPath(body.To)); err != nil {
 			m.logs.Logger(storageLogSource(m.mountName(req.PathValue("key")))).Warnf("重命名 %s → %s 失败: %v", body.From, body.To, err)
 			fail(w, err)
@@ -595,10 +631,11 @@ func (m *Module) Routes(r module.Router) {
 	})
 
 	r.HandleFunc("DELETE /files/{key}", func(w http.ResponseWriter, req *http.Request) {
-		b := m.guard(w, req.PathValue("key"), true)
+		b, release := m.guard(w, req.PathValue("key"), true)
 		if b == nil {
 			return
 		}
+		defer release()
 		p := cleanPath(req.URL.Query().Get("path"))
 		if err := b.Remove(p); err != nil {
 			m.logs.Logger(storageLogSource(m.mountName(req.PathValue("key")))).Warnf("删除 %s 失败: %v", p, err)

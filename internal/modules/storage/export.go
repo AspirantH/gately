@@ -30,10 +30,11 @@ func (m *Module) MountList() []MountInfo {
 // mode 为本地目录挂载点上的文件权限（备份、私钥用 0600），本地写入先写临时文件再改名，
 // 读取方不会读到写了一半的文件；其他类型的挂载点不支持设置权限。
 func (m *Module) PutFile(mount, dir, name string, data []byte, mode os.FileMode) error {
-	b, err := m.open(mount, true)
+	b, release, err := m.open(mount, true)
 	if err != nil {
 		return err
 	}
+	defer release()
 	dir = cleanPath(dir)
 	// 逐级创建目录；已存在时的错误忽略，真正的失败会在写入时暴露
 	cur := ""
@@ -52,10 +53,11 @@ func (m *Module) PutFile(mount, dir, name string, data []byte, mode os.FileMode)
 
 // ListNames 返回挂载点 dir 目录下的文件名（不含子目录）。目录不存在时返回空列表。
 func (m *Module) ListNames(mount, dir string) ([]string, error) {
-	b, err := m.open(mount, false)
+	b, release, err := m.open(mount, false)
 	if err != nil {
 		return nil, err
 	}
+	defer release()
 	entries, err := b.List(cleanPath(dir))
 	if err != nil {
 		if err == errNotFound {
@@ -74,9 +76,10 @@ func (m *Module) ListNames(mount, dir string) ([]string, error) {
 
 // RemoveFile 删除挂载点内的文件。
 func (m *Module) RemoveFile(mount, p string) error {
-	b, err := m.open(mount, true)
+	b, release, err := m.open(mount, true)
 	if err != nil {
 		return err
 	}
+	defer release()
 	return b.Remove(cleanPath(p))
 }
