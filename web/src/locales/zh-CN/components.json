@@ -159,10 +159,13 @@
       "downloading": "下载中",
       "verifying": "校验中",
       "extracting": "解压中",
+      "installing": "安装中",
       "done": "完成",
       "failed": "失败",
       "uptodate": "已是最新"
     },
+    "systemNotInstalled": "尚未安装 WinFsp。Windows 盘符挂载依赖它，请点击下载安装。",
+    "adminRequired": "当前不是管理员权限，无法静默安装系统组件。请以管理员身份运行 Gately，或手动安装后重试。",
     "uninstall": "卸载",
     "confirmUninstall": "删除 {dir} 下的 {files} 与全部旧版本？使用它的进程会重启，PATH 中没有同名程序时将无法运行。模块配置保留。",
     "uninstalled": "已卸载 {name}",

@@ -44,6 +44,8 @@ const (
 	StageDownloading = "downloading"
 	StageVerifying   = "verifying"
 	StageExtracting  = "extracting"
+	// StageInstalling 用于系统组件：校验完成后调用外部安装器（例如 msiexec）
+	StageInstalling = "installing"
 	StageDone        = "done"
 	// StageUpToDate 表示未指定版本且已安装的就是最新版，没有下载
 	StageUpToDate = "uptodate"
@@ -80,6 +82,9 @@ type Spec struct {
 	Probe func(path string) (string, error)
 	// Check 判断上游是否提供平台 p 的程序，不提供时返回 Unsupported 错误；为 nil 表示都支持
 	Check func(p Platform) error
+	// System 非空时为系统组件：校验下载文件后交给 System.Install，不走 bin/解压/备份。
+	// Files 可以为空，界面用 Installed().Path 显示实际位置。
+	System *SystemSpec
 }
 
 // Platform 是当前运行平台。
@@ -145,8 +150,24 @@ type Installed struct {
 	// Present 表示 bin 下有主程序
 	Present bool   `json:"present"`
 	Version string `json:"version"`
+	// Path 为系统组件的实际安装位置；普通程序为空，界面回退到 mainPath
+	Path string `json:"path,omitempty"`
 	// Missing 列出 bin 下缺少的其他文件，例如只有 frpc 没有 frps
 	Missing []string `json:"missing,omitempty"`
+}
+
+// SystemSpec 描述不走 bin 目录的系统组件（例如 Windows 的 WinFsp 驱动）。
+// 下载、代理、Token 与 SHA-256 校验仍由 Installer 完成；校验后的文件交给
+// Install 执行外部安装器，不经过解压、Probe、swap 与旧版本备份。
+type SystemSpec struct {
+	// Check 在开始下载前调用，可提前拒绝无管理员权限等情形
+	Check func() error
+	// Installed 返回系统组件是否已安装及其版本
+	Installed func() (Installed, error)
+	// Install 在下载校验后执行安装，archive 为不带扩展名的临时文件，assetName 为原始资产名
+	Install func(ctx context.Context, archive, assetName, version string) error
+	// Uninstall 可为空；为空时不允许通过本接口卸载
+	Uninstall func() error
 }
 
 // Options 是 Installer 的依赖。
@@ -243,8 +264,11 @@ func (in *Installer) release() {
 // BinDir 返回安装目录。
 func (in *Installer) BinDir() string { return in.opt.BinDir }
 
-// MainPath 返回主程序安装后的路径。
+// MainPath 返回主程序安装后的路径；系统组件没有 bin 下的主程序，返回空。
 func (in *Installer) MainPath() string {
+	if len(in.spec.Files) == 0 {
+		return ""
+	}
 	return filepath.Join(in.opt.BinDir, ExeName(in.spec.Files[0]))
 }
 
@@ -275,6 +299,13 @@ func (in *Installer) Installed() Installed {
 }
 
 func (in *Installer) installedLocked() Installed {
+	if in.spec.System != nil {
+		out, err := in.spec.System.Installed()
+		if err != nil {
+			return Installed{}
+		}
+		return out
+	}
 	var out Installed
 	st, err := os.Stat(in.MainPath())
 	if err != nil || st.IsDir() {
@@ -419,12 +450,20 @@ func sameVersion(a, b string) bool {
 
 // install 查询、下载、校验并替换程序。未指定版本且最新版已安装时不下载，changed 为 false。
 func (in *Installer) install(ctx context.Context, client *http.Client, version string) (ver string, changed bool, err error) {
+	if in.spec.System != nil && in.spec.System.Check != nil {
+		if err := in.spec.System.Check(); err != nil {
+			return "", false, err
+		}
+	}
 	rel, err := in.spec.Resolve(ctx, client, in.plat, version)
 	if err != nil {
 		return "", false, err
 	}
-	if cur := in.Installed(); version == "" && cur.Present && len(cur.Missing) == 0 && sameVersion(cur.Version, rel.Version) {
-		return rel.Version, false, nil
+	// 系统组件的版本可能带构建号，避免仅因版本号写法不同反复触发安装；用户仍可指定版本重装
+	if in.spec.System == nil {
+		if cur := in.Installed(); version == "" && cur.Present && len(cur.Missing) == 0 && sameVersion(cur.Version, rel.Version) {
+			return rel.Version, false, nil
+		}
 	}
 	if len(rel.Asset.SHA256) != 64 {
 		return "", false, fmt.Errorf("版本 %s 的 %s 缺少 SHA-256 校验值，已中止", rel.Version, rel.Asset.Name)
@@ -459,6 +498,13 @@ func (in *Installer) install(ctx context.Context, client *http.Client, version s
 	in.setState(func(st *State) { st.Stage = StageVerifying })
 	if !strings.EqualFold(sum, rel.Asset.SHA256) {
 		return "", false, fmt.Errorf("%s 的 SHA-256 校验失败，下载内容可能被篡改或不完整", rel.Asset.Name)
+	}
+	if in.spec.System != nil {
+		in.setState(func(st *State) { st.Stage = StageInstalling })
+		if err := in.spec.System.Install(ctx, archive, rel.Asset.Name, rel.Version); err != nil {
+			return "", false, err
+		}
+		return rel.Version, true, nil
 	}
 	in.setState(func(st *State) { st.Stage = StageExtracting })
 	files := filepath.Join(stage, "files")
@@ -580,6 +626,10 @@ var ErrNoBackup = errors.New("该旧版本不存在")
 
 // Rollback 切换到保存的旧版本 id：当前版本另存为旧版本，之后仍可切回。完成后通知使用方重启进程。
 func (in *Installer) Rollback(id string) (string, error) {
+	// 系统组件由系统自身管理版本，不提供 bin 目录回滚
+	if in.spec.System != nil {
+		return "", ErrNoBackup
+	}
 	// id 只能是旧版本目录名，防止路径穿越
 	if id == "" || id != filepath.Base(id) || strings.HasPrefix(id, ".") {
 		return "", ErrNoBackup
@@ -679,6 +729,19 @@ func (in *Installer) Uninstall() error {
 		return err
 	}
 	defer in.release()
+	if in.spec.System != nil {
+		if in.spec.System.Uninstall == nil {
+			return errors.New("系统组件需要从系统设置中卸载，不能通过 Gately 删除")
+		}
+		if err := in.spec.System.Uninstall(); err != nil {
+			return err
+		}
+		in.setState(func(st *State) { *st = State{} })
+		if in.opt.OnChange != nil {
+			in.opt.OnChange()
+		}
+		return nil
+	}
 	in.fileMu.Lock()
 	// 先把程序改名移入临时目录（Windows 不允许删除运行中的程序，但允许改名），
 	// 通知使用方停止或重启进程后再删除

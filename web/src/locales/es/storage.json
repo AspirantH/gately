@@ -107,6 +107,7 @@
   "rcloneUploaded": "rclone binary uploaded: {path}",
   "rcloneDownloadMeta": "Resolved to the official archive for {version} · {platform}. Download it, then extract it into the config dir bin (online install extracts automatically)",
   "rcloneInstall": "Online install",
+  "winfspInstall": "WinFsp (necesario para montar unidades en Windows)",
   "rcloneNotRunning": "rclone mount is not running",
   "rcloneCache": "Cache & VFS",
   "rcloneFuse": "Permissions & FUSE",

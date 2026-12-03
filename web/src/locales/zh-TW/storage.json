@@ -107,6 +107,7 @@
   "rcloneUploaded": "已上傳 rclone 程式：{path}",
   "rcloneDownloadMeta": "已按目前平台解析為 {version} · {platform} 的官方壓縮檔，瀏覽器下載後請放到設定目錄 bin 並解壓（線上安裝會自動解壓）",
   "rcloneInstall": "Online install",
+  "winfspInstall": "WinFsp（Windows 磁碟機掛載必要元件）",
   "rcloneNotRunning": "rclone mount is not running",
   "rcloneCache": "Cache & VFS",
   "rcloneFuse": "Permissions & FUSE",

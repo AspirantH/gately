@@ -414,6 +414,55 @@ func TestGitHubRelease(t *testing.T) {
 	}
 }
 
+// TestSystemInstaller 覆盖系统组件：校验后交给外部安装器，不解压、不写 bin；前置检查可提前中止。
+func TestSystemInstaller(t *testing.T) {
+	payload := []byte("system installer payload")
+	sum := sha256.Sum256(payload)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write(payload)
+	}))
+	defer srv.Close()
+	resolveCalls := 0
+	newSpec := func(checkErr error, onInstall func()) Spec {
+		return Spec{
+			Key: "sys", Name: "System Component",
+			Resolve: func(context.Context, *http.Client, Platform, string) (*Release, error) {
+				resolveCalls++
+				return &Release{Version: "1.0", Asset: Asset{
+					Name: "component.msi", URL: srv.URL, SHA256: hex.EncodeToString(sum[:]),
+				}}, nil
+			},
+			System: &SystemSpec{
+				Check: func() error { return checkErr },
+				Installed: func() (Installed, error) { return Installed{}, nil },
+				Install: func(_ context.Context, _, _, _ string) error {
+					if onInstall != nil {
+						onInstall()
+					}
+					return nil
+				},
+			},
+		}
+	}
+	buf := logbuf.New(100, log.New(io.Discard, "", 0))
+	if _, _, err := New(newSpec(errors.New("not allowed"), nil), Options{BinDir: t.TempDir(), Logs: buf}).install(context.Background(), http.DefaultClient, ""); err == nil {
+		t.Error("前置检查失败时应中止安装")
+	}
+	if resolveCalls != 0 {
+		t.Errorf("前置检查失败时不应查询版本，实际调用 %d 次", resolveCalls)
+	}
+	installed := false
+	dir := t.TempDir()
+	in := New(newSpec(nil, func() { installed = true }), Options{BinDir: dir, Logs: buf})
+	ver, changed, err := in.install(context.Background(), http.DefaultClient, "")
+	if err != nil || !changed || ver != "1.0" || !installed {
+		t.Errorf("系统组件安装失败: ver=%q changed=%v installed=%v err=%v", ver, changed, installed, err)
+	}
+	if entries, _ := os.ReadDir(dir); len(entries) != 0 {
+		t.Errorf("系统组件不应在 bin 目录留下文件: %v", entries)
+	}
+}
+
 // TestGitHubReleaseTokenAndRateLimit 覆盖全局 GitHub Token 的传递与限额耗尽时的明确提示。
 func TestGitHubReleaseTokenAndRateLimit(t *testing.T) {
 	proxyx.SetGitHubToken(func() string { return "test-token" })

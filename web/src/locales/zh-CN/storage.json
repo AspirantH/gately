@@ -107,6 +107,7 @@
   "rcloneUploaded": "已上传 rclone 程序：{path}",
   "rcloneDownloadMeta": "已按当前平台解析为 {version} · {platform} 的官方压缩包，浏览器下载后请放到配置目录 bin 并解压（在线安装会自动解压）",
   "rcloneInstall": "在线安装",
+  "winfspInstall": "WinFsp（Windows 盘符挂载依赖）",
   "rcloneNotRunning": "rclone 挂载未运行",
   "rcloneCache": "缓存与 VFS",
   "rcloneFuse": "权限与 FUSE",

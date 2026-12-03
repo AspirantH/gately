@@ -12,22 +12,23 @@
           {{ info.installed.present ? t('components.programInstall.update') : t('components.programInstall.install') }}
         </el-button>
         <el-button size="small" :icon="RefreshCw" :loading="checking" :disabled="running || !!info.unsupported" @click="checkLatest">{{ t('components.programInstall.checkUpdate') }}</el-button>
-        <el-button size="small" :icon="Tag" :disabled="running || !!info.unsupported" @click="installVersion">{{ t('components.programInstall.installVersion') }}</el-button>
-        <el-button size="small" type="danger" plain :icon="PackageX" :disabled="running || (!info.installed.present && !info.backups.length)" @click="uninstall">
+        <el-button v-if="!info.system" size="small" :icon="Tag" :disabled="running || !!info.unsupported" @click="installVersion">{{ t('components.programInstall.installVersion') }}</el-button>
+        <el-button v-if="!info.system" size="small" type="danger" plain :icon="PackageX" :disabled="running || (!info.installed.present && !info.backups.length)" @click="uninstall">
           {{ t('components.programInstall.uninstall') }}
         </el-button>
       </div>
     </div>
     <div class="g-card-body">
       <el-alert v-if="info.unsupported" type="info" :title="info.unsupported" :closable="false" show-icon class="gap" />
+      <el-alert v-if="info.system && !info.admin" type="warning" :title="t('components.programInstall.adminRequired')" :closable="false" show-icon class="gap" />
       <el-form label-width="110px" :label-position="labelPosition" class="svc-form">
         <el-form-item :label="t('components.programInstall.installed')">
           <div class="line">
             <template v-if="info.installed.present">
-              <span class="mono">{{ info.mainPath }}</span>
+              <span class="mono">{{ info.installed.path || info.mainPath }}</span>
               <span v-if="info.installed.missing?.length" class="warn">{{ t('components.programInstall.missing', { files: info.installed.missing.join(', ') }) }}</span>
             </template>
-            <span v-else class="muted">{{ t('components.programInstall.notInstalled', { dir: info.binDir }) }}</span>
+            <span v-else class="muted">{{ info.system ? t('components.programInstall.systemNotInstalled') : t('components.programInstall.notInstalled', { dir: info.binDir }) }}</span>
           </div>
           <div v-if="info.latest" class="form-help">
             <template v-if="info.latest.version">{{ t('components.programInstall.latestVersion', { version: info.latest.version, time: new Date(info.latest.checkedAt).toLocaleString() }) }}</template>
@@ -51,7 +52,7 @@
             <el-alert v-else-if="info.state.stage === 'done'" type="success" :title="t('components.programInstall.installDone', { name: info.program, version: info.state.version })" :closable="false" show-icon />
           </div>
         </el-form-item>
-        <el-form-item :label="t('components.programInstall.backups')">
+        <el-form-item v-if="!info.system" :label="t('components.programInstall.backups')">
           <div class="backups">
             <div class="form-help">{{ t('components.programInstall.backupsHelp', { count: 3 }) }}</div>
             <el-table v-if="info.backups.length" :data="info.backups" size="small">
@@ -119,11 +120,14 @@ interface InstallView {
   files: string[]
   binDir: string
   mainPath: string
-  installed: { present: boolean; version: string; missing?: string[] }
+  installed: { present: boolean; version: string; path?: string; missing?: string[] }
   backups: Backup[]
   proxy: string
   platform: string
   unsupported: string
+  // 系统组件（如 WinFsp）：由系统安装器管理，不走 bin/备份/回滚；admin 表示当前进程已提升
+  system?: boolean
+  admin?: boolean
   // 从未检查过更新时为空
   latest?: Latest
 }
@@ -150,6 +154,8 @@ const info = ref<InstallView>({
   proxy: '',
   platform: '',
   unsupported: '',
+  system: false,
+  admin: false,
 })
 const proxy = ref('')
 // showState 只在本页发起过安装或进入页面时安装仍在进行时显示结果，避免展示很久以前的失败

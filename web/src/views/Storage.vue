@@ -97,6 +97,8 @@
     </div>
 
     <ProgramInstall base="/api/storage" :title="t('storage.rcloneInstall')" @changed="load" />
+    <!-- Windows 盘符挂载依赖 WinFsp，作为系统组件单独展示安装状态 -->
+    <ProgramInstall v-if="isWindows && !isReadonly" base="/api/storage/winfsp" :title="t('storage.winfspInstall')" @changed="load" />
     <div class="g-card rclone-bin">
       <div class="g-card-head"><div class="g-card-title"><Terminal :size="16" />{{ t('storage.rcloneBinary') }}</div></div>
       <div class="g-card-body">

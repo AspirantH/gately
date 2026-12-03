@@ -159,10 +159,13 @@
       "downloading": "Téléchargement",
       "verifying": "Vérification",
       "extracting": "Extraction",
+      "installing": "Installation",
       "done": "Terminé",
       "failed": "Échec",
       "uptodate": "À jour"
     },
+    "systemNotInstalled": "WinFsp n'est pas installé. Requis pour les montages de lecteurs Windows ; téléchargez-le et installez-le.",
+    "adminRequired": "Pas de privilèges administrateur. Lancez Gately en tant qu'administrateur ou installez manuellement, puis réessayez.",
     "uninstall": "Désinstaller",
     "confirmUninstall": "Supprimer {files} et toutes les versions précédentes de {dir} ? Les processus qui l'utilisent redémarrent et ne pourront plus s'exécuter sans programme du même nom dans le PATH. Les paramètres du module sont conservés.",
     "uninstalled": "{name} désinstallé",

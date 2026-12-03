@@ -159,10 +159,13 @@
       "downloading": "Downloading",
       "verifying": "Verifying",
       "extracting": "Extracting",
+      "installing": "Installing",
       "done": "Done",
       "failed": "Failed",
       "uptodate": "Up to date"
     },
+    "systemNotInstalled": "WinFsp is not installed. Windows drive mounts require it; click Download & Install.",
+    "adminRequired": "Not running with administrator privileges. Run Gately as administrator, or install manually and retry.",
     "uninstall": "Uninstall",
     "confirmUninstall": "Delete {files} and all previous versions from {dir}? Processes using it restart and cannot run unless a program of the same name is in PATH. The module settings are kept.",
     "uninstalled": "{name} uninstalled",

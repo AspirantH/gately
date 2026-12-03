@@ -16,7 +16,7 @@ func rcloneUnmount(string) {}
 
 // winFspInstalled 按 cgofuse 的方式从注册表读取 WinFsp 安装信息：
 // 64 位安装在 SOFTWARE\WinFsp，32 位安装在 SOFTWARE\WOW6432Node\WinFsp。
-func winFspInstalled() bool {
+func winFspAvailable() bool {
 	for _, key := range []string{`SOFTWARE\WinFsp`, `SOFTWARE\WOW6432Node\WinFsp`} {
 		k, err := registry.OpenKey(registry.LOCAL_MACHINE, key, registry.QUERY_VALUE)
 		if err != nil {
@@ -35,7 +35,7 @@ func winFspInstalled() bool {
 // "cgofuse: cannot find winfsp" 退出 1，Supervisor 会无限重启且界面只显示
 // exit status 1，用户很难看出需要先安装 WinFsp。
 func rclonePreflight() error {
-	if !winFspInstalled() {
+	if !winFspAvailable() {
 		return errors.New("Windows 上 rclone 挂载需要 WinFsp，请先安装 https://winfsp.dev/rel/ 后重试")
 	}
 	return nil

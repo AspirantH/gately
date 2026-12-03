@@ -159,10 +159,13 @@
       "downloading": "Wird heruntergeladen",
       "verifying": "Wird geprüft",
       "extracting": "Wird entpackt",
+      "installing": "Wird installiert",
       "done": "Fertig",
       "failed": "Fehlgeschlagen",
       "uptodate": "Aktuell"
     },
+    "systemNotInstalled": "WinFsp ist nicht installiert. Für Windows-Laufwerks-Mounts erforderlich – bitte herunterladen und installieren.",
+    "adminRequired": "Keine Administratorrechte. Bitte Gately als Administrator starten oder manuell installieren und erneut versuchen.",
     "uninstall": "Deinstallieren",
     "confirmUninstall": "{files} und alle früheren Versionen aus {dir} löschen? Prozesse, die es verwenden, starten neu und laufen nicht mehr, wenn kein gleichnamiges Programm in PATH liegt. Die Moduleinstellungen bleiben erhalten.",
     "uninstalled": "{name} deinstalliert",

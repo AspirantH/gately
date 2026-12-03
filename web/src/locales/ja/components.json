@@ -159,10 +159,13 @@
       "downloading": "ダウンロード中",
       "verifying": "検証中",
       "extracting": "展開中",
+      "installing": "インストール中",
       "done": "完了",
       "failed": "失敗",
       "uptodate": "最新"
     },
+    "systemNotInstalled": "WinFsp がインストールされていません。Windows のドライブマウントに必要です。ダウンロードしてインストールしてください。",
+    "adminRequired": "管理者権限ではありません。Gately を管理者として実行するか、手動でインストールしてから再試行してください。",
     "uninstall": "アンインストール",
     "confirmUninstall": "{dir} の {files} とすべての旧バージョンを削除しますか？使用中のプロセスは再起動し、PATH に同名のプログラムがなければ実行できなくなります。モジュール設定は保持されます。",
     "uninstalled": "{name} をアンインストールしました",

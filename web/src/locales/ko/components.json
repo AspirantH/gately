@@ -159,10 +159,13 @@
       "downloading": "다운로드 중",
       "verifying": "검증 중",
       "extracting": "압축 해제 중",
+      "installing": "설치 중",
       "done": "완료",
       "failed": "실패",
       "uptodate": "최신"
     },
+    "systemNotInstalled": "WinFsp가 설치되지 않았습니다. Windows 드라이브 마운트에 필요합니다. 다운로드하여 설치하세요.",
+    "adminRequired": "관리자 권한이 아닙니다. Gately를 관리자로 실행하거나 수동으로 설치한 후 다시 시도하세요.",
     "uninstall": "제거",
     "confirmUninstall": "{dir} 의 {files} 와(과) 모든 이전 버전을 삭제할까요? 이를 사용하는 프로세스가 다시 시작되며, PATH 에 같은 이름의 프로그램이 없으면 실행할 수 없습니다. 모듈 설정은 유지됩니다.",
     "uninstalled": "{name} 을(를) 제거했습니다",

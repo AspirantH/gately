@@ -170,6 +170,7 @@ type Module struct {
 	rcloneMu sync.Mutex
 	rclone   map[string]*rcloneRuntime
 	install  *binstall.Installer
+	winfsp   *binstall.Installer
 	// httpClient 返回下载 rclone 使用的 HTTP 客户端，由框架按“更新代理”设置注入
 	httpClient func() *http.Client
 }
@@ -227,6 +228,7 @@ func (m *Module) Init(env module.Env) error {
 		return err
 	}
 	m.install = m.newRCloneInstaller()
+	m.winfsp = m.newWinFspInstaller()
 	m.coll = &crud.Collection[Mount]{
 		Mu:       &m.mu,
 		Items:    &m.cfg.Mounts,

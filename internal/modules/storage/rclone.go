@@ -704,6 +704,8 @@ func (m *Module) viewLocked(mt *Mount) any {
 // rcloneRoutes 注册 rclone 在线安装接口。
 func (m *Module) rcloneRoutes(r module.Router) {
 	m.install.Register(r)
+	// WinFsp 是 rclone 在 Windows 挂载盘符必需的系统组件，使用独立前缀避免与 rclone 的 /install 冲突
+	m.winfsp.RegisterAt(r, "/winfsp/install")
 	r.HandleFunc("POST /rclone/upload", m.handleRCloneUpload)
 	// 查询适配当前平台的最新版 rclone 下载直链；按 GitHub Releases latest 解析，
 	// 上游发布包名或版本变化后无需改这里，避免硬编码官网下载路径。

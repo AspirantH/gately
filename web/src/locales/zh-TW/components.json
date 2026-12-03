@@ -159,10 +159,13 @@
       "downloading": "下載中",
       "verifying": "校驗中",
       "extracting": "解壓縮中",
+      "installing": "安裝中",
       "done": "完成",
       "failed": "失敗",
       "uptodate": "已是最新"
     },
+    "systemNotInstalled": "尚未安裝 WinFsp。Windows 磁碟機掛載依賴它，請點擊下載安裝。",
+    "adminRequired": "目前不是管理員權限，無法靜默安裝系統元件。請以管理員身分執行 Gately，或手動安裝後重試。",
     "uninstall": "解除安裝",
     "confirmUninstall": "刪除 {dir} 下的 {files} 與全部舊版本？使用它的程序會重新啟動，PATH 中沒有同名程式時將無法執行。模組設定保留。",
     "uninstalled": "已解除安裝 {name}",

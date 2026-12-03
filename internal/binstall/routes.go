@@ -28,6 +28,10 @@ type View struct {
 	Platform string `json:"platform"`
 	// Unsupported 非空时表示上游没有提供当前平台的程序，无法在线安装
 	Unsupported string `json:"unsupported"`
+	// System 为 true 时表示系统组件（例如 WinFsp），不走 bin/备份/回滚
+	System bool `json:"system,omitempty"`
+	// Admin 表示当前 Gately 进程具有操作系统管理员权限，系统组件安装需要它
+	Admin bool `json:"admin,omitempty"`
 }
 
 // View 返回安装信息。
@@ -53,6 +57,9 @@ func (in *Installer) View() View {
 			v.Unsupported = err.Error()
 		}
 	}
+	if in.spec.System != nil {
+		v.System, v.Admin = true, IsAdmin()
+	}
 	return v
 }
 
@@ -73,10 +80,15 @@ type installRequest struct {
 //	DELETE /install/backups/{id}  删除保存的旧版本
 //	DELETE /install               卸载：删除安装的程序与全部旧版本
 func (in *Installer) Register(r module.Router) {
-	r.HandleFunc("GET /install", func(w http.ResponseWriter, req *http.Request) {
+	in.RegisterAt(r, "/install")
+}
+
+// RegisterAt 与 Register 相同，但允许自定义路由前缀，便于一个模块托管多个安装器。
+func (in *Installer) RegisterAt(r module.Router, prefix string) {
+	r.HandleFunc("GET "+prefix, func(w http.ResponseWriter, req *http.Request) {
 		httpx.OK(w, in.View())
 	})
-	r.HandleFunc("POST /install", func(w http.ResponseWriter, req *http.Request) {
+	r.HandleFunc("POST "+prefix, func(w http.ResponseWriter, req *http.Request) {
 		var body installRequest
 		if err := httpx.ReadJSON(req, &body); err != nil {
 			httpx.Error(w, http.StatusBadRequest, "%v", err)
@@ -111,7 +123,7 @@ func (in *Installer) Register(r module.Router) {
 		}
 		httpx.OK(w, in.View())
 	})
-	r.HandleFunc("POST /install/check", func(w http.ResponseWriter, req *http.Request) {
+	r.HandleFunc("POST "+prefix+"/check", func(w http.ResponseWriter, req *http.Request) {
 		// 查询与请求的生命周期脱钩：用户关闭页面时查询照常完成，不会把“context canceled”记成检查失败（CheckLatest 自带时限）
 		if _, err := in.CheckLatest(context.WithoutCancel(req.Context())); err != nil {
 			status := http.StatusBadGateway
@@ -127,7 +139,7 @@ func (in *Installer) Register(r module.Router) {
 		}
 		httpx.OK(w, in.View())
 	})
-	r.HandleFunc("POST /install/rollback", func(w http.ResponseWriter, req *http.Request) {
+	r.HandleFunc("POST "+prefix+"/rollback", func(w http.ResponseWriter, req *http.Request) {
 		var body struct {
 			ID string `json:"id"`
 		}
@@ -148,7 +160,7 @@ func (in *Installer) Register(r module.Router) {
 		}
 		httpx.OK(w, in.View())
 	})
-	r.HandleFunc("DELETE /install", func(w http.ResponseWriter, req *http.Request) {
+	r.HandleFunc("DELETE "+prefix, func(w http.ResponseWriter, req *http.Request) {
 		if err := in.Uninstall(); err != nil {
 			status := http.StatusInternalServerError
 			if errors.Is(err, ErrBusy) {
@@ -159,7 +171,7 @@ func (in *Installer) Register(r module.Router) {
 		}
 		httpx.OK(w, in.View())
 	})
-	r.HandleFunc("DELETE /install/backups/{id}", func(w http.ResponseWriter, req *http.Request) {
+	r.HandleFunc("DELETE "+prefix+"/backups/{id}", func(w http.ResponseWriter, req *http.Request) {
 		if err := in.DeleteBackup(req.PathValue("id")); err != nil {
 			status := http.StatusInternalServerError
 			if errors.Is(err, ErrNoBackup) {
