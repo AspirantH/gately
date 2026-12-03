@@ -2096,6 +2096,8 @@
   "挂载名称 %q 无效": "Invalid mount name %q",
   "挂载名称 %s 重复": "Duplicate mount name %s",
   "挂载名称不能为空": "Mount name cannot be empty",
+  "挂载点 %s 已从内置 WebDAV 迁移到 rclone，但配置无效（%v），已暂时停用；请检查 WebDAV 地址与挂载点": "Mount %s was migrated from the built-in WebDAV backend to rclone, but the configuration is invalid (%v) and has been temporarily disabled; check the WebDAV URL and mount point",
+  "挂载点 %s 已从内置 WebDAV 迁移到 rclone，本地挂载点 %s": "Mount %s was migrated from the built-in WebDAV backend to rclone; local mount point %s",
   "挂载点 %s 的目录 %s 与 Gately 的配置目录重叠，已停止提供访问，请改为其他目录": "Directory %[2]s of mount %[1]s overlaps Gately's configuration directory and can no longer be accessed; change it to another directory",
   "挂载点 %s 的目录 %s 包含 Gately 的配置目录，配置目录已自动隐藏，其余文件照常提供": "Directory %[2]s of mount %[1]s contains Gately's configuration directory; the configuration directory is hidden automatically and other files are available as usual",
   "挂载点不存在": "Mount point does not exist",

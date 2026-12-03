@@ -2096,6 +2096,8 @@
   "挂载名称 %q 无效": "Nome de montagem %q inválido",
   "挂载名称 %s 重复": "Nome de montagem %s duplicado",
   "挂载名称不能为空": "O nome da montagem não pode ficar vazio",
+  "挂载点 %s 已从内置 WebDAV 迁移到 rclone，但配置无效（%v），已暂时停用；请检查 WebDAV 地址与挂载点": "O montante %s foi migrado do backend WebDAV integrado para rclone, mas a configuração é inválida (%v) e foi temporariamente desativado; verifique a URL WebDAV e o ponto de montagem",
+  "挂载点 %s 已从内置 WebDAV 迁移到 rclone，本地挂载点 %s": "O montante %s foi migrado do backend WebDAV integrado para rclone; ponto de montagem local %s",
   "挂载点 %s 的目录 %s 与 Gately 的配置目录重叠，已停止提供访问，请改为其他目录": "O diretório %[2]s da montagem %[1]s se sobrepõe ao diretório de configuração do Gately e não pode mais ser acessado; troque por outro diretório",
   "挂载点 %s 的目录 %s 包含 Gately 的配置目录，配置目录已自动隐藏，其余文件照常提供": "O diretório %[2]s da montagem %[1]s contém o diretório de configuração do Gately; ele fica oculto automaticamente e os demais arquivos ficam disponíveis normalmente",
   "挂载点不存在": "O ponto de montagem não existe",
