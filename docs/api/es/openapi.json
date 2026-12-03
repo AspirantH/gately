@@ -118,6 +118,9 @@
       },
       "backup.settingsView": {
         "properties": {
+          "effectiveName": {
+            "type": "string"
+          },
           "enable": {
             "type": "boolean"
           },
@@ -2241,9 +2244,6 @@
           },
           "retries": {
             "type": "integer"
-          },
-          "serverName": {
-            "type": "string"
           }
         },
         "type": "object"
@@ -2282,21 +2282,33 @@
         },
         "type": "object"
       },
-      "notify.settingsView": {
+      "ntfy.Server": {
         "properties": {
-          "backfillHours": {
-            "type": "integer"
-          },
-          "hostname": {
+          "adminPassword": {
             "type": "string"
           },
-          "proxy": {
+          "adminUser": {
             "type": "string"
           },
-          "retries": {
+          "baseUrl": {
+            "type": "string"
+          },
+          "behindProxy": {
+            "type": "boolean"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "listenIp": {
+            "type": "string"
+          },
+          "port": {
             "type": "integer"
           },
-          "serverName": {
+          "remark": {
+            "type": "string"
+          },
+          "token": {
             "type": "string"
           }
         },
@@ -4419,6 +4431,9 @@
           },
           "hideSkin": {
             "type": "boolean"
+          },
+          "homeIcon": {
+            "type": "string"
           },
           "icon": {
             "type": "string"
@@ -7142,6 +7157,105 @@
         "x-token-allowed": false
       }
     },
+    "/api/account/ui-theme": {
+      "get": {
+        "description": "Devuelve las preferencias de tema guardadas en el servidor `{\"family\", \"mode\", \"accent\", \"radius\"}`, para que la interfaz de administración se vea igual en ordenadores, móviles y otros dispositivos; `family` está vacío si nunca se ha guardado nada. Solo sesiones con inicio de sesión.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "summary": "Leer las preferencias de tema de la interfaz de administración",
+        "tags": [
+          "Cuenta"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "put": {
+        "description": "Cuerpo de la solicitud `{\"family\": \"nord\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`: `mode` es `light`, `dark` o `auto`, `accent` está vacío o es `#rrggbb`, y `radius` está vacío, `sharp` o `round`. Se llama cuando la interfaz de administración cambia de tema; los demás dispositivos lo adoptan la próxima vez que se abra. Solo sesiones de inicio de sesión de administrador.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "summary": "Guardar las preferencias de tema de la interfaz de administración",
+        "tags": [
+          "Cuenta"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/account/users": {
       "get": {
         "description": "Solo disponible para sesiones iniciadas (administrador).\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
@@ -9029,7 +9143,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier y File Browser. Devuelve las versiones instaladas en el directorio bin de la configuración, las versiones anteriores guardadas (`backups`, hasta 3), el proxy de descarga propio del programa `proxy`, la plataforma actual y el progreso de la instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece ningún programa para la plataforma actual.\n\nPermiso necesario: `cloudflared:read`.",
+        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy. Devuelve las versiones instaladas en el directorio bin de la configuración, las versiones anteriores guardadas (`backups`, hasta 3), el proxy de descarga propio del programa `proxy`, la plataforma actual y el progreso de la instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece ningún programa para la plataforma actual.\n\nPermiso necesario: `cloudflared:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -9764,7 +9878,7 @@
     },
     "/api/cloudflared/reset": {
       "post": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier y File Browser; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluida la ruta del programa y el proxy de descarga) a sus valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra la sesión; los directorios de estado personalizados y un tailscaled del sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra la sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird del sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `cloudflared:write`.",
+        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluida la ruta del programa y el proxy de descarga) a sus valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra la sesión; los directorios de estado personalizados y un tailscaled del sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra la sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird del sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `cloudflared:write`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -17525,7 +17639,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "Permiso necesario: `docker:read`.",
+        "description": "Incluye `host`, `mirrors`, `registries`, `proxy` y `autoCheckHours`. `proxy` es el proxy de red a nivel de módulo: vacío no usa ninguno, `direct` conecta directamente, `update` usa el proxy de actualización global, o bien una dirección `http://`, `https://` o `socks5://`; una vez configurado, los pulls, las actualizaciones y las comprobaciones de actualización descargan la imagen a través del proxy desde Gately y luego la importan al daemon; solo se admiten referencias con etiqueta.\n\nPermiso necesario: `docker:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -17574,7 +17688,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "Permiso necesario: `docker:write`.",
+        "description": "Los valores y el comportamiento de `proxy` se describen en el endpoint de lectura: si está configurado y falla, se recurre a que el daemon haga el pull directamente y después se prueban `mirrors` en orden; una dirección de proxy con formato incorrecto devuelve 400.\n\nPermiso necesario: `docker:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -18258,7 +18372,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier y File Browser. Devuelve las versiones instaladas en el directorio bin de la configuración, las versiones anteriores guardadas (`backups`, hasta 3), el proxy de descarga propio del programa `proxy`, la plataforma actual y el progreso de la instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece ningún programa para la plataforma actual.\n\nPermiso necesario: `easytier:read`.",
+        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy. Devuelve las versiones instaladas en el directorio bin de la configuración, las versiones anteriores guardadas (`backups`, hasta 3), el proxy de descarga propio del programa `proxy`, la plataforma actual y el progreso de la instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece ningún programa para la plataforma actual.\n\nPermiso necesario: `easytier:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -19842,7 +19956,7 @@
     },
     "/api/easytier/reset": {
       "post": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier y File Browser; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluida la ruta del programa y el proxy de descarga) a sus valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra la sesión; los directorios de estado personalizados y un tailscaled del sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra la sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird del sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `easytier:write`.",
+        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluida la ruta del programa y el proxy de descarga) a sus valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra la sesión; los directorios de estado personalizados y un tailscaled del sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra la sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird del sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `easytier:write`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -20114,7 +20228,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier y File Browser. Devuelve las versiones instaladas en el directorio bin de la configuración, las versiones anteriores guardadas (`backups`, hasta 3), el proxy de descarga propio del programa `proxy`, la plataforma actual y el progreso de la instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece ningún programa para la plataforma actual.\n\nPermiso necesario: `filebrowser:read`.",
+        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy. Devuelve las versiones instaladas en el directorio bin de la configuración, las versiones anteriores guardadas (`backups`, hasta 3), el proxy de descarga propio del programa `proxy`, la plataforma actual y el progreso de la instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece ningún programa para la plataforma actual.\n\nPermiso necesario: `filebrowser:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -21630,7 +21744,7 @@
     },
     "/api/filebrowser/reset": {
       "post": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier y File Browser; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluida la ruta del programa y el proxy de descarga) a sus valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra la sesión; los directorios de estado personalizados y un tailscaled del sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra la sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird del sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `filebrowser:write`.",
+        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluida la ruta del programa y el proxy de descarga) a sus valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra la sesión; los directorios de estado personalizados y un tailscaled del sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra la sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird del sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `filebrowser:write`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -22857,7 +22971,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier y File Browser. Devuelve las versiones instaladas en el directorio bin de la configuración, las versiones anteriores guardadas (`backups`, hasta 3), el proxy de descarga propio del programa `proxy`, la plataforma actual y el progreso de la instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece ningún programa para la plataforma actual.\n\nPermiso necesario: `frp:read`.",
+        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy. Devuelve las versiones instaladas en el directorio bin de la configuración, las versiones anteriores guardadas (`backups`, hasta 3), el proxy de descarga propio del programa `proxy`, la plataforma actual y el progreso de la instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece ningún programa para la plataforma actual.\n\nPermiso necesario: `frp:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -24312,7 +24426,7 @@
     },
     "/api/frp/reset": {
       "post": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier y File Browser; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluida la ruta del programa y el proxy de descarga) a sus valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra la sesión; los directorios de estado personalizados y un tailscaled del sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra la sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird del sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `frp:write`.",
+        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluida la ruta del programa y el proxy de descarga) a sus valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra la sesión; los directorios de estado personalizados y un tailscaled del sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra la sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird del sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `frp:write`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -29880,7 +29994,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier y File Browser. Devuelve las versiones instaladas en el directorio bin de la configuración, las versiones anteriores guardadas (`backups`, hasta 3), el proxy de descarga propio del programa `proxy`, la plataforma actual y el progreso de la instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece ningún programa para la plataforma actual.\n\nPermiso necesario: `netbird:read`.",
+        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy. Devuelve las versiones instaladas en el directorio bin de la configuración, las versiones anteriores guardadas (`backups`, hasta 3), el proxy de descarga propio del programa `proxy`, la plataforma actual y el progreso de la instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece ningún programa para la plataforma actual.\n\nPermiso necesario: `netbird:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -31525,7 +31639,7 @@
     },
     "/api/netbird/reset": {
       "post": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier y File Browser; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluida la ruta del programa y el proxy de descarga) a sus valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra la sesión; los directorios de estado personalizados y un tailscaled del sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra la sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird del sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `netbird:write`.",
+        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluida la ruta del programa y el proxy de descarga) a sus valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra la sesión; los directorios de estado personalizados y un tailscaled del sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra la sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird del sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `netbird:write`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -34763,7 +34877,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/notify.settingsView"
+                  "$ref": "#/components/schemas/notify.Settings"
                 }
               }
             },
@@ -34875,6 +34989,1171 @@
           "Centro de notificaciones"
         ],
         "x-required-scope": "notify:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/install": {
+      "delete": {
+        "description": "Elimina el programa instalado en bin dentro del directorio de configuración y todas las versiones anteriores guardadas, y reinicia los procesos que lo usan: si hay un programa con el mismo nombre en el PATH se usa ese, si no los procesos no pueden iniciarse. Los ajustes del módulo no cambian; para borrarlos use `POST /api/{module}/reset`.\n\nPermiso necesario: `ntfy:write`.",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Desinstalar un programa gestionado",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy. Devuelve las versiones instaladas en el directorio bin de la configuración, las versiones anteriores guardadas (`backups`, hasta 3), el proxy de descarga propio del programa `proxy`, la plataforma actual y el progreso de la instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece ningún programa para la plataforma actual.\n\nPermiso necesario: `ntfy:read`.",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ver la información de instalación y el progreso de un programa gestionado",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "Cuerpo `{\"version\": \"\", \"proxy\": \"\"}`: un `version` vacío instala la última versión estable (si ya está instalada no se descarga nada y `stage` es uptodate); en otro caso, la versión indicada. `proxy` es el proxy de descarga (http, https o socks5), se guarda para la próxima vez y, si está vacío, se usa el ajuste global `updateProxy`. La descarga se verifica con su SHA-256 y se instala en bin dentro del directorio de configuración; la versión existente pasa a las versiones anteriores y se reinician los procesos que usan el programa. Responde de inmediato; consulte el progreso con `GET /api/{module}/install`.\n\nPermiso necesario: `ntfy:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Instalar o actualizar en línea un programa gestionado",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/install/backups/{id}": {
+      "delete": {
+        "description": "Permiso necesario: `ntfy:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Eliminar una versión anterior guardada",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/install/check": {
+      "post": {
+        "description": "Sin cuerpo de solicitud. Consulta la última versión estable del proyecto original (con el proxy de descarga del programa o, si no hay, el ajuste global `updateProxy`) sin descargar ni modificar el programa instalado; devuelve lo mismo que `GET /api/{module}/install`, donde `latest` es `{version, checkedAt, error, hasUpdate}` y `hasUpdate` indica que la última versión es más reciente que la instalada en bin. Con la comprobación automática de actualizaciones activada, Gately también ejecuta esta comprobación periódicamente para los programas gestionados instalados. Devuelve 409 si ya hay una comprobación en curso.\n\nPermiso necesario: `ntfy:write`.",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Buscar actualizaciones de un programa gestionado",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/install/rollback": {
+      "post": {
+        "description": "Cuerpo `{\"id\": \"\u003cID de versión anterior\u003e\"}`. La versión actual se guarda como versión anterior para poder volver a ella; después se reinician los procesos que usan el programa.\n\nPermiso necesario: `ntfy:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Cambiar a una versión anterior guardada",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/logs": {
+      "delete": {
+        "description": "También elimina los archivos de registro en disco, los archivos rotados, los archivos comprimidos y la lista de orígenes.\n\nPermiso necesario: `ntfy:write`.",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Vaciar los registros de ejecución del módulo",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "Admite la obtención incremental con el parámetro `since`, que devuelve los registros con un número de secuencia mayor que este valor; `before` devuelve los registros con un número de secuencia menor que este valor, para cargar entradas anteriores; `limit` devuelve solo las entradas más recientes y, cuando la memoria no tiene suficientes, también busca en el historial guardado en los archivos de registro. Parámetros de filtro: `level` nivel mínimo, `source` origen, `q` palabras clave (separadas por espacios deben coincidir todas, las comillas dobles agrupan una frase, un `-` inicial excluye), `ip` dirección del cliente (dirección completa, CIDR o parte de una dirección, separadas por comas), `host` nombre del sitio o dominio (coincidencia parcial), `site` nombre del sitio (coincidencia exacta; solo devuelve el registro de acceso de ese sitio), `status` código de estado (como `404`, `4xx`, `500-599`), `from` y `to` intervalo de tiempo (RFC 3339 o marca de tiempo en milisegundos). `exclude` indica términos a excluir: no se devuelven las entradas que contengan alguno; se escribe como `q` y el `-` inicial es opcional.\n\nPermiso necesario: `ntfy:read`.",
+        "parameters": [
+          {
+            "description": "Obtención incremental: solo devuelve registros con número de secuencia mayor que este valor",
+            "in": "query",
+            "name": "since",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Cargar registros anteriores: devuelve solo los registros con número de secuencia menor que este valor",
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Número máximo de entradas a devolver, tomando las más recientes que coincidan; 0 u omitido significa sin límite",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Nivel mínimo: debug, info, warn o error",
+            "in": "query",
+            "name": "level",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Etiqueta de origen, coincidencia exacta sin distinguir mayúsculas",
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Palabras clave: separadas por espacios deben coincidir todas, las comillas dobles agrupan una frase, un - inicial excluye",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Palabras clave excluidas: separadas por espacios, las comillas dobles agrupan una frase; se excluye la entrada que contenga cualquiera; se aplica junto con q",
+            "in": "query",
+            "name": "exclude",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Dirección del cliente: dirección completa, CIDR o parte de la dirección, separadas por comas; el prefijo ! o - excluye",
+            "in": "query",
+            "name": "ip",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Parte del nombre del sitio o del dominio",
+            "in": "query",
+            "name": "host",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Nombre del sitio, coincidencia exacta sin distinguir mayúsculas; solo devuelve los registros de acceso de ese sitio",
+            "in": "query",
+            "name": "site",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Clave del listener de Servicios web, coincidencia exacta; distingue sitios o listeners con el mismo nombre (por ejemplo, listeners IPv4 e IPv6 separados)",
+            "in": "query",
+            "name": "listener",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Código de estado como 404, 4xx, 500-599, separados por comas",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Con 1, oculta los registros de acceso de orígenes bloqueados: las solicitudes rechazadas por el bloqueo y todas las de orígenes que siguen bloqueados, incluidas las que provocaron el bloqueo (solo afecta a la respuesta; los registros se conservan)",
+            "in": "query",
+            "name": "hideBanned",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Con 1, oculta las solicitudes que llevan una sesión de la consola de administración, es decir, los registros de acceso generados por administradores que acceden a la consola a través de un sitio del Servicio Web",
+            "in": "query",
+            "name": "hideAdmin",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Hora de inicio, RFC 3339 o marca de tiempo en milisegundos",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Hora de fin, RFC 3339 o marca de tiempo en milisegundos",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ver los registros de ejecución del módulo",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/logs/export": {
+      "get": {
+        "description": "Devuelve en streaming como adjunto todos los registros que cumplen los filtros, del más antiguo al más reciente, incluidos los archivos rotados y los archivos comprimidos en disco. `format` es `jsonl` (predeterminado, un objeto JSON por línea) o `csv` (UTF-8 con BOM; a las celdas que empiezan por = + - @ se les antepone una comilla simple para evitar la inyección de fórmulas). Los parámetros de filtro son los mismos que al ver los registros. Para identidades de solo lectura, las credenciales se ocultan en la exportación igual que al verlas. `lang` fija el idioma del contenido exportado (por ejemplo, `en`); por defecto se usa Accept-Language.\n\nPermiso necesario: `ntfy:read`.",
+        "parameters": [
+          {
+            "description": "Formato de exportación: jsonl (predeterminado, un objeto JSON por línea) o csv",
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Idioma del contenido exportado, por ejemplo en; por defecto se usa Accept-Language",
+            "in": "query",
+            "name": "lang",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Nivel mínimo: debug, info, warn o error",
+            "in": "query",
+            "name": "level",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Etiqueta de origen, coincidencia exacta sin distinguir mayúsculas",
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Palabras clave: separadas por espacios deben coincidir todas, las comillas dobles agrupan una frase, un - inicial excluye",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Palabras clave excluidas: separadas por espacios, las comillas dobles agrupan una frase; se excluye la entrada que contenga cualquiera; se aplica junto con q",
+            "in": "query",
+            "name": "exclude",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Dirección del cliente: dirección completa, CIDR o parte de la dirección, separadas por comas; el prefijo ! o - excluye",
+            "in": "query",
+            "name": "ip",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Parte del nombre del sitio o del dominio",
+            "in": "query",
+            "name": "host",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Nombre del sitio, coincidencia exacta sin distinguir mayúsculas; solo devuelve los registros de acceso de ese sitio",
+            "in": "query",
+            "name": "site",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Clave del listener de Servicios web, coincidencia exacta; distingue sitios o listeners con el mismo nombre (por ejemplo, listeners IPv4 e IPv6 separados)",
+            "in": "query",
+            "name": "listener",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Código de estado como 404, 4xx, 500-599, separados por comas",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Con 1, oculta los registros de acceso de orígenes bloqueados: las solicitudes rechazadas por el bloqueo y todas las de orígenes que siguen bloqueados, incluidas las que provocaron el bloqueo (solo afecta a la respuesta; los registros se conservan)",
+            "in": "query",
+            "name": "hideBanned",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Con 1, oculta las solicitudes que llevan una sesión de la consola de administración, es decir, los registros de acceso generados por administradores que acceden a la consola a través de un sitio del Servicio Web",
+            "in": "query",
+            "name": "hideAdmin",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Hora de inicio, RFC 3339 o marca de tiempo en milisegundos",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Hora de fin, RFC 3339 o marca de tiempo en milisegundos",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Exportar registros del módulo",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/logs/sources": {
+      "get": {
+        "description": "Devuelve un array de etiquetas de origen ordenadas por nombre: los orígenes que han aparecido en los registros (se conservan tras reiniciar cuando se guardan en disco) y los de la configuración del módulo (por ejemplo, todos los listeners y listas de IP de Servicios Web), para filtrar con `source`. Los orígenes se traducen al idioma de la solicitud igual que los registros.\n\nPermiso necesario: `ntfy:read`.",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Listar todos los orígenes de los registros del módulo",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/reset": {
+      "post": {
+        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluida la ruta del programa y el proxy de descarga) a sus valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra la sesión; los directorios de estado personalizados y un tailscaled del sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra la sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird del sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `ntfy:write`.",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Restaurar los ajustes predeterminados del módulo",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/restart": {
+      "post": {
+        "description": "Permiso necesario: `ntfy:write`.",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Reiniciar el servidor ntfy",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/server": {
+      "get": {
+        "description": "Permiso necesario: `ntfy:read`.",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Leer la configuración y el estado del servidor ntfy",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "Permiso necesario: `ntfy:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ntfy.Server"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Guardar la configuración del servidor ntfy e iniciarlo o detenerlo según corresponda",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/server/secrets": {
+      "get": {
+        "description": "Permiso necesario: `ntfy:write`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ver la contraseña de administrador y el token de acceso en texto claro",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/settings": {
+      "get": {
+        "description": "Devuelve la ruta del ejecutable en uso, su versión y la ubicación de destino de la instalación en línea.\n\nPermiso necesario: `ntfy:read`.",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Leer los ajustes del programa ntfy",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "Permiso necesario: `ntfy:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Guardar los ajustes del programa ntfy",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
         "x-token-allowed": true
       }
     },
@@ -40103,7 +41382,7 @@
     },
     "/api/ssl/certs/{key}/deploy": {
       "post": {
-        "description": "Despliega el certificado en todos los destinos activos (subida por SSH y ejecución de un comando, o reinicio de contenedores Docker), sin tener en cuenta si ya se desplegó ni la espera tras fallos, y devuelve el resultado de cada destino de forma síncrona.\n\nPermiso necesario: `ssl:write`.",
+        "description": "Despliega el certificado en todos los destinos habilitados (subida por SSH y ejecución de un comando, reinicio de un contenedor Docker, copia a un directorio local o escritura en un punto de montaje de almacenamiento), sin tener en cuenta si ya está desplegado ni el retroceso tras fallos, y devuelve de forma síncrona el resultado de cada destino.\n\nPermiso necesario: `ssl:write`.",
         "parameters": [
           {
             "in": "path",
@@ -40427,7 +41706,7 @@
     },
     "/api/ssl/deploy-targets": {
       "get": {
-        "description": "Devuelve las conexiones SSH del terminal web (`trusted` indica que la clave de host está registrada) y los nombres de los contenedores Docker locales.\n\nPermiso necesario: `ssl:read`.",
+        "description": "Devuelve las conexiones SSH `ssh` del terminal Web (`trusted` indica que la clave del host está registrada), los nombres de los contenedores Docker locales `containers` y los puntos de montaje de almacenamiento disponibles `storages` (`key`, `name`, `type`, `enable`, `readOnly`). El `type` de un destino de despliegue de certificados es `ssh`, `docker`, `local` o `storage`; `storage` escribe el certificado en un punto de montaje de almacenamiento, `connection` es la `key` del punto de montaje y `dir` es el directorio relativo dentro del punto de montaje (vacío significa la raíz; no puede contener `..`).\n\nPermiso necesario: `ssl:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -41143,7 +42422,7 @@
     },
     "/api/status": {
       "get": {
-        "description": "Incluye recursos del host, versión y resumen de módulos. `build` es la información de compilación: `custom` (si es una compilación personalizada sin algunos módulos o idiomas), `modules` (ID de los módulos incluidos), `absent` (módulos no incluidos), `languages` (idiomas de interfaz incluidos).\n\nPermiso necesario: `status:read`.",
+        "description": "Incluye los recursos del host, la versión y un resumen de módulos. `build` es la información de compilación: `custom` (si es una compilación personalizada a la que se le quitaron algunos módulos o idiomas), `modules` (IDs de los módulos incluidos), `absent` (módulos no incluidos) y `languages` (idiomas de la interfaz incluidos). `serverName` es el nombre de servidor vigente (el nombre del host si no hay nombre personalizado) y `customServerName` es el nombre personalizado (vacío si no se ha definido).\n\nPermiso necesario: `status:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -44582,7 +45861,7 @@
     },
     "/api/system/info": {
       "get": {
-        "description": "Incluye versión, plataforma, entorno de ejecución y compatibilidad con la actualización en línea. `build` es la información de compilación, con los mismos campos que `GET /api/status`; si `selfUpgrade.custom` es true, es una compilación personalizada: no ofrece actualización en línea, pero admite subir paquetes de actualización.\n\nPermiso necesario: `status:read`.",
+        "description": "Incluye la versión, la plataforma, el entorno de ejecución y la compatibilidad con la actualización en línea. `build` es la información de compilación, con los mismos campos que `GET /api/status`; cuando `selfUpgrade.custom` es true se trata de una compilación personalizada, que no ofrece actualización en línea pero permite subir un paquete de actualización; cuando `selfUpgrade.package` es `opkg` o `apk` se trata de un despliegue con paquete de OpenWrt, donde la actualización en línea se instala mediante el gestor de paquetes correspondiente y no se admite subir un paquete de actualización. `serverName` es el nombre de servidor vigente (el nombre del host si no hay nombre personalizado) y `customServerName` es el nombre personalizado (vacío si no se ha definido).\n\nPermiso necesario: `status:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -45267,6 +46546,61 @@
         "x-token-allowed": false
       }
     },
+    "/api/system/server-name": {
+      "put": {
+        "description": "Cuerpo de la petición `{\"serverName\": \"NAS de casa\"}`, máximo 64 caracteres, sin caracteres de control; vacío para usar el nombre de host del sistema. El resumen, las notificaciones, los correos, los Webhooks y demás lugares que necesitan distinguir servidores usan este nombre. Solo sesiones de inicio de sesión (administradores).\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "summary": "Establecer el nombre del servidor",
+        "tags": [
+          "Sistema"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/system/settings": {
       "get": {
         "description": "Solo sesión. El campo de solo lectura `modules` lista todos los módulos y sus dependencias; `gatewayAvailable` indica que Gately se ejecuta tras la pasarela unificada de fnOS. `updateProxy` es el proxy usado para acceder a GitHub al buscar actualizaciones y actualizar en línea. `restrictOutbound`, cuando es true (por defecto false), hace que las solicitudes salientes configuradas por el administrador (webhooks, notificaciones, suscripciones a listas de IP, callbacks de DDNS y URL de consulta de IP, comprobación de actualizaciones y descargas de programas, inicio de sesión de terceros) rechacen conectar con direcciones de bucle invertido, privadas, de enlace local (incluida la dirección de metadatos de la nube 169.254.169.254) y ULA; también cubre nombres de dominio resueltos y redirecciones, y surte efecto al guardar. Los upstreams del proxy inverso, Wake-on-LAN, los montajes de almacenamiento y otras funciones dirigidas a la red interna no se ven afectados. `denyMode` es la forma de responder al acceso no autorizado (clientes bloqueados, acceso desde fuera con solo red local activado o sin pasar por la entrada segura): vacío para la página de aviso predeterminada, `notfound` para un 404 simple, `blank` para una página en blanco, `close` para cerrar la conexión, `drop` para no responder hasta que expire, `custom` para una página personalizada. `denyStatus` es el código de estado de la página personalizada (200, 403, 404, 410, 500, 502, 503) y `denyPage` es el HTML de la página personalizada (hasta 64 KB, mostrado bajo una CSP de sandbox que bloquea scripts y recursos externos). Limitación de inicios de sesión: `maxLoginFailures` es el número de fallos consecutivos permitidos por origen y `lockMinutes` la duración del bloqueo en minutos; si un origen se bloquea una y otra vez, la duración se duplica cada vez (hasta 24 horas). `loginGlobalLimit` es el total de fallos de inicio de sesión con contraseña permitidos desde orígenes desconocidos (direcciones que nunca han iniciado sesión correctamente) en 10 minutos; 0 significa el valor predeterminado de 20 y un valor negativo lo desactiva. Al agotarse, los inicios de sesión con contraseña desde orígenes desconocidos devuelven 429; las direcciones conocidas y los inicios de sesión con Passkey no se ven afectados. `confirmTimeout` es el plazo para que la interfaz de administración confirme que el acceso funciona tras cambiar el reenvío de puertos, el enrutamiento por protocolo, el servicio web o los ajustes globales (segundos, 30–600); lo no confirmado se revierte automáticamente; 0 es el valor por defecto de 90 y negativo lo desactiva. Véase `GET /api/system/confirm`.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
@@ -45577,7 +46911,7 @@
     },
     "/api/system/upgrade": {
       "post": {
-        "description": "Solo sesión (administrador) y solo instalaciones binarias en Linux. Descarga en segundo plano el paquete de esta plataforma, verifica la firma minisign de checksums.txt (checksums.txt.minisig) con la clave pública integrada (una firma no válida rechaza la actualización; las versiones anteriores a la firma no tienen ese archivo y se actualizan igualmente), verifica su SHA-256 con checksums.txt, prueba el nuevo binario, reemplaza el ejecutable y reinicia. La versión anterior se conserva como `\u003cnombre de archivo\u003e.old` en el mismo directorio. Devuelve 202 de inmediato; el progreso está en `GET /api/system/upgrade/status`. Las compilaciones personalizadas devuelven 409: la actualización en línea descarga la edición completa, así que genera una nueva versión con las mismas opciones en https://build.gately.cn y actualiza con el endpoint de subida.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
+        "description": "Solo sesión (administrador); admite despliegues con binario de Linux y con paquete de OpenWrt. Descarga en segundo plano el paquete de versión correspondiente a esta plataforma, verifica con la clave pública incluida en el programa la firma minisign de checksums.txt (checksums.txt.minisig; si la firma no es válida se rechaza la actualización, y las versiones anteriores a la introducción de la firma no tienen ese archivo y se actualizan con normalidad), comprueba el SHA-256 que contiene y ejecuta una prueba del programa nuevo; después reemplaza el ejecutable y reinicia. La versión anterior se conserva como `\u003cnombre de archivo\u003e.old` en el mismo directorio. Devuelve 202 de inmediato; el progreso está en `GET /api/system/upgrade/status`. Si se desplegó con un paquete ipk / apk de OpenWrt, la actualización en línea descarga el paquete de la arquitectura correspondiente, lo entrega a opkg / apk para instalarlo y reinicia; `selfUpgrade.package` en `GET /api/system/info` indica si es un despliegue por paquete. Las compilaciones personalizadas devuelven 409: la actualización en línea descarga la versión completa, así que genere una versión nueva con las mismas opciones en https://build.gately.cn y actualice con el endpoint de subida.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -45715,7 +47049,7 @@
     },
     "/api/system/upgrade/upload": {
       "post": {
-        "description": "Solo sesión (administrador). El campo de formulario `file` es el `gately_\u003cversión\u003e_linux_\u003carquitectura\u003e.tar.gz` de la página de versiones o el binario `gately` extraído. Se acepta cualquier versión, así que también sirve para actualizar sin conexión o volver atrás. Las compilaciones personalizadas también pueden usar este endpoint para subir un paquete generado en build.gately.cn.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
+        "description": "Solo sesión (administrador). El campo de formulario `file` es el `gately_\u003cversión\u003e_linux_\u003carquitectura\u003e.tar.gz` de la página de versiones o el binario `gately` extraído. Se acepta cualquier versión, así que también sirve para actualizar sin conexión o volver atrás. Las compilaciones personalizadas también pueden usar este endpoint para subir un paquete generado en build.gately.cn. Devuelve 409 si se desplegó con un paquete ipk / apk de OpenWrt; use la actualización en línea, o descargue el paquete nuevo y actualice con opkg install / apk add --allow-untrusted.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -45810,7 +47144,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier y File Browser. Devuelve las versiones instaladas en el directorio bin de la configuración, las versiones anteriores guardadas (`backups`, hasta 3), el proxy de descarga propio del programa `proxy`, la plataforma actual y el progreso de la instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece ningún programa para la plataforma actual.\n\nPermiso necesario: `tailscale:read`.",
+        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy. Devuelve las versiones instaladas en el directorio bin de la configuración, las versiones anteriores guardadas (`backups`, hasta 3), el proxy de descarga propio del programa `proxy`, la plataforma actual y el progreso de la instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece ningún programa para la plataforma actual.\n\nPermiso necesario: `tailscale:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -47455,7 +48789,7 @@
     },
     "/api/tailscale/reset": {
       "post": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier y File Browser; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluida la ruta del programa y el proxy de descarga) a sus valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra la sesión; los directorios de estado personalizados y un tailscaled del sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra la sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird del sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `tailscale:write`.",
+        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluida la ruta del programa y el proxy de descarga) a sus valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra la sesión; los directorios de estado personalizados y un tailscaled del sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra la sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird del sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `tailscale:write`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -61662,6 +62996,9 @@
       "name": "Centro de notificaciones"
     },
     {
+      "name": "ntfy"
+    },
+    {
       "name": "Rendimiento"
     },
     {
@@ -61711,6 +63048,7 @@
     "filebrowser",
     "storage",
     "notify",
+    "ntfy",
     "perf",
     "nettools",
     "backup",

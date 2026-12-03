@@ -55,6 +55,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `filebrowser` | File Browser | `filebrowser:read`、`filebrowser:write` |
 | `storage` | Storage Mounts | `storage:read`、`storage:write` |
 | `notify` | Notification center | `notify:read`、`notify:write` |
+| `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | Performance | `perf:read`、`perf:write` |
 | `nettools` | Network diagnostics | `nettools:read`、`nettools:write` |
 | `backup` | Configuration backup | `backup:read`、`backup:write` |
@@ -868,6 +869,28 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/notify/pending` | `notify:read` | Pending notifications |
 | DELETE | `/api/notify/pending` | `notify:write` | Clear pending notifications |
 
+## ntfy
+
+| Method | Path | Required permission | Description |
+| --- | --- | --- | --- |
+| GET | `/api/ntfy/logs` | `ntfy:read` | View module runtime logs |
+| GET | `/api/ntfy/logs/sources` | `ntfy:read` | List all sources of module logs |
+| GET | `/api/ntfy/logs/export` | `ntfy:read` | Export module logs |
+| DELETE | `/api/ntfy/logs` | `ntfy:write` | Clear module runtime logs |
+| GET | `/api/ntfy/server` | `ntfy:read` | Read the ntfy server configuration and status |
+| PUT | `/api/ntfy/server` | `ntfy:write` | Save the ntfy server configuration and start or stop it as needed |
+| GET | `/api/ntfy/server/secrets` | `ntfy:write` | Reveal the admin password and access token |
+| POST | `/api/ntfy/restart` | `ntfy:write` | Restart the ntfy server |
+| GET | `/api/ntfy/settings` | `ntfy:read` | Read ntfy program settings |
+| PUT | `/api/ntfy/settings` | `ntfy:write` | Save ntfy program settings |
+| GET | `/api/ntfy/install` | `ntfy:read` | View the install info and progress of a managed program |
+| POST | `/api/ntfy/install` | `ntfy:write` | Install or update a managed program online |
+| POST | `/api/ntfy/install/check` | `ntfy:write` | Check a managed program for updates |
+| POST | `/api/ntfy/install/rollback` | `ntfy:write` | Switch to a saved previous version |
+| DELETE | `/api/ntfy/install` | `ntfy:write` | Uninstall a managed program |
+| DELETE | `/api/ntfy/install/backups/{id}` | `ntfy:write` | Delete a saved previous version |
+| POST | `/api/ntfy/reset` | `ntfy:write` | Restore the module default settings |
+
 ## Performance
 
 | Method | Path | Required permission | Description |
@@ -949,6 +972,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | --- | --- | --- | --- |
 | GET | `/api/session` | Any valid token | View the current authenticated identity |
 | GET | `/api/status` | `status:read` | View system and module status |
+| PUT | `/api/system/server-name` | Login sessions only | Set the server name |
 | GET | `/api/system/security` | `system:read` | Get the console security score |
 | GET | `/api/logs` | `logs:read` | View system logs |
 | GET | `/api/logs/sources` | `logs:read` | List all sources of system logs |
@@ -1021,6 +1045,8 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | PUT | `/api/account` | Login sessions only | Change the administrator username and password |
 | POST | `/api/account/sessions/revoke` | Login sessions only | Sign out of all devices |
 | PUT | `/api/account/ui-language` | Login sessions only | Record the admin console language |
+| GET | `/api/account/ui-theme` | Login sessions only | Read the admin UI theme preferences |
+| PUT | `/api/account/ui-theme` | Login sessions only | Save the admin UI theme preferences |
 | POST | `/api/account/password-check` | Login sessions only | Pre-check password strength |
 | GET | `/api/account/password-login` | Login sessions only | Check whether password login is turned off |
 | PUT | `/api/account/password-login` | Login sessions only | Turn administrator password login off or on |
@@ -1093,6 +1119,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 
 | Field | Type |
 | --- | --- |
+| `effectiveName` | string |
 | `enable` | boolean |
 | `hasPassword` | boolean |
 | `keep` | integer |
@@ -1990,7 +2017,6 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `backfillHours` | integer |
 | `proxy` | string |
 | `retries` | integer |
-| `serverName` | string |
 
 ### notify.pendingView
 
@@ -2006,15 +2032,19 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `title` | string |
 | `type` | string |
 
-### notify.settingsView
+### ntfy.Server
 
 | Field | Type |
 | --- | --- |
-| `backfillHours` | integer |
-| `hostname` | string |
-| `proxy` | string |
-| `retries` | integer |
-| `serverName` | string |
+| `adminPassword` | string |
+| `adminUser` | string |
+| `baseUrl` | string |
+| `behindProxy` | boolean |
+| `enable` | boolean |
+| `listenIp` | string |
+| `port` | integer |
+| `remark` | string |
+| `token` | string |
 
 ### perf.AlertState
 
@@ -2871,6 +2901,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `hideFooter` | boolean |
 | `hideLock` | boolean |
 | `hideSkin` | boolean |
+| `homeIcon` | string |
 | `icon` | string |
 | `iconSize` | integer |
 | `key` | string |

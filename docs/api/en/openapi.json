@@ -118,6 +118,9 @@
       },
       "backup.settingsView": {
         "properties": {
+          "effectiveName": {
+            "type": "string"
+          },
           "enable": {
             "type": "boolean"
           },
@@ -2241,9 +2244,6 @@
           },
           "retries": {
             "type": "integer"
-          },
-          "serverName": {
-            "type": "string"
           }
         },
         "type": "object"
@@ -2282,21 +2282,33 @@
         },
         "type": "object"
       },
-      "notify.settingsView": {
+      "ntfy.Server": {
         "properties": {
-          "backfillHours": {
-            "type": "integer"
-          },
-          "hostname": {
+          "adminPassword": {
             "type": "string"
           },
-          "proxy": {
+          "adminUser": {
             "type": "string"
           },
-          "retries": {
+          "baseUrl": {
+            "type": "string"
+          },
+          "behindProxy": {
+            "type": "boolean"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "listenIp": {
+            "type": "string"
+          },
+          "port": {
             "type": "integer"
           },
-          "serverName": {
+          "remark": {
+            "type": "string"
+          },
+          "token": {
             "type": "string"
           }
         },
@@ -4419,6 +4431,9 @@
           },
           "hideSkin": {
             "type": "boolean"
+          },
+          "homeIcon": {
+            "type": "string"
           },
           "icon": {
             "type": "string"
@@ -7142,6 +7157,105 @@
         "x-token-allowed": false
       }
     },
+    "/api/account/ui-theme": {
+      "get": {
+        "description": "Returns the theme preferences saved on the server `{\"family\", \"mode\", \"accent\", \"radius\"}`, so the admin UI looks the same on computers, phones and other devices; `family` is empty when nothing has been saved. Login sessions only.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "summary": "Read the admin UI theme preferences",
+        "tags": [
+          "Account"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "put": {
+        "description": "Request body `{\"family\": \"nord\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`: `mode` is `light`, `dark` or `auto`, `accent` is empty or `#rrggbb`, and `radius` is empty, `sharp` or `round`. Called when the admin UI switches theme; other devices pick it up the next time they open. Admin login sessions only.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "summary": "Save the admin UI theme preferences",
+        "tags": [
+          "Account"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/account/users": {
       "get": {
         "description": "Session login (administrator) only.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
@@ -9029,7 +9143,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier and File Browser. Returns the versions installed under the config directory's bin, the saved previous versions (`backups`, up to 3), the program's own download proxy `proxy`, the current platform, and the installation progress `state` (`stage` is checking, downloading, verifying, extracting, done, uptodate or failed). A non-empty `unsupported` means upstream provides no program for the current platform.\n\nRequired permission: `cloudflared:read`.",
+        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier, File Browser and ntfy. Returns the versions installed under the config directory's bin, the saved previous versions (`backups`, up to 3), the program's own download proxy `proxy`, the current platform, and the installation progress `state` (`stage` is checking, downloading, verifying, extracting, done, uptodate or failed). A non-empty `unsupported` means upstream provides no program for the current platform.\n\nRequired permission: `cloudflared:read`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -9764,7 +9878,7 @@
     },
     "/api/cloudflared/reset": {
       "post": {
-        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier and File Browser; no request body needed. Stops all processes of the module, restores the configuration (including the program path and download proxy) to defaults, and deletes the files Gately generated for it: frp's configuration file, the data directory of each File Browser instance (users, share links and cache), the login state in Tailscale's default state directory (if the Gately-managed tailscaled is running it logs out first; custom state directories and a system tailscaled are left alone), and the login state and keys in NetBird's default state directory (if the Gately-managed daemon is running it logs out first and this machine is removed from the network; custom state directories and a system NetBird service are left alone). The old configuration is kept in the configuration history and can be restored; installed programs are unaffected, and uninstalling uses `DELETE /api/{module}/install`.\n\nRequired permission: `cloudflared:write`.",
+        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier, File Browser and ntfy; no request body needed. Stops all processes of the module, restores the configuration (including the program path and download proxy) to defaults, and deletes the files Gately generated for it: frp's configuration file, the data directory of each File Browser instance (users, share links and cache), the login state in Tailscale's default state directory (if the Gately-managed tailscaled is running it logs out first; custom state directories and a system tailscaled are left alone), and the login state and keys in NetBird's default state directory (if the Gately-managed daemon is running it logs out first and this machine is removed from the network; custom state directories and a system NetBird service are left alone). The old configuration is kept in the configuration history and can be restored; installed programs are unaffected, and uninstalling uses `DELETE /api/{module}/install`.\n\nRequired permission: `cloudflared:write`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -17525,7 +17639,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "Required permission: `docker:read`.",
+        "description": "Contains `host`, `mirrors`, `registries`, `proxy` and `autoCheckHours`. `proxy` is the module-level network proxy: empty means none, `direct` connects directly, `update` uses the global update proxy, or give an `http://`, `https://` or `socks5://` address; when set, pulls, upgrades and update checks download the image through the proxy from Gately and then import it into the daemon; only tagged references are supported.\n\nRequired permission: `docker:read`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -17574,7 +17688,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "Required permission: `docker:write`.",
+        "description": "See the read endpoint for the values and behavior of `proxy`: when it is set and fails, the pull falls back to the daemon pulling directly, and then `mirrors` are tried in turn; an invalid proxy address returns 400.\n\nRequired permission: `docker:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -18258,7 +18372,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier and File Browser. Returns the versions installed under the config directory's bin, the saved previous versions (`backups`, up to 3), the program's own download proxy `proxy`, the current platform, and the installation progress `state` (`stage` is checking, downloading, verifying, extracting, done, uptodate or failed). A non-empty `unsupported` means upstream provides no program for the current platform.\n\nRequired permission: `easytier:read`.",
+        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier, File Browser and ntfy. Returns the versions installed under the config directory's bin, the saved previous versions (`backups`, up to 3), the program's own download proxy `proxy`, the current platform, and the installation progress `state` (`stage` is checking, downloading, verifying, extracting, done, uptodate or failed). A non-empty `unsupported` means upstream provides no program for the current platform.\n\nRequired permission: `easytier:read`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -19842,7 +19956,7 @@
     },
     "/api/easytier/reset": {
       "post": {
-        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier and File Browser; no request body needed. Stops all processes of the module, restores the configuration (including the program path and download proxy) to defaults, and deletes the files Gately generated for it: frp's configuration file, the data directory of each File Browser instance (users, share links and cache), the login state in Tailscale's default state directory (if the Gately-managed tailscaled is running it logs out first; custom state directories and a system tailscaled are left alone), and the login state and keys in NetBird's default state directory (if the Gately-managed daemon is running it logs out first and this machine is removed from the network; custom state directories and a system NetBird service are left alone). The old configuration is kept in the configuration history and can be restored; installed programs are unaffected, and uninstalling uses `DELETE /api/{module}/install`.\n\nRequired permission: `easytier:write`.",
+        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier, File Browser and ntfy; no request body needed. Stops all processes of the module, restores the configuration (including the program path and download proxy) to defaults, and deletes the files Gately generated for it: frp's configuration file, the data directory of each File Browser instance (users, share links and cache), the login state in Tailscale's default state directory (if the Gately-managed tailscaled is running it logs out first; custom state directories and a system tailscaled are left alone), and the login state and keys in NetBird's default state directory (if the Gately-managed daemon is running it logs out first and this machine is removed from the network; custom state directories and a system NetBird service are left alone). The old configuration is kept in the configuration history and can be restored; installed programs are unaffected, and uninstalling uses `DELETE /api/{module}/install`.\n\nRequired permission: `easytier:write`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -20114,7 +20228,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier and File Browser. Returns the versions installed under the config directory's bin, the saved previous versions (`backups`, up to 3), the program's own download proxy `proxy`, the current platform, and the installation progress `state` (`stage` is checking, downloading, verifying, extracting, done, uptodate or failed). A non-empty `unsupported` means upstream provides no program for the current platform.\n\nRequired permission: `filebrowser:read`.",
+        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier, File Browser and ntfy. Returns the versions installed under the config directory's bin, the saved previous versions (`backups`, up to 3), the program's own download proxy `proxy`, the current platform, and the installation progress `state` (`stage` is checking, downloading, verifying, extracting, done, uptodate or failed). A non-empty `unsupported` means upstream provides no program for the current platform.\n\nRequired permission: `filebrowser:read`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -21630,7 +21744,7 @@
     },
     "/api/filebrowser/reset": {
       "post": {
-        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier and File Browser; no request body needed. Stops all processes of the module, restores the configuration (including the program path and download proxy) to defaults, and deletes the files Gately generated for it: frp's configuration file, the data directory of each File Browser instance (users, share links and cache), the login state in Tailscale's default state directory (if the Gately-managed tailscaled is running it logs out first; custom state directories and a system tailscaled are left alone), and the login state and keys in NetBird's default state directory (if the Gately-managed daemon is running it logs out first and this machine is removed from the network; custom state directories and a system NetBird service are left alone). The old configuration is kept in the configuration history and can be restored; installed programs are unaffected, and uninstalling uses `DELETE /api/{module}/install`.\n\nRequired permission: `filebrowser:write`.",
+        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier, File Browser and ntfy; no request body needed. Stops all processes of the module, restores the configuration (including the program path and download proxy) to defaults, and deletes the files Gately generated for it: frp's configuration file, the data directory of each File Browser instance (users, share links and cache), the login state in Tailscale's default state directory (if the Gately-managed tailscaled is running it logs out first; custom state directories and a system tailscaled are left alone), and the login state and keys in NetBird's default state directory (if the Gately-managed daemon is running it logs out first and this machine is removed from the network; custom state directories and a system NetBird service are left alone). The old configuration is kept in the configuration history and can be restored; installed programs are unaffected, and uninstalling uses `DELETE /api/{module}/install`.\n\nRequired permission: `filebrowser:write`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -22857,7 +22971,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier and File Browser. Returns the versions installed under the config directory's bin, the saved previous versions (`backups`, up to 3), the program's own download proxy `proxy`, the current platform, and the installation progress `state` (`stage` is checking, downloading, verifying, extracting, done, uptodate or failed). A non-empty `unsupported` means upstream provides no program for the current platform.\n\nRequired permission: `frp:read`.",
+        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier, File Browser and ntfy. Returns the versions installed under the config directory's bin, the saved previous versions (`backups`, up to 3), the program's own download proxy `proxy`, the current platform, and the installation progress `state` (`stage` is checking, downloading, verifying, extracting, done, uptodate or failed). A non-empty `unsupported` means upstream provides no program for the current platform.\n\nRequired permission: `frp:read`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -24312,7 +24426,7 @@
     },
     "/api/frp/reset": {
       "post": {
-        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier and File Browser; no request body needed. Stops all processes of the module, restores the configuration (including the program path and download proxy) to defaults, and deletes the files Gately generated for it: frp's configuration file, the data directory of each File Browser instance (users, share links and cache), the login state in Tailscale's default state directory (if the Gately-managed tailscaled is running it logs out first; custom state directories and a system tailscaled are left alone), and the login state and keys in NetBird's default state directory (if the Gately-managed daemon is running it logs out first and this machine is removed from the network; custom state directories and a system NetBird service are left alone). The old configuration is kept in the configuration history and can be restored; installed programs are unaffected, and uninstalling uses `DELETE /api/{module}/install`.\n\nRequired permission: `frp:write`.",
+        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier, File Browser and ntfy; no request body needed. Stops all processes of the module, restores the configuration (including the program path and download proxy) to defaults, and deletes the files Gately generated for it: frp's configuration file, the data directory of each File Browser instance (users, share links and cache), the login state in Tailscale's default state directory (if the Gately-managed tailscaled is running it logs out first; custom state directories and a system tailscaled are left alone), and the login state and keys in NetBird's default state directory (if the Gately-managed daemon is running it logs out first and this machine is removed from the network; custom state directories and a system NetBird service are left alone). The old configuration is kept in the configuration history and can be restored; installed programs are unaffected, and uninstalling uses `DELETE /api/{module}/install`.\n\nRequired permission: `frp:write`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -29880,7 +29994,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier and File Browser. Returns the versions installed under the config directory's bin, the saved previous versions (`backups`, up to 3), the program's own download proxy `proxy`, the current platform, and the installation progress `state` (`stage` is checking, downloading, verifying, extracting, done, uptodate or failed). A non-empty `unsupported` means upstream provides no program for the current platform.\n\nRequired permission: `netbird:read`.",
+        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier, File Browser and ntfy. Returns the versions installed under the config directory's bin, the saved previous versions (`backups`, up to 3), the program's own download proxy `proxy`, the current platform, and the installation progress `state` (`stage` is checking, downloading, verifying, extracting, done, uptodate or failed). A non-empty `unsupported` means upstream provides no program for the current platform.\n\nRequired permission: `netbird:read`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -31525,7 +31639,7 @@
     },
     "/api/netbird/reset": {
       "post": {
-        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier and File Browser; no request body needed. Stops all processes of the module, restores the configuration (including the program path and download proxy) to defaults, and deletes the files Gately generated for it: frp's configuration file, the data directory of each File Browser instance (users, share links and cache), the login state in Tailscale's default state directory (if the Gately-managed tailscaled is running it logs out first; custom state directories and a system tailscaled are left alone), and the login state and keys in NetBird's default state directory (if the Gately-managed daemon is running it logs out first and this machine is removed from the network; custom state directories and a system NetBird service are left alone). The old configuration is kept in the configuration history and can be restored; installed programs are unaffected, and uninstalling uses `DELETE /api/{module}/install`.\n\nRequired permission: `netbird:write`.",
+        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier, File Browser and ntfy; no request body needed. Stops all processes of the module, restores the configuration (including the program path and download proxy) to defaults, and deletes the files Gately generated for it: frp's configuration file, the data directory of each File Browser instance (users, share links and cache), the login state in Tailscale's default state directory (if the Gately-managed tailscaled is running it logs out first; custom state directories and a system tailscaled are left alone), and the login state and keys in NetBird's default state directory (if the Gately-managed daemon is running it logs out first and this machine is removed from the network; custom state directories and a system NetBird service are left alone). The old configuration is kept in the configuration history and can be restored; installed programs are unaffected, and uninstalling uses `DELETE /api/{module}/install`.\n\nRequired permission: `netbird:write`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -34763,7 +34877,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/notify.settingsView"
+                  "$ref": "#/components/schemas/notify.Settings"
                 }
               }
             },
@@ -34875,6 +34989,1171 @@
           "Notification center"
         ],
         "x-required-scope": "notify:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/install": {
+      "delete": {
+        "description": "Deletes the program installed in bin under the config directory and all saved previous versions, then restarts the processes using it: a program of the same name in PATH is used if present, otherwise the processes cannot start. Module settings are not affected; use `POST /api/{module}/reset` to clear them.\n\nRequired permission: `ntfy:write`.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Uninstall a managed program",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier, File Browser and ntfy. Returns the versions installed under the config directory's bin, the saved previous versions (`backups`, up to 3), the program's own download proxy `proxy`, the current platform, and the installation progress `state` (`stage` is checking, downloading, verifying, extracting, done, uptodate or failed). A non-empty `unsupported` means upstream provides no program for the current platform.\n\nRequired permission: `ntfy:read`.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "View the install info and progress of a managed program",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "Request body `{\"version\": \"\", \"proxy\": \"\"}`: an empty `version` installs the latest stable release (nothing is downloaded when it is already installed, `stage` is uptodate), otherwise the given version; `proxy` is the download proxy (http, https or socks5), saved for next time, and an empty value uses the global `updateProxy` setting. The download is verified against its SHA-256 and installed into bin under the config directory, the existing version moves to the previous versions, and processes using the program are restarted. Returns immediately; query the progress with `GET /api/{module}/install`.\n\nRequired permission: `ntfy:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Install or update a managed program online",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/install/backups/{id}": {
+      "delete": {
+        "description": "Required permission: `ntfy:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete a saved previous version",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/install/check": {
+      "post": {
+        "description": "No request body. Queries the latest stable upstream release (through the program's download proxy, or the global `updateProxy` setting when none is set) without downloading or changing the installed program; returns the same as `GET /api/{module}/install`, where `latest` is `{version, checkedAt, error, hasUpdate}` and `hasUpdate` means the latest release is newer than the version installed in bin. With automatic update checks on, Gately also runs this check periodically for installed managed programs. Returns 409 while another check is running.\n\nRequired permission: `ntfy:write`.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Check a managed program for updates",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/install/rollback": {
+      "post": {
+        "description": "Request body `{\"id\": \"\u003cprevious version ID\u003e\"}`. The current version is saved as a previous version so you can switch back; processes using the program are restarted afterwards.\n\nRequired permission: `ntfy:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Switch to a saved previous version",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/logs": {
+      "delete": {
+        "description": "Also deletes the log files on disk, rotated files, archives and the source list.\n\nRequired permission: `ntfy:write`.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Clear module runtime logs",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "Supports incremental fetching with the `since` parameter, returning logs with a sequence number greater than this value; `before` returns logs with a sequence number less than this value, for loading earlier entries; `limit` returns only the newest entries among them, and when memory does not hold enough, the history kept in the log files is searched as well. Filter parameters: `level` minimum level, `source` source, `q` keywords (space-separated terms must all match, double quotes group a phrase, a leading `-` excludes), `ip` client address (full address, CIDR or partial address, comma-separated), `host` site name or domain (partial match), `site` site name (exact match, returns only that site's access log), `status` status code (such as `404`, `4xx`, `500-599`), `from` and `to` time range (RFC 3339 or millisecond timestamp). `exclude` lists terms to exclude: entries containing any of them are not returned; written like `q`, the leading `-` is optional.\n\nRequired permission: `ntfy:read`.",
+        "parameters": [
+          {
+            "description": "Incremental fetch: returns only logs with a sequence number greater than this value",
+            "in": "query",
+            "name": "since",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Load earlier logs: returns only logs with a sequence number less than this value",
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Maximum number of entries to return, taking the newest matching ones; 0 or omitted means no limit",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Minimum level: debug, info, warn or error",
+            "in": "query",
+            "name": "level",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Source label, exact match, case-insensitive",
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keywords: space-separated terms must all match, double quotes group a phrase, a leading - excludes",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Excluded keywords: space-separated, double quotes group a phrase, an entry containing any of them is excluded; applies together with q",
+            "in": "query",
+            "name": "exclude",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Client address: full address, CIDR or partial address, comma-separated; prefix ! or - to exclude",
+            "in": "query",
+            "name": "ip",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Part of a site name or domain",
+            "in": "query",
+            "name": "host",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Site name, case-insensitive exact match; returns only that site's access logs",
+            "in": "query",
+            "name": "site",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Web Services listener key, exact match; tells apart sites or listeners with the same name (for example separate IPv4 and IPv6 listeners)",
+            "in": "query",
+            "name": "listener",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Status code such as 404, 4xx, 500-599, comma-separated",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "When 1, hide access logs of banned sources: requests rejected because the source is banned, and every request from sources that are still banned, including the ones that triggered the ban (only affects the response; logs are still kept)",
+            "in": "query",
+            "name": "hideBanned",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "When 1, hide requests that carry an admin console session, i.e. access logs produced by administrators reaching the console through a Web Service site",
+            "in": "query",
+            "name": "hideAdmin",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start time, RFC 3339 or millisecond timestamp",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "End time, RFC 3339 or millisecond timestamp",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "View module runtime logs",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/logs/export": {
+      "get": {
+        "description": "Streams all logs matching the filters as an attachment, oldest first, including rotated files and compressed archives on disk. `format` is `jsonl` (default, one JSON object per line) or `csv` (UTF-8 with BOM; cells starting with = + - @ get a leading single quote to prevent formula injection). Filter parameters are the same as for viewing logs. For read-only identities, credentials are redacted in the export just as when viewing. `lang` sets the language of the exported content (such as `en`); defaults to Accept-Language.\n\nRequired permission: `ntfy:read`.",
+        "parameters": [
+          {
+            "description": "Export format: jsonl (default, one JSON object per line) or csv",
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Language of the exported content, such as en; defaults to Accept-Language",
+            "in": "query",
+            "name": "lang",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Minimum level: debug, info, warn or error",
+            "in": "query",
+            "name": "level",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Source label, exact match, case-insensitive",
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keywords: space-separated terms must all match, double quotes group a phrase, a leading - excludes",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Excluded keywords: space-separated, double quotes group a phrase, an entry containing any of them is excluded; applies together with q",
+            "in": "query",
+            "name": "exclude",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Client address: full address, CIDR or partial address, comma-separated; prefix ! or - to exclude",
+            "in": "query",
+            "name": "ip",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Part of a site name or domain",
+            "in": "query",
+            "name": "host",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Site name, case-insensitive exact match; returns only that site's access logs",
+            "in": "query",
+            "name": "site",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Web Services listener key, exact match; tells apart sites or listeners with the same name (for example separate IPv4 and IPv6 listeners)",
+            "in": "query",
+            "name": "listener",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Status code such as 404, 4xx, 500-599, comma-separated",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "When 1, hide access logs of banned sources: requests rejected because the source is banned, and every request from sources that are still banned, including the ones that triggered the ban (only affects the response; logs are still kept)",
+            "in": "query",
+            "name": "hideBanned",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "When 1, hide requests that carry an admin console session, i.e. access logs produced by administrators reaching the console through a Web Service site",
+            "in": "query",
+            "name": "hideAdmin",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start time, RFC 3339 or millisecond timestamp",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "End time, RFC 3339 or millisecond timestamp",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Export module logs",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/logs/sources": {
+      "get": {
+        "description": "Returns an array of source labels sorted by name: sources that have appeared in the logs (kept across restarts when logs are saved to disk) plus sources from the module configuration (such as all Web Services listeners and IP lists), for filtering with `source`. Sources are translated to the request language like the logs.\n\nRequired permission: `ntfy:read`.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List all sources of module logs",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/reset": {
+      "post": {
+        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier, File Browser and ntfy; no request body needed. Stops all processes of the module, restores the configuration (including the program path and download proxy) to defaults, and deletes the files Gately generated for it: frp's configuration file, the data directory of each File Browser instance (users, share links and cache), the login state in Tailscale's default state directory (if the Gately-managed tailscaled is running it logs out first; custom state directories and a system tailscaled are left alone), and the login state and keys in NetBird's default state directory (if the Gately-managed daemon is running it logs out first and this machine is removed from the network; custom state directories and a system NetBird service are left alone). The old configuration is kept in the configuration history and can be restored; installed programs are unaffected, and uninstalling uses `DELETE /api/{module}/install`.\n\nRequired permission: `ntfy:write`.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Restore the module default settings",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/restart": {
+      "post": {
+        "description": "Required permission: `ntfy:write`.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Restart the ntfy server",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/server": {
+      "get": {
+        "description": "Required permission: `ntfy:read`.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read the ntfy server configuration and status",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "Required permission: `ntfy:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ntfy.Server"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Save the ntfy server configuration and start or stop it as needed",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/server/secrets": {
+      "get": {
+        "description": "Required permission: `ntfy:write`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Reveal the admin password and access token",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/settings": {
+      "get": {
+        "description": "Returns the executable path in use, its version and the target location of the online install.\n\nRequired permission: `ntfy:read`.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read ntfy program settings",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "Required permission: `ntfy:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Save ntfy program settings",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
         "x-token-allowed": true
       }
     },
@@ -40103,7 +41382,7 @@
     },
     "/api/ssl/certs/{key}/deploy": {
       "post": {
-        "description": "Deploys the certificate to all enabled targets (upload over SSH and run a command, or restart Docker containers), ignoring whether it is already deployed and the failure backoff, and returns the result for each target synchronously.\n\nRequired permission: `ssl:write`.",
+        "description": "Deploys the certificate to all enabled targets (upload over SSH and run a command, restart a Docker container, copy to a local directory, or write to a storage mount point), ignoring whether it is already deployed and any failure backoff, and returns the result of each target synchronously.\n\nRequired permission: `ssl:write`.",
         "parameters": [
           {
             "in": "path",
@@ -40427,7 +41706,7 @@
     },
     "/api/ssl/deploy-targets": {
       "get": {
-        "description": "Returns the SSH connections from Web Terminal (`trusted` means the host key is recorded) and the local Docker container names.\n\nRequired permission: `ssl:read`.",
+        "description": "Returns the SSH connections `ssh` in the Web terminal (`trusted` means the host key has been recorded), the local Docker container names `containers`, and the available storage mount points `storages` (`key`, `name`, `type`, `enable`, `readOnly`). The `type` of a certificate deployment target is `ssh`, `docker`, `local` or `storage`; `storage` writes the certificate to a storage mount point, `connection` is the mount point's `key`, and `dir` is the relative directory within the mount point (empty means the root; it cannot contain `..`).\n\nRequired permission: `ssl:read`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -41143,7 +42422,7 @@
     },
     "/api/status": {
       "get": {
-        "description": "Includes host resources, version and module summaries. `build` is the build information: `custom` (whether this is a custom build with some modules or languages left out), `modules` (IDs of the compiled-in modules), `absent` (modules not compiled in), `languages` (compiled-in interface languages).\n\nRequired permission: `status:read`.",
+        "description": "Contains host resources, version and a module summary. `build` is the build information: `custom` (whether this is a custom build with some modules or languages removed), `modules` (module IDs compiled in), `absent` (modules not compiled in) and `languages` (UI languages compiled in). `serverName` is the effective server name (the hostname when no custom name is set), and `customServerName` is the custom name (empty when not set).\n\nRequired permission: `status:read`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -44582,7 +45861,7 @@
     },
     "/api/system/info": {
       "get": {
-        "description": "Includes version, platform, runtime environment and online upgrade support. `build` is the build information, with the same fields as `GET /api/status`; when `selfUpgrade.custom` is true this is a custom build, which offers no online upgrade but accepts uploaded upgrade packages.\n\nRequired permission: `status:read`.",
+        "description": "Contains version, platform, runtime environment and online-upgrade support. `build` is the build information, with the same fields as `GET /api/status`; when `selfUpgrade.custom` is true it is a custom build, which has no online upgrade but accepts an uploaded upgrade package; when `selfUpgrade.package` is `opkg` or `apk` it is an OpenWrt package deployment, where online upgrade installs through the corresponding package manager and uploading an upgrade package is not supported. `serverName` is the effective server name (the hostname when no custom name is set), and `customServerName` is the custom name (empty when not set).\n\nRequired permission: `status:read`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -45267,6 +46546,61 @@
         "x-token-allowed": false
       }
     },
+    "/api/system/server-name": {
+      "put": {
+        "description": "Request body `{\"serverName\": \"Home NAS\"}`, at most 64 characters, no control characters; leave empty to use the system hostname. The overview, notifications, emails, Webhooks and other places that need to tell servers apart all use this name. Login sessions (administrators) only.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "summary": "Set the server name",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/system/settings": {
       "get": {
         "description": "Session only. The read-only field `modules` lists all feature modules and their dependencies; `gatewayAvailable` means Gately runs behind the fnOS unified gateway. `updateProxy` is the proxy used to reach GitHub when checking for updates and upgrading online. `restrictOutbound`, when true (default false), makes outbound requests configured by administrators (webhooks, notifications, IP list subscriptions, DDNS callbacks and IP lookup URLs, update checks and program downloads, third-party sign-in) refuse to connect to loopback, private, link-local (including the cloud metadata address 169.254.169.254) and ULA addresses; it also covers resolved domain names and redirects and takes effect as soon as it is saved. Reverse proxy upstreams, Wake-on-LAN, storage mounts and other features that target the internal network are not affected. `denyMode` is how unauthorized access (banned clients, access from outside while LAN only is on, or requests that skip the security entrance) is answered: empty for the default notice page, `notfound` for a plain 404, `blank` for a blank page, `close` to close the connection, `drop` to not respond until timeout, `custom` for a custom page. `denyStatus` is the status code of the custom page (200, 403, 404, 410, 500, 502, 503), and `denyPage` is the custom page HTML (up to 64 KB, shown under a sandboxed CSP that blocks scripts and external resources). Sign-in rate limiting: `maxLoginFailures` is the number of consecutive failures allowed per source and `lockMinutes` the lock duration in minutes; a source locked again and again gets twice the lock time each time (up to 24 hours). `loginGlobalLimit` is the total number of password sign-in failures allowed from unknown sources (addresses that never signed in successfully) within 10 minutes, 0 means the default of 20 and a negative value turns it off; once used up, password sign-ins from unknown sources return 429, while known addresses and Passkey sign-ins are not affected. `confirmTimeout` is how long the admin UI has to confirm access still works after changing port forwarding, protocol routing, web service or global settings (seconds, 30–600); unconfirmed changes are rolled back automatically; 0 means the default 90, negative turns it off. See `GET /api/system/confirm`.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
@@ -45577,7 +46911,7 @@
     },
     "/api/system/upgrade": {
       "post": {
-        "description": "Session (admin) only, Linux binary installs only. Downloads the release package for this platform in the background, verifies the minisign signature of checksums.txt (checksums.txt.minisig) with the built-in public key (an invalid signature refuses the upgrade; releases from before signing have no such file and upgrade anyway), checks its SHA-256 against checksums.txt, test-runs the new binary, replaces the executable and restarts. The previous version is kept as `\u003cfile name\u003e.old` in the same directory. Returns 202 immediately; see `GET /api/system/upgrade/status` for progress. Custom builds get 409: online upgrade downloads the full edition, so generate a new version with the same options at https://build.gately.cn and upgrade through the upload endpoint.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
+        "description": "Session (admin) only; supports Linux binary deployments and OpenWrt package deployments. Downloads the release package matching this platform in the background, verifies the minisign signature of checksums.txt (checksums.txt.minisig) with the public key built into the program (an invalid signature rejects the upgrade; versions from before signing was introduced have no such file and upgrade as usual), then checks the SHA-256 listed there and test-runs the new program, replaces the executable and restarts; the old version is kept as `\u003cfilename\u003e.old` in the same directory. Returns 202 immediately; progress is available at `GET /api/system/upgrade/status`. When deployed from an OpenWrt ipk / apk package, online upgrade downloads the package for the matching architecture, hands it to opkg / apk to install, then restarts; whether this is a package deployment is shown by `selfUpgrade.package` in `GET /api/system/info`. Custom builds return 409: online upgrade downloads the full release, so generate a new version with the same options at https://build.gately.cn and upgrade with the upload endpoint.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
         "responses": {
           "200": {
             "description": "Success"
@@ -45715,7 +47049,7 @@
     },
     "/api/system/upgrade/upload": {
       "post": {
-        "description": "Session (admin) only. Form field `file` is the release `gately_\u003cversion\u003e_linux_\u003carch\u003e.tar.gz` or the extracted `gately` binary. Any version is accepted, so it also works for offline upgrades or rollbacks. Custom builds can also use this endpoint to upload a package generated at build.gately.cn.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
+        "description": "Session (admin) only. Form field `file` is the release `gately_\u003cversion\u003e_linux_\u003carch\u003e.tar.gz` or the extracted `gately` binary. Any version is accepted, so it also works for offline upgrades or rollbacks. Custom builds can also use this endpoint to upload a package generated at build.gately.cn. Returns 409 when deployed from an OpenWrt ipk / apk package; use online upgrade instead, or download the new package and upgrade with opkg install / apk add --allow-untrusted.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
         "responses": {
           "200": {
             "description": "Success"
@@ -45810,7 +47144,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier and File Browser. Returns the versions installed under the config directory's bin, the saved previous versions (`backups`, up to 3), the program's own download proxy `proxy`, the current platform, and the installation progress `state` (`stage` is checking, downloading, verifying, extracting, done, uptodate or failed). A non-empty `unsupported` means upstream provides no program for the current platform.\n\nRequired permission: `tailscale:read`.",
+        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier, File Browser and ntfy. Returns the versions installed under the config directory's bin, the saved previous versions (`backups`, up to 3), the program's own download proxy `proxy`, the current platform, and the installation progress `state` (`stage` is checking, downloading, verifying, extracting, done, uptodate or failed). A non-empty `unsupported` means upstream provides no program for the current platform.\n\nRequired permission: `tailscale:read`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -47455,7 +48789,7 @@
     },
     "/api/tailscale/reset": {
       "post": {
-        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier and File Browser; no request body needed. Stops all processes of the module, restores the configuration (including the program path and download proxy) to defaults, and deletes the files Gately generated for it: frp's configuration file, the data directory of each File Browser instance (users, share links and cache), the login state in Tailscale's default state directory (if the Gately-managed tailscaled is running it logs out first; custom state directories and a system tailscaled are left alone), and the login state and keys in NetBird's default state directory (if the Gately-managed daemon is running it logs out first and this machine is removed from the network; custom state directories and a system NetBird service are left alone). The old configuration is kept in the configuration history and can be restored; installed programs are unaffected, and uninstalling uses `DELETE /api/{module}/install`.\n\nRequired permission: `tailscale:write`.",
+        "description": "Available for frp, Cloudflare tunnels, Tailscale, NetBird, EasyTier, File Browser and ntfy; no request body needed. Stops all processes of the module, restores the configuration (including the program path and download proxy) to defaults, and deletes the files Gately generated for it: frp's configuration file, the data directory of each File Browser instance (users, share links and cache), the login state in Tailscale's default state directory (if the Gately-managed tailscaled is running it logs out first; custom state directories and a system tailscaled are left alone), and the login state and keys in NetBird's default state directory (if the Gately-managed daemon is running it logs out first and this machine is removed from the network; custom state directories and a system NetBird service are left alone). The old configuration is kept in the configuration history and can be restored; installed programs are unaffected, and uninstalling uses `DELETE /api/{module}/install`.\n\nRequired permission: `tailscale:write`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -61662,6 +62996,9 @@
       "name": "Notification center"
     },
     {
+      "name": "ntfy"
+    },
+    {
       "name": "Performance"
     },
     {
@@ -61711,6 +63048,7 @@
     "filebrowser",
     "storage",
     "notify",
+    "ntfy",
     "perf",
     "nettools",
     "backup",

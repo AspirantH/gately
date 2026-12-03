@@ -55,6 +55,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `filebrowser` | File Browser | `filebrowser:read`、`filebrowser:write` |
 | `storage` | 스토리지 마운트 | `storage:read`、`storage:write` |
 | `notify` | 알림 센터 | `notify:read`、`notify:write` |
+| `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | 성능 모니터링 | `perf:read`、`perf:write` |
 | `nettools` | 네트워크 진단 | `nettools:read`、`nettools:write` |
 | `backup` | 설정 백업 | `backup:read`、`backup:write` |
@@ -868,6 +869,28 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/notify/pending` | `notify:read` | 재전송 대기 알림 |
 | DELETE | `/api/notify/pending` | `notify:write` | 재전송 대기 알림 비우기 |
 
+## ntfy
+
+| 메서드 | 경로 | 필요 권한 | 설명 |
+| --- | --- | --- | --- |
+| GET | `/api/ntfy/logs` | `ntfy:read` | 모듈 실행 로그 보기 |
+| GET | `/api/ntfy/logs/sources` | `ntfy:read` | 모듈 로그의 모든 소스 목록 |
+| GET | `/api/ntfy/logs/export` | `ntfy:read` | 모듈 로그 내보내기 |
+| DELETE | `/api/ntfy/logs` | `ntfy:write` | 모듈 실행 로그 비우기 |
+| GET | `/api/ntfy/server` | `ntfy:read` | ntfy 서버 설정과 실행 상태 조회 |
+| PUT | `/api/ntfy/server` | `ntfy:write` | ntfy 서버 설정을 저장하고 필요에 따라 시작·중지 |
+| GET | `/api/ntfy/server/secrets` | `ntfy:write` | 관리자 비밀번호와 액세스 토큰 평문 보기 |
+| POST | `/api/ntfy/restart` | `ntfy:write` | ntfy 서버 재시작 |
+| GET | `/api/ntfy/settings` | `ntfy:read` | ntfy 프로그램 설정 조회 |
+| PUT | `/api/ntfy/settings` | `ntfy:write` | ntfy 프로그램 설정 저장 |
+| GET | `/api/ntfy/install` | `ntfy:read` | 관리 프로그램의 설치 정보와 진행 상태 보기 |
+| POST | `/api/ntfy/install` | `ntfy:write` | 관리 프로그램 온라인 설치 또는 업데이트 |
+| POST | `/api/ntfy/install/check` | `ntfy:write` | 관리 프로그램 업데이트 확인 |
+| POST | `/api/ntfy/install/rollback` | `ntfy:write` | 저장된 이전 버전으로 전환 |
+| DELETE | `/api/ntfy/install` | `ntfy:write` | 관리 프로그램 제거 |
+| DELETE | `/api/ntfy/install/backups/{id}` | `ntfy:write` | 저장된 이전 버전 삭제 |
+| POST | `/api/ntfy/reset` | `ntfy:write` | 모듈 기본 설정 복원 |
+
 ## 성능 모니터링
 
 | 메서드 | 경로 | 필요 권한 | 설명 |
@@ -949,6 +972,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- | --- | --- |
 | GET | `/api/session` | 유효한 모든 토큰 | 현재 인증된 ID 보기 |
 | GET | `/api/status` | `status:read` | 시스템 및 각 모듈 상태 보기 |
+| PUT | `/api/system/server-name` | 로그인 세션 전용 | 서버 이름 설정 |
 | GET | `/api/system/security` | `system:read` | 관리 화면 보안 점수 확인 |
 | GET | `/api/logs` | `logs:read` | 시스템 로그 보기 |
 | GET | `/api/logs/sources` | `logs:read` | 시스템 로그의 모든 소스 목록 |
@@ -1021,6 +1045,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/account` | 로그인 세션 전용 | 관리자 사용자 이름과 비밀번호 수정 |
 | POST | `/api/account/sessions/revoke` | 로그인 세션 전용 | 모든 기기에서 로그아웃 |
 | PUT | `/api/account/ui-language` | 로그인 세션 전용 | 관리 화면 언어 기록 |
+| GET | `/api/account/ui-theme` | 로그인 세션 전용 | 관리 화면 테마 설정 조회 |
+| PUT | `/api/account/ui-theme` | 로그인 세션 전용 | 관리 화면 테마 설정 저장 |
 | POST | `/api/account/password-check` | 로그인 세션 전용 | 비밀번호 강도 사전 점검 |
 | GET | `/api/account/password-login` | 로그인 세션 전용 | 비밀번호 로그인이 꺼져 있는지 확인 |
 | PUT | `/api/account/password-login` | 로그인 세션 전용 | 관리자 비밀번호 로그인 끄기 또는 켜기 |
@@ -1093,6 +1119,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | 필드 | 타입 |
 | --- | --- |
+| `effectiveName` | string |
 | `enable` | boolean |
 | `hasPassword` | boolean |
 | `keep` | integer |
@@ -1990,7 +2017,6 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `backfillHours` | integer |
 | `proxy` | string |
 | `retries` | integer |
-| `serverName` | string |
 
 ### notify.pendingView
 
@@ -2006,15 +2032,19 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `title` | string |
 | `type` | string |
 
-### notify.settingsView
+### ntfy.Server
 
 | 필드 | 타입 |
 | --- | --- |
-| `backfillHours` | integer |
-| `hostname` | string |
-| `proxy` | string |
-| `retries` | integer |
-| `serverName` | string |
+| `adminPassword` | string |
+| `adminUser` | string |
+| `baseUrl` | string |
+| `behindProxy` | boolean |
+| `enable` | boolean |
+| `listenIp` | string |
+| `port` | integer |
+| `remark` | string |
+| `token` | string |
 
 ### perf.AlertState
 
@@ -2871,6 +2901,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `hideFooter` | boolean |
 | `hideLock` | boolean |
 | `hideSkin` | boolean |
+| `homeIcon` | string |
 | `icon` | string |
 | `iconSize` | integer |
 | `key` | string |

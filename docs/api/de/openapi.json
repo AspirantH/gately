@@ -118,6 +118,9 @@
       },
       "backup.settingsView": {
         "properties": {
+          "effectiveName": {
+            "type": "string"
+          },
           "enable": {
             "type": "boolean"
           },
@@ -2241,9 +2244,6 @@
           },
           "retries": {
             "type": "integer"
-          },
-          "serverName": {
-            "type": "string"
           }
         },
         "type": "object"
@@ -2282,21 +2282,33 @@
         },
         "type": "object"
       },
-      "notify.settingsView": {
+      "ntfy.Server": {
         "properties": {
-          "backfillHours": {
-            "type": "integer"
-          },
-          "hostname": {
+          "adminPassword": {
             "type": "string"
           },
-          "proxy": {
+          "adminUser": {
             "type": "string"
           },
-          "retries": {
+          "baseUrl": {
+            "type": "string"
+          },
+          "behindProxy": {
+            "type": "boolean"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "listenIp": {
+            "type": "string"
+          },
+          "port": {
             "type": "integer"
           },
-          "serverName": {
+          "remark": {
+            "type": "string"
+          },
+          "token": {
             "type": "string"
           }
         },
@@ -4419,6 +4431,9 @@
           },
           "hideSkin": {
             "type": "boolean"
+          },
+          "homeIcon": {
+            "type": "string"
           },
           "icon": {
             "type": "string"
@@ -7142,6 +7157,105 @@
         "x-token-allowed": false
       }
     },
+    "/api/account/ui-theme": {
+      "get": {
+        "description": "Gibt die auf dem Server gespeicherten Design-Einstellungen `{\"family\", \"mode\", \"accent\", \"radius\"}` zurück, damit die Verwaltungsoberfläche auf Computer, Smartphone und anderen Geräten gleich aussieht; `family` ist leer, wenn noch nichts gespeichert wurde. Nur Anmeldesitzungen.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "summary": "Design-Einstellungen der Verwaltungsoberfläche lesen",
+        "tags": [
+          "Konto"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "put": {
+        "description": "Anfragekörper `{\"family\": \"nord\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`: `mode` ist `light`, `dark` oder `auto`, `accent` ist leer oder `#rrggbb`, und `radius` ist leer, `sharp` oder `round`. Wird aufgerufen, wenn die Verwaltungsoberfläche das Theme wechselt; andere Geräte übernehmen es beim nächsten Öffnen. Nur mit Administrator-Anmeldesitzung.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "summary": "Design-Einstellungen der Verwaltungsoberfläche speichern",
+        "tags": [
+          "Konto"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/account/users": {
       "get": {
         "description": "Nur für Anmeldesitzungen (Administrator) verfügbar.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
@@ -9029,7 +9143,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier und File Browser. Liefert die im bin-Ordner des Konfigurationsverzeichnisses installierten Versionen, die gespeicherten älteren Versionen (`backups`, höchstens 3), den eigenen Download-Proxy des Programms `proxy`, die aktuelle Plattform sowie den Installationsfortschritt `state` (`stage` ist checking, downloading, verifying, extracting, done, uptodate oder failed). Ist `unsupported` nicht leer, stellt der Upstream kein Programm für die aktuelle Plattform bereit.\n\nErforderliche Berechtigung: `cloudflared:read`.",
+        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier, File Browser und ntfy. Liefert die im bin-Ordner des Konfigurationsverzeichnisses installierten Versionen, die gespeicherten älteren Versionen (`backups`, höchstens 3), den eigenen Download-Proxy des Programms `proxy`, die aktuelle Plattform sowie den Installationsfortschritt `state` (`stage` ist checking, downloading, verifying, extracting, done, uptodate oder failed). Ist `unsupported` nicht leer, stellt der Upstream kein Programm für die aktuelle Plattform bereit.\n\nErforderliche Berechtigung: `cloudflared:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -9764,7 +9878,7 @@
     },
     "/api/cloudflared/reset": {
       "post": {
-        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier und File Browser; kein Request-Body nötig. Beendet alle Prozesse des Moduls, setzt die Konfiguration (einschließlich Programmpfad und Download-Proxy) auf die Standardwerte zurück und löscht die von Gately dafür erzeugten Dateien: die Konfigurationsdatei von frp, das Datenverzeichnis jeder File-Browser-Instanz (Benutzer, Freigabelinks und Cache), den Anmeldestatus im Standard-Statusverzeichnis von Tailscale (läuft der von Gately verwaltete tailscaled, meldet er sich zuerst ab; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-tailscaled bleiben unberührt) sowie den Anmeldestatus und die Schlüssel im Standard-Statusverzeichnis von NetBird (läuft der von Gately verwaltete Daemon, meldet er sich zuerst ab und dieses Gerät wird aus dem Netzwerk entfernt; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-NetBird-Dienst bleiben unberührt). Die alte Konfiguration bleibt im Konfigurationsverlauf erhalten und kann wiederhergestellt werden; installierte Programme sind nicht betroffen, zum Deinstallieren dient `DELETE /api/{module}/install`.\n\nErforderliche Berechtigung: `cloudflared:write`.",
+        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier, File Browser und ntfy; kein Request-Body nötig. Beendet alle Prozesse des Moduls, setzt die Konfiguration (einschließlich Programmpfad und Download-Proxy) auf die Standardwerte zurück und löscht die von Gately dafür erzeugten Dateien: die Konfigurationsdatei von frp, das Datenverzeichnis jeder File-Browser-Instanz (Benutzer, Freigabelinks und Cache), den Anmeldestatus im Standard-Statusverzeichnis von Tailscale (läuft der von Gately verwaltete tailscaled, meldet er sich zuerst ab; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-tailscaled bleiben unberührt) sowie den Anmeldestatus und die Schlüssel im Standard-Statusverzeichnis von NetBird (läuft der von Gately verwaltete Daemon, meldet er sich zuerst ab und dieses Gerät wird aus dem Netzwerk entfernt; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-NetBird-Dienst bleiben unberührt). Die alte Konfiguration bleibt im Konfigurationsverlauf erhalten und kann wiederhergestellt werden; installierte Programme sind nicht betroffen, zum Deinstallieren dient `DELETE /api/{module}/install`.\n\nErforderliche Berechtigung: `cloudflared:write`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -17525,7 +17639,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "Erforderliche Berechtigung: `docker:read`.",
+        "description": "Enthält `host`, `mirrors`, `registries`, `proxy` und `autoCheckHours`. `proxy` ist der Netzwerk-Proxy auf Modulebene: leer bedeutet keiner, `direct` verbindet direkt, `update` verwendet den globalen Update-Proxy, oder eine Adresse mit `http://`, `https://` oder `socks5://`; ist er gesetzt, lädt Gately Images für Pull, Upgrade und Update-Prüfung über den Proxy herunter und importiert sie dann in den Daemon; nur Referenzen mit Tag werden unterstützt.\n\nErforderliche Berechtigung: `docker:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -17574,7 +17688,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "Erforderliche Berechtigung: `docker:write`.",
+        "description": "Werte und Verhalten von `proxy` stehen beim Lese-Endpunkt: Ist er gesetzt und schlägt fehl, wird auf direktes Pullen durch den Daemon zurückgegriffen, danach werden nacheinander `mirrors` versucht; ein Proxy-Adressformat, das nicht stimmt, liefert 400.\n\nErforderliche Berechtigung: `docker:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -18258,7 +18372,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier und File Browser. Liefert die im bin-Ordner des Konfigurationsverzeichnisses installierten Versionen, die gespeicherten älteren Versionen (`backups`, höchstens 3), den eigenen Download-Proxy des Programms `proxy`, die aktuelle Plattform sowie den Installationsfortschritt `state` (`stage` ist checking, downloading, verifying, extracting, done, uptodate oder failed). Ist `unsupported` nicht leer, stellt der Upstream kein Programm für die aktuelle Plattform bereit.\n\nErforderliche Berechtigung: `easytier:read`.",
+        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier, File Browser und ntfy. Liefert die im bin-Ordner des Konfigurationsverzeichnisses installierten Versionen, die gespeicherten älteren Versionen (`backups`, höchstens 3), den eigenen Download-Proxy des Programms `proxy`, die aktuelle Plattform sowie den Installationsfortschritt `state` (`stage` ist checking, downloading, verifying, extracting, done, uptodate oder failed). Ist `unsupported` nicht leer, stellt der Upstream kein Programm für die aktuelle Plattform bereit.\n\nErforderliche Berechtigung: `easytier:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -19842,7 +19956,7 @@
     },
     "/api/easytier/reset": {
       "post": {
-        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier und File Browser; kein Request-Body nötig. Beendet alle Prozesse des Moduls, setzt die Konfiguration (einschließlich Programmpfad und Download-Proxy) auf die Standardwerte zurück und löscht die von Gately dafür erzeugten Dateien: die Konfigurationsdatei von frp, das Datenverzeichnis jeder File-Browser-Instanz (Benutzer, Freigabelinks und Cache), den Anmeldestatus im Standard-Statusverzeichnis von Tailscale (läuft der von Gately verwaltete tailscaled, meldet er sich zuerst ab; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-tailscaled bleiben unberührt) sowie den Anmeldestatus und die Schlüssel im Standard-Statusverzeichnis von NetBird (läuft der von Gately verwaltete Daemon, meldet er sich zuerst ab und dieses Gerät wird aus dem Netzwerk entfernt; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-NetBird-Dienst bleiben unberührt). Die alte Konfiguration bleibt im Konfigurationsverlauf erhalten und kann wiederhergestellt werden; installierte Programme sind nicht betroffen, zum Deinstallieren dient `DELETE /api/{module}/install`.\n\nErforderliche Berechtigung: `easytier:write`.",
+        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier, File Browser und ntfy; kein Request-Body nötig. Beendet alle Prozesse des Moduls, setzt die Konfiguration (einschließlich Programmpfad und Download-Proxy) auf die Standardwerte zurück und löscht die von Gately dafür erzeugten Dateien: die Konfigurationsdatei von frp, das Datenverzeichnis jeder File-Browser-Instanz (Benutzer, Freigabelinks und Cache), den Anmeldestatus im Standard-Statusverzeichnis von Tailscale (läuft der von Gately verwaltete tailscaled, meldet er sich zuerst ab; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-tailscaled bleiben unberührt) sowie den Anmeldestatus und die Schlüssel im Standard-Statusverzeichnis von NetBird (läuft der von Gately verwaltete Daemon, meldet er sich zuerst ab und dieses Gerät wird aus dem Netzwerk entfernt; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-NetBird-Dienst bleiben unberührt). Die alte Konfiguration bleibt im Konfigurationsverlauf erhalten und kann wiederhergestellt werden; installierte Programme sind nicht betroffen, zum Deinstallieren dient `DELETE /api/{module}/install`.\n\nErforderliche Berechtigung: `easytier:write`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -20114,7 +20228,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier und File Browser. Liefert die im bin-Ordner des Konfigurationsverzeichnisses installierten Versionen, die gespeicherten älteren Versionen (`backups`, höchstens 3), den eigenen Download-Proxy des Programms `proxy`, die aktuelle Plattform sowie den Installationsfortschritt `state` (`stage` ist checking, downloading, verifying, extracting, done, uptodate oder failed). Ist `unsupported` nicht leer, stellt der Upstream kein Programm für die aktuelle Plattform bereit.\n\nErforderliche Berechtigung: `filebrowser:read`.",
+        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier, File Browser und ntfy. Liefert die im bin-Ordner des Konfigurationsverzeichnisses installierten Versionen, die gespeicherten älteren Versionen (`backups`, höchstens 3), den eigenen Download-Proxy des Programms `proxy`, die aktuelle Plattform sowie den Installationsfortschritt `state` (`stage` ist checking, downloading, verifying, extracting, done, uptodate oder failed). Ist `unsupported` nicht leer, stellt der Upstream kein Programm für die aktuelle Plattform bereit.\n\nErforderliche Berechtigung: `filebrowser:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -21630,7 +21744,7 @@
     },
     "/api/filebrowser/reset": {
       "post": {
-        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier und File Browser; kein Request-Body nötig. Beendet alle Prozesse des Moduls, setzt die Konfiguration (einschließlich Programmpfad und Download-Proxy) auf die Standardwerte zurück und löscht die von Gately dafür erzeugten Dateien: die Konfigurationsdatei von frp, das Datenverzeichnis jeder File-Browser-Instanz (Benutzer, Freigabelinks und Cache), den Anmeldestatus im Standard-Statusverzeichnis von Tailscale (läuft der von Gately verwaltete tailscaled, meldet er sich zuerst ab; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-tailscaled bleiben unberührt) sowie den Anmeldestatus und die Schlüssel im Standard-Statusverzeichnis von NetBird (läuft der von Gately verwaltete Daemon, meldet er sich zuerst ab und dieses Gerät wird aus dem Netzwerk entfernt; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-NetBird-Dienst bleiben unberührt). Die alte Konfiguration bleibt im Konfigurationsverlauf erhalten und kann wiederhergestellt werden; installierte Programme sind nicht betroffen, zum Deinstallieren dient `DELETE /api/{module}/install`.\n\nErforderliche Berechtigung: `filebrowser:write`.",
+        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier, File Browser und ntfy; kein Request-Body nötig. Beendet alle Prozesse des Moduls, setzt die Konfiguration (einschließlich Programmpfad und Download-Proxy) auf die Standardwerte zurück und löscht die von Gately dafür erzeugten Dateien: die Konfigurationsdatei von frp, das Datenverzeichnis jeder File-Browser-Instanz (Benutzer, Freigabelinks und Cache), den Anmeldestatus im Standard-Statusverzeichnis von Tailscale (läuft der von Gately verwaltete tailscaled, meldet er sich zuerst ab; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-tailscaled bleiben unberührt) sowie den Anmeldestatus und die Schlüssel im Standard-Statusverzeichnis von NetBird (läuft der von Gately verwaltete Daemon, meldet er sich zuerst ab und dieses Gerät wird aus dem Netzwerk entfernt; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-NetBird-Dienst bleiben unberührt). Die alte Konfiguration bleibt im Konfigurationsverlauf erhalten und kann wiederhergestellt werden; installierte Programme sind nicht betroffen, zum Deinstallieren dient `DELETE /api/{module}/install`.\n\nErforderliche Berechtigung: `filebrowser:write`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -22857,7 +22971,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier und File Browser. Liefert die im bin-Ordner des Konfigurationsverzeichnisses installierten Versionen, die gespeicherten älteren Versionen (`backups`, höchstens 3), den eigenen Download-Proxy des Programms `proxy`, die aktuelle Plattform sowie den Installationsfortschritt `state` (`stage` ist checking, downloading, verifying, extracting, done, uptodate oder failed). Ist `unsupported` nicht leer, stellt der Upstream kein Programm für die aktuelle Plattform bereit.\n\nErforderliche Berechtigung: `frp:read`.",
+        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier, File Browser und ntfy. Liefert die im bin-Ordner des Konfigurationsverzeichnisses installierten Versionen, die gespeicherten älteren Versionen (`backups`, höchstens 3), den eigenen Download-Proxy des Programms `proxy`, die aktuelle Plattform sowie den Installationsfortschritt `state` (`stage` ist checking, downloading, verifying, extracting, done, uptodate oder failed). Ist `unsupported` nicht leer, stellt der Upstream kein Programm für die aktuelle Plattform bereit.\n\nErforderliche Berechtigung: `frp:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -24312,7 +24426,7 @@
     },
     "/api/frp/reset": {
       "post": {
-        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier und File Browser; kein Request-Body nötig. Beendet alle Prozesse des Moduls, setzt die Konfiguration (einschließlich Programmpfad und Download-Proxy) auf die Standardwerte zurück und löscht die von Gately dafür erzeugten Dateien: die Konfigurationsdatei von frp, das Datenverzeichnis jeder File-Browser-Instanz (Benutzer, Freigabelinks und Cache), den Anmeldestatus im Standard-Statusverzeichnis von Tailscale (läuft der von Gately verwaltete tailscaled, meldet er sich zuerst ab; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-tailscaled bleiben unberührt) sowie den Anmeldestatus und die Schlüssel im Standard-Statusverzeichnis von NetBird (läuft der von Gately verwaltete Daemon, meldet er sich zuerst ab und dieses Gerät wird aus dem Netzwerk entfernt; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-NetBird-Dienst bleiben unberührt). Die alte Konfiguration bleibt im Konfigurationsverlauf erhalten und kann wiederhergestellt werden; installierte Programme sind nicht betroffen, zum Deinstallieren dient `DELETE /api/{module}/install`.\n\nErforderliche Berechtigung: `frp:write`.",
+        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier, File Browser und ntfy; kein Request-Body nötig. Beendet alle Prozesse des Moduls, setzt die Konfiguration (einschließlich Programmpfad und Download-Proxy) auf die Standardwerte zurück und löscht die von Gately dafür erzeugten Dateien: die Konfigurationsdatei von frp, das Datenverzeichnis jeder File-Browser-Instanz (Benutzer, Freigabelinks und Cache), den Anmeldestatus im Standard-Statusverzeichnis von Tailscale (läuft der von Gately verwaltete tailscaled, meldet er sich zuerst ab; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-tailscaled bleiben unberührt) sowie den Anmeldestatus und die Schlüssel im Standard-Statusverzeichnis von NetBird (läuft der von Gately verwaltete Daemon, meldet er sich zuerst ab und dieses Gerät wird aus dem Netzwerk entfernt; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-NetBird-Dienst bleiben unberührt). Die alte Konfiguration bleibt im Konfigurationsverlauf erhalten und kann wiederhergestellt werden; installierte Programme sind nicht betroffen, zum Deinstallieren dient `DELETE /api/{module}/install`.\n\nErforderliche Berechtigung: `frp:write`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -29880,7 +29994,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier und File Browser. Liefert die im bin-Ordner des Konfigurationsverzeichnisses installierten Versionen, die gespeicherten älteren Versionen (`backups`, höchstens 3), den eigenen Download-Proxy des Programms `proxy`, die aktuelle Plattform sowie den Installationsfortschritt `state` (`stage` ist checking, downloading, verifying, extracting, done, uptodate oder failed). Ist `unsupported` nicht leer, stellt der Upstream kein Programm für die aktuelle Plattform bereit.\n\nErforderliche Berechtigung: `netbird:read`.",
+        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier, File Browser und ntfy. Liefert die im bin-Ordner des Konfigurationsverzeichnisses installierten Versionen, die gespeicherten älteren Versionen (`backups`, höchstens 3), den eigenen Download-Proxy des Programms `proxy`, die aktuelle Plattform sowie den Installationsfortschritt `state` (`stage` ist checking, downloading, verifying, extracting, done, uptodate oder failed). Ist `unsupported` nicht leer, stellt der Upstream kein Programm für die aktuelle Plattform bereit.\n\nErforderliche Berechtigung: `netbird:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -31525,7 +31639,7 @@
     },
     "/api/netbird/reset": {
       "post": {
-        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier und File Browser; kein Request-Body nötig. Beendet alle Prozesse des Moduls, setzt die Konfiguration (einschließlich Programmpfad und Download-Proxy) auf die Standardwerte zurück und löscht die von Gately dafür erzeugten Dateien: die Konfigurationsdatei von frp, das Datenverzeichnis jeder File-Browser-Instanz (Benutzer, Freigabelinks und Cache), den Anmeldestatus im Standard-Statusverzeichnis von Tailscale (läuft der von Gately verwaltete tailscaled, meldet er sich zuerst ab; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-tailscaled bleiben unberührt) sowie den Anmeldestatus und die Schlüssel im Standard-Statusverzeichnis von NetBird (läuft der von Gately verwaltete Daemon, meldet er sich zuerst ab und dieses Gerät wird aus dem Netzwerk entfernt; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-NetBird-Dienst bleiben unberührt). Die alte Konfiguration bleibt im Konfigurationsverlauf erhalten und kann wiederhergestellt werden; installierte Programme sind nicht betroffen, zum Deinstallieren dient `DELETE /api/{module}/install`.\n\nErforderliche Berechtigung: `netbird:write`.",
+        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier, File Browser und ntfy; kein Request-Body nötig. Beendet alle Prozesse des Moduls, setzt die Konfiguration (einschließlich Programmpfad und Download-Proxy) auf die Standardwerte zurück und löscht die von Gately dafür erzeugten Dateien: die Konfigurationsdatei von frp, das Datenverzeichnis jeder File-Browser-Instanz (Benutzer, Freigabelinks und Cache), den Anmeldestatus im Standard-Statusverzeichnis von Tailscale (läuft der von Gately verwaltete tailscaled, meldet er sich zuerst ab; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-tailscaled bleiben unberührt) sowie den Anmeldestatus und die Schlüssel im Standard-Statusverzeichnis von NetBird (läuft der von Gately verwaltete Daemon, meldet er sich zuerst ab und dieses Gerät wird aus dem Netzwerk entfernt; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-NetBird-Dienst bleiben unberührt). Die alte Konfiguration bleibt im Konfigurationsverlauf erhalten und kann wiederhergestellt werden; installierte Programme sind nicht betroffen, zum Deinstallieren dient `DELETE /api/{module}/install`.\n\nErforderliche Berechtigung: `netbird:write`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -34763,7 +34877,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/notify.settingsView"
+                  "$ref": "#/components/schemas/notify.Settings"
                 }
               }
             },
@@ -34875,6 +34989,1171 @@
           "Benachrichtigungszentrale"
         ],
         "x-required-scope": "notify:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/install": {
+      "delete": {
+        "description": "Löscht das in bin im Konfigurationsverzeichnis installierte Programm und alle gespeicherten früheren Versionen und startet die Prozesse neu, die es verwenden: Liegt ein gleichnamiges Programm in PATH, wird es verwendet, sonst können die Prozesse nicht starten. Die Moduleinstellungen bleiben unverändert; zum Zurücksetzen `POST /api/{module}/reset` verwenden.\n\nErforderliche Berechtigung: `ntfy:write`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Verwaltetes Programm deinstallieren",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier, File Browser und ntfy. Liefert die im bin-Ordner des Konfigurationsverzeichnisses installierten Versionen, die gespeicherten älteren Versionen (`backups`, höchstens 3), den eigenen Download-Proxy des Programms `proxy`, die aktuelle Plattform sowie den Installationsfortschritt `state` (`stage` ist checking, downloading, verifying, extracting, done, uptodate oder failed). Ist `unsupported` nicht leer, stellt der Upstream kein Programm für die aktuelle Plattform bereit.\n\nErforderliche Berechtigung: `ntfy:read`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Installationsinfo und Fortschritt eines verwalteten Programms anzeigen",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "Request-Body `{\"version\": \"\", \"proxy\": \"\"}`: Ein leeres `version` installiert die neueste stabile Version (ist sie bereits installiert, wird nichts heruntergeladen und `stage` ist uptodate), sonst die angegebene Version; `proxy` ist der Download-Proxy (http, https oder socks5), wird für das nächste Mal gespeichert und bei leerem Wert gilt die globale Einstellung `updateProxy`. Der Download wird per SHA-256 geprüft und in bin im Konfigurationsverzeichnis installiert, die bisherige Version wandert zu den früheren Versionen und Prozesse, die das Programm verwenden, werden neu gestartet. Antwortet sofort; den Fortschritt fragen Sie mit `GET /api/{module}/install` ab.\n\nErforderliche Berechtigung: `ntfy:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Verwaltetes Programm online installieren oder aktualisieren",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/install/backups/{id}": {
+      "delete": {
+        "description": "Erforderliche Berechtigung: `ntfy:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Gespeicherte frühere Version löschen",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/install/check": {
+      "post": {
+        "description": "Kein Request-Body. Fragt die neueste stabile Upstream-Version ab (über den Download-Proxy des Programms bzw. die globale Einstellung `updateProxy`, wenn keiner gesetzt ist), ohne das installierte Programm herunterzuladen oder zu ändern; liefert dasselbe wie `GET /api/{module}/install`, wobei `latest` `{version, checkedAt, error, hasUpdate}` ist und `hasUpdate` bedeutet, dass die neueste Version neuer ist als die in bin installierte. Bei aktivierter automatischer Update-Prüfung führt Gately diese Prüfung auch regelmäßig für installierte verwaltete Programme aus. Liefert 409, solange bereits eine Prüfung läuft.\n\nErforderliche Berechtigung: `ntfy:write`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Verwaltetes Programm auf Updates prüfen",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/install/rollback": {
+      "post": {
+        "description": "Request-Body `{\"id\": \"\u003cID der früheren Version\u003e\"}`. Die aktuelle Version wird als frühere Version gespeichert, sodass Sie zurückwechseln können; danach werden die Prozesse, die das Programm verwenden, neu gestartet.\n\nErforderliche Berechtigung: `ntfy:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Zu einer gespeicherten früheren Version wechseln",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/logs": {
+      "delete": {
+        "description": "Löscht auch die Protokolldateien auf der Festplatte, rotierte Dateien, Archive und die Quellenliste.\n\nErforderliche Berechtigung: `ntfy:write`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Modulprotokolle leeren",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "Unterstützt inkrementelles Abrufen mit dem Parameter `since` und liefert Logs mit einer Sequenznummer größer als dieser Wert; `before` liefert Logs mit einer Sequenznummer kleiner als dieser Wert, um ältere Einträge zu laden; `limit` liefert nur die neuesten Einträge davon und durchsucht, wenn der Speicher nicht genug enthält, auch den in den Logdateien aufbewahrten Verlauf. Filterparameter: `level` Mindeststufe, `source` Quelle, `q` Suchbegriffe (durch Leerzeichen getrennt müssen alle zutreffen, doppelte Anführungszeichen fassen eine Phrase zusammen, ein vorangestelltes `-` schließt aus), `ip` Client-Adresse (vollständige Adresse, CIDR oder Adressteil, mehrere durch Kommas getrennt), `host` Site-Name oder Domain (Teilübereinstimmung), `site` Site-Name (exakte Übereinstimmung, liefert nur das Zugriffsprotokoll dieser Site), `status` Statuscode (z. B. `404`, `4xx`, `500-599`), `from` und `to` Zeitraum (RFC 3339 oder Zeitstempel in Millisekunden). `exclude` enthält auszuschließende Begriffe: Einträge mit einem davon werden nicht zurückgegeben; Schreibweise wie bei `q`, das führende `-` ist optional.\n\nErforderliche Berechtigung: `ntfy:read`.",
+        "parameters": [
+          {
+            "description": "Inkrementeller Abruf: gibt nur Protokolle mit einer größeren Sequenznummer zurück",
+            "in": "query",
+            "name": "since",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Ältere Protokolle laden: gibt nur Protokolle mit einer Sequenznummer kleiner als dieser Wert zurück",
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Maximale Anzahl zurückgegebener Einträge, wobei die neuesten passenden genommen werden; 0 oder weggelassen bedeutet unbegrenzt",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Mindeststufe: debug, info, warn oder error",
+            "in": "query",
+            "name": "level",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Quellbezeichnung, exakte Übereinstimmung ohne Groß-/Kleinschreibung",
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Suchbegriffe: durch Leerzeichen getrennt müssen alle zutreffen, doppelte Anführungszeichen fassen eine Phrase zusammen, ein vorangestelltes - schließt aus",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Ausgeschlossene Stichwörter: durch Leerzeichen getrennt, doppelte Anführungszeichen bilden eine Phrase; ein Eintrag mit einem davon wird ausgeschlossen; gilt zusammen mit q",
+            "in": "query",
+            "name": "exclude",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Client-Adresse: vollständige Adresse, CIDR oder Adressteil, mehrere durch Kommas getrennt; Präfix ! oder - schließt aus",
+            "in": "query",
+            "name": "ip",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Teil des Site-Namens oder der Domain",
+            "in": "query",
+            "name": "host",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Site-Name, exakte Übereinstimmung ohne Beachtung der Groß-/Kleinschreibung; liefert nur die Zugriffsprotokolle dieser Site",
+            "in": "query",
+            "name": "site",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Listener-Key der Webdienste, exakte Übereinstimmung; unterscheidet gleichnamige Sites oder Listener (zum Beispiel getrennte IPv4- und IPv6-Listener)",
+            "in": "query",
+            "name": "listener",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Statuscode wie 404, 4xx, 500-599, durch Kommas getrennt",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Bei 1 werden Zugriffsprotokolle gesperrter Quellen ausgeblendet: wegen der Sperre abgelehnte Anfragen und alle Anfragen noch gesperrter Quellen, einschließlich derer, die die Sperre ausgelöst haben (betrifft nur die Antwort; Protokolle bleiben erhalten)",
+            "in": "query",
+            "name": "hideBanned",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Bei 1 werden Anfragen mit einer Sitzung der Verwaltungsoberfläche ausgeblendet, also Zugriffsprotokolle, die entstehen, wenn Administratoren die Oberfläche über eine Web-Service-Site aufrufen",
+            "in": "query",
+            "name": "hideAdmin",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Startzeit, RFC 3339 oder Zeitstempel in Millisekunden",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Endzeit, RFC 3339 oder Zeitstempel in Millisekunden",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Laufzeitprotokolle eines Moduls anzeigen",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/logs/export": {
+      "get": {
+        "description": "Liefert alle zu den Filtern passenden Protokolle als Anhang im Stream, älteste zuerst, einschließlich rotierter Dateien und komprimierter Archive auf der Festplatte. `format` ist `jsonl` (Standard, ein JSON-Objekt pro Zeile) oder `csv` (UTF-8 mit BOM; Zellen, die mit = + - @ beginnen, erhalten ein vorangestelltes einfaches Anführungszeichen gegen Formel-Injection). Die Filterparameter sind dieselben wie beim Anzeigen der Protokolle. Für schreibgeschützte Identitäten werden Zugangsdaten im Export wie beim Anzeigen maskiert. `lang` legt die Sprache des exportierten Inhalts fest (etwa `en`); standardmäßig gilt Accept-Language.\n\nErforderliche Berechtigung: `ntfy:read`.",
+        "parameters": [
+          {
+            "description": "Exportformat: jsonl (Standard, ein JSON-Objekt pro Zeile) oder csv",
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sprache des exportierten Inhalts, etwa en; standardmäßig gilt Accept-Language",
+            "in": "query",
+            "name": "lang",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mindeststufe: debug, info, warn oder error",
+            "in": "query",
+            "name": "level",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Quellbezeichnung, exakte Übereinstimmung ohne Groß-/Kleinschreibung",
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Suchbegriffe: durch Leerzeichen getrennt müssen alle zutreffen, doppelte Anführungszeichen fassen eine Phrase zusammen, ein vorangestelltes - schließt aus",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Ausgeschlossene Stichwörter: durch Leerzeichen getrennt, doppelte Anführungszeichen bilden eine Phrase; ein Eintrag mit einem davon wird ausgeschlossen; gilt zusammen mit q",
+            "in": "query",
+            "name": "exclude",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Client-Adresse: vollständige Adresse, CIDR oder Adressteil, mehrere durch Kommas getrennt; Präfix ! oder - schließt aus",
+            "in": "query",
+            "name": "ip",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Teil des Site-Namens oder der Domain",
+            "in": "query",
+            "name": "host",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Site-Name, exakte Übereinstimmung ohne Beachtung der Groß-/Kleinschreibung; liefert nur die Zugriffsprotokolle dieser Site",
+            "in": "query",
+            "name": "site",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Listener-Key der Webdienste, exakte Übereinstimmung; unterscheidet gleichnamige Sites oder Listener (zum Beispiel getrennte IPv4- und IPv6-Listener)",
+            "in": "query",
+            "name": "listener",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Statuscode wie 404, 4xx, 500-599, durch Kommas getrennt",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Bei 1 werden Zugriffsprotokolle gesperrter Quellen ausgeblendet: wegen der Sperre abgelehnte Anfragen und alle Anfragen noch gesperrter Quellen, einschließlich derer, die die Sperre ausgelöst haben (betrifft nur die Antwort; Protokolle bleiben erhalten)",
+            "in": "query",
+            "name": "hideBanned",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Bei 1 werden Anfragen mit einer Sitzung der Verwaltungsoberfläche ausgeblendet, also Zugriffsprotokolle, die entstehen, wenn Administratoren die Oberfläche über eine Web-Service-Site aufrufen",
+            "in": "query",
+            "name": "hideAdmin",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Startzeit, RFC 3339 oder Zeitstempel in Millisekunden",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Endzeit, RFC 3339 oder Zeitstempel in Millisekunden",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Modulprotokolle exportieren",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/logs/sources": {
+      "get": {
+        "description": "Liefert ein nach Namen sortiertes Array von Quellbezeichnungen: Quellen, die in den Protokollen vorkamen (bei Speicherung auf der Festplatte über Neustarts erhalten), sowie Quellen aus der Modulkonfiguration (etwa alle Listener und IP-Listen der Webdienste), zum Filtern mit `source`. Quellen werden wie die Protokolle in die Sprache der Anfrage übersetzt.\n\nErforderliche Berechtigung: `ntfy:read`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Alle Quellen der Modulprotokolle auflisten",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/reset": {
+      "post": {
+        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier, File Browser und ntfy; kein Request-Body nötig. Beendet alle Prozesse des Moduls, setzt die Konfiguration (einschließlich Programmpfad und Download-Proxy) auf die Standardwerte zurück und löscht die von Gately dafür erzeugten Dateien: die Konfigurationsdatei von frp, das Datenverzeichnis jeder File-Browser-Instanz (Benutzer, Freigabelinks und Cache), den Anmeldestatus im Standard-Statusverzeichnis von Tailscale (läuft der von Gately verwaltete tailscaled, meldet er sich zuerst ab; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-tailscaled bleiben unberührt) sowie den Anmeldestatus und die Schlüssel im Standard-Statusverzeichnis von NetBird (läuft der von Gately verwaltete Daemon, meldet er sich zuerst ab und dieses Gerät wird aus dem Netzwerk entfernt; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-NetBird-Dienst bleiben unberührt). Die alte Konfiguration bleibt im Konfigurationsverlauf erhalten und kann wiederhergestellt werden; installierte Programme sind nicht betroffen, zum Deinstallieren dient `DELETE /api/{module}/install`.\n\nErforderliche Berechtigung: `ntfy:write`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Standardeinstellungen des Moduls wiederherstellen",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/restart": {
+      "post": {
+        "description": "Erforderliche Berechtigung: `ntfy:write`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "ntfy-Server neu starten",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/server": {
+      "get": {
+        "description": "Erforderliche Berechtigung: `ntfy:read`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "ntfy-Serverkonfiguration und Status lesen",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "Erforderliche Berechtigung: `ntfy:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ntfy.Server"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "ntfy-Serverkonfiguration speichern und bei Bedarf starten oder stoppen",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/server/secrets": {
+      "get": {
+        "description": "Erforderliche Berechtigung: `ntfy:write`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Admin-Passwort und Zugriffstoken im Klartext anzeigen",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/settings": {
+      "get": {
+        "description": "Liefert den verwendeten Programmpfad, die Version und den Zielort der Online-Installation.\n\nErforderliche Berechtigung: `ntfy:read`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "ntfy-Programmeinstellungen lesen",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "Erforderliche Berechtigung: `ntfy:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "ntfy-Programmeinstellungen speichern",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
         "x-token-allowed": true
       }
     },
@@ -40103,7 +41382,7 @@
     },
     "/api/ssl/certs/{key}/deploy": {
       "post": {
-        "description": "Stellt das Zertifikat auf allen aktiven Zielen bereit (Upload per SSH mit Befehl oder Neustart von Docker-Containern), unabhängig davon, ob es schon bereitgestellt wurde, und ohne Wartezeit nach Fehlern; liefert das Ergebnis je Ziel synchron.\n\nErforderliche Berechtigung: `ssl:write`.",
+        "description": "Stellt das Zertifikat auf allen aktivierten Zielen bereit (Upload per SSH mit anschließendem Befehl, Neustart eines Docker-Containers, Kopieren in ein lokales Verzeichnis oder Schreiben in einen Speicher-Mountpunkt), ignoriert dabei, ob es bereits bereitgestellt wurde, sowie den Backoff nach Fehlern, und gibt das Ergebnis jedes Ziels synchron zurück.\n\nErforderliche Berechtigung: `ssl:write`.",
         "parameters": [
           {
             "in": "path",
@@ -40427,7 +41706,7 @@
     },
     "/api/ssl/deploy-targets": {
       "get": {
-        "description": "Liefert die SSH-Verbindungen aus dem Web-Terminal (`trusted` heißt: Host-Schlüssel gespeichert) und die Namen der lokalen Docker-Container.\n\nErforderliche Berechtigung: `ssl:read`.",
+        "description": "Liefert die SSH-Verbindungen `ssh` im Web-Terminal (`trusted` bedeutet, dass der Host-Schlüssel erfasst ist), die Namen der lokalen Docker-Container `containers` und die verfügbaren Speicher-Mountpunkte `storages` (`key`, `name`, `type`, `enable`, `readOnly`). Der `type` eines Zertifikat-Bereitstellungsziels ist `ssh`, `docker`, `local` oder `storage`; `storage` schreibt das Zertifikat in einen Speicher-Mountpunkt, `connection` ist der `key` des Mountpunkts und `dir` das relative Verzeichnis innerhalb des Mountpunkts (leer bedeutet das Wurzelverzeichnis; `..` ist nicht erlaubt).\n\nErforderliche Berechtigung: `ssl:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -41143,7 +42422,7 @@
     },
     "/api/status": {
       "get": {
-        "description": "Enthält Host-Ressourcen, Version und Modulübersicht. `build` enthält die Build-Informationen: `custom` (ob es ein benutzerdefinierter Build ohne einige Module oder Sprachen ist), `modules` (IDs der einkompilierten Module), `absent` (nicht einkompilierte Module), `languages` (einkompilierte Oberflächensprachen).\n\nErforderliche Berechtigung: `status:read`.",
+        "description": "Enthält Host-Ressourcen, Version und eine Modulübersicht. `build` sind die Build-Informationen: `custom` (ob es ein benutzerdefinierter Build ist, bei dem einige Module oder Sprachen entfernt wurden), `modules` (einkompilierte Modul-IDs), `absent` (nicht einkompilierte Module) und `languages` (einkompilierte Oberflächensprachen). `serverName` ist der wirksame Servername (der Hostname, wenn kein eigener Name gesetzt ist), `customServerName` ist der eigene Name (leer, wenn nicht gesetzt).\n\nErforderliche Berechtigung: `status:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -44582,7 +45861,7 @@
     },
     "/api/system/info": {
       "get": {
-        "description": "Enthält Version, Plattform, Laufzeitumgebung und Unterstützung für Online-Upgrades. `build` enthält die Build-Informationen mit denselben Feldern wie `GET /api/status`; ist `selfUpgrade.custom` true, handelt es sich um einen benutzerdefinierten Build ohne Online-Upgrade, Upgrade-Pakete können aber hochgeladen werden.\n\nErforderliche Berechtigung: `status:read`.",
+        "description": "Enthält Version, Plattform, Laufzeitumgebung und die Unterstützung für Online-Upgrades. `build` sind die Build-Informationen mit denselben Feldern wie bei `GET /api/status`; ist `selfUpgrade.custom` true, handelt es sich um einen benutzerdefinierten Build, der kein Online-Upgrade bietet, aber ein hochgeladenes Upgrade-Paket akzeptiert; ist `selfUpgrade.package` `opkg` oder `apk`, handelt es sich um eine OpenWrt-Paket-Bereitstellung, bei der das Online-Upgrade über den jeweiligen Paketmanager installiert wird und das Hochladen eines Upgrade-Pakets nicht unterstützt wird. `serverName` ist der wirksame Servername (der Hostname, wenn kein eigener Name gesetzt ist), `customServerName` ist der eigene Name (leer, wenn nicht gesetzt).\n\nErforderliche Berechtigung: `status:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -45267,6 +46546,61 @@
         "x-token-allowed": false
       }
     },
+    "/api/system/server-name": {
+      "put": {
+        "description": "Anfragekörper `{\"serverName\": \"Heim-NAS\"}`, höchstens 64 Zeichen, keine Steuerzeichen; leer lassen für den System-Hostnamen. Übersicht, Benachrichtigungen, E-Mails, Webhooks und alle weiteren Stellen, die Server unterscheiden müssen, verwenden diesen Namen. Nur für Login-Sitzungen (Administratoren).\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "summary": "Servernamen festlegen",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/system/settings": {
       "get": {
         "description": "Nur mit Sitzung. Das schreibgeschützte Feld `modules` listet alle Funktionsmodule und ihre Abhängigkeiten; `gatewayAvailable` bedeutet, dass Gately hinter dem einheitlichen fnOS-Gateway läuft. `updateProxy` ist der Proxy für den Zugriff auf GitHub bei Update-Prüfung und Online-Upgrade. `restrictOutbound` sorgt bei true (Standard false) dafür, dass vom Administrator konfigurierte ausgehende Anfragen (Webhooks, Benachrichtigungen, IP-Listen-Abonnements, DDNS-Callbacks und IP-Abfrage-URLs, Update-Prüfung und Programm-Downloads, Anmeldung über Drittanbieter) die Verbindung zu Loopback-, privaten, Link-Local- (einschließlich der Cloud-Metadatenadresse 169.254.169.254) und ULA-Adressen verweigern; das gilt auch für aufgelöste Domainnamen und Weiterleitungen und wirkt sofort nach dem Speichern. Reverse-Proxy-Upstreams, Wake-on-LAN, Speicher-Mounts und andere auf das interne Netz ausgerichtete Funktionen bleiben unberührt. `denyMode` legt fest, wie auf unbefugten Zugriff (gesperrte Clients, Zugriff von außen bei „nur LAN“, Zugriff ohne den sicheren Einstiegspunkt) geantwortet wird: leer für die Standard-Hinweisseite, `notfound` für ein einfaches 404, `blank` für eine leere Seite, `close` zum Schließen der Verbindung, `drop` für keine Antwort bis zum Timeout, `custom` für eine eigene Seite. `denyStatus` ist der Statuscode der eigenen Seite (200, 403, 404, 410, 500, 502, 503), `denyPage` das HTML der eigenen Seite (höchstens 64 KB, angezeigt unter einer Sandbox-CSP, die Skripte und externe Ressourcen blockiert). Anmeldebegrenzung: `maxLoginFailures` ist die Zahl der erlaubten aufeinanderfolgenden Fehlversuche pro Quelle, `lockMinutes` die Sperrdauer in Minuten; wird eine Quelle wiederholt gesperrt, verdoppelt sich die Sperrdauer jedes Mal (bis zu 24 Stunden). `loginGlobalLimit` ist die Gesamtzahl der erlaubten Passwort-Fehlversuche von unbekannten Quellen (Adressen ohne bisherige erfolgreiche Anmeldung) innerhalb von 10 Minuten; 0 bedeutet den Standardwert 20, ein negativer Wert schaltet sie ab. Ist das Budget aufgebraucht, liefern Passwort-Anmeldungen unbekannter Quellen 429; bekannte Adressen und Passkey-Anmeldungen sind nicht betroffen. `confirmTimeout` ist die Frist, in der die Verwaltungsoberfläche nach Änderungen an Portweiterleitung, Protokoll-Routing, Webdienst oder globalen Einstellungen bestätigen muss, dass der Zugriff funktioniert (Sekunden, 30–600); Unbestätigtes wird automatisch zurückgesetzt; 0 für den Standard von 90, negativ zum Abschalten. Siehe `GET /api/system/confirm`.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
@@ -45577,7 +46911,7 @@
     },
     "/api/system/upgrade": {
       "post": {
-        "description": "Nur mit Sitzung (Administrator) und nur für Linux-Binärinstallationen. Lädt das Release-Paket für diese Plattform im Hintergrund, prüft die minisign-Signatur von checksums.txt (checksums.txt.minisig) mit dem eingebauten öffentlichen Schlüssel (eine ungültige Signatur lehnt das Upgrade ab; Versionen vor Einführung der Signatur haben diese Datei nicht und werden trotzdem aktualisiert), prüft die SHA-256 gegen checksums.txt, startet die neue Binärdatei testweise, ersetzt die ausführbare Datei und startet neu. Die vorherige Version bleibt als `\u003cDateiname\u003e.old` im selben Verzeichnis erhalten. Gibt sofort 202 zurück; den Fortschritt liefert `GET /api/system/upgrade/status`. Benutzerdefinierte Builds erhalten 409: Das Online-Upgrade lädt die Vollversion herunter. Erzeuge daher auf https://build.gately.cn eine neue Version mit denselben Optionen und aktualisiere über den Upload-Endpunkt.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "description": "Nur mit Sitzung (Administrator); unterstützt Bereitstellung per Linux-Binärdatei und per OpenWrt-Paket. Lädt im Hintergrund das zur Plattform passende Release-Paket herunter, prüft mit dem ins Programm eingebauten öffentlichen Schlüssel die minisign-Signatur von checksums.txt (checksums.txt.minisig; bei ungültiger Signatur wird das Upgrade abgelehnt, Versionen aus der Zeit vor Einführung der Signatur haben diese Datei nicht und werden wie gewohnt aktualisiert), gleicht die darin enthaltene SHA-256 ab und startet das neue Programm probeweise, ersetzt dann die ausführbare Datei und startet neu; die alte Version bleibt als `\u003cDateiname\u003e.old` im selben Verzeichnis erhalten. Gibt sofort 202 zurück; den Fortschritt liefert `GET /api/system/upgrade/status`. Bei Bereitstellung über ein OpenWrt-ipk-/apk-Paket lädt das Online-Upgrade das Paket der passenden Architektur herunter, übergibt es zur Installation an opkg / apk und startet neu; ob es sich um eine Paket-Bereitstellung handelt, zeigt `selfUpgrade.package` in `GET /api/system/info`. Benutzerdefinierte Builds geben 409 zurück: Das Online-Upgrade lädt die vollständige Version herunter, erzeugen Sie daher auf https://build.gately.cn mit denselben Optionen eine neue Version und aktualisieren Sie über den Upload-Endpunkt.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -45715,7 +47049,7 @@
     },
     "/api/system/upgrade/upload": {
       "post": {
-        "description": "Nur mit Sitzung (Administrator). Das Formularfeld `file` ist das `gately_\u003cVersion\u003e_linux_\u003cArchitektur\u003e.tar.gz` von der Release-Seite oder die entpackte `gately`-Binärdatei. Jede Version wird akzeptiert, daher auch für Offline-Upgrades oder Rückstufungen geeignet. Benutzerdefinierte Builds können über diesen Endpunkt auch ein auf build.gately.cn erzeugtes Paket hochladen.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "description": "Nur mit Sitzung (Administrator). Das Formularfeld `file` ist das `gately_\u003cVersion\u003e_linux_\u003cArchitektur\u003e.tar.gz` von der Release-Seite oder die entpackte `gately`-Binärdatei. Jede Version wird akzeptiert, daher auch für Offline-Upgrades oder Rückstufungen geeignet. Benutzerdefinierte Builds können über diesen Endpunkt auch ein auf build.gately.cn erzeugtes Paket hochladen. Bei Bereitstellung über ein OpenWrt-ipk-/apk-Paket wird 409 zurückgegeben; nutzen Sie das Online-Upgrade oder laden Sie das neue Paket herunter und aktualisieren Sie mit opkg install / apk add --allow-untrusted.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -45810,7 +47144,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier und File Browser. Liefert die im bin-Ordner des Konfigurationsverzeichnisses installierten Versionen, die gespeicherten älteren Versionen (`backups`, höchstens 3), den eigenen Download-Proxy des Programms `proxy`, die aktuelle Plattform sowie den Installationsfortschritt `state` (`stage` ist checking, downloading, verifying, extracting, done, uptodate oder failed). Ist `unsupported` nicht leer, stellt der Upstream kein Programm für die aktuelle Plattform bereit.\n\nErforderliche Berechtigung: `tailscale:read`.",
+        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier, File Browser und ntfy. Liefert die im bin-Ordner des Konfigurationsverzeichnisses installierten Versionen, die gespeicherten älteren Versionen (`backups`, höchstens 3), den eigenen Download-Proxy des Programms `proxy`, die aktuelle Plattform sowie den Installationsfortschritt `state` (`stage` ist checking, downloading, verifying, extracting, done, uptodate oder failed). Ist `unsupported` nicht leer, stellt der Upstream kein Programm für die aktuelle Plattform bereit.\n\nErforderliche Berechtigung: `tailscale:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -47455,7 +48789,7 @@
     },
     "/api/tailscale/reset": {
       "post": {
-        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier und File Browser; kein Request-Body nötig. Beendet alle Prozesse des Moduls, setzt die Konfiguration (einschließlich Programmpfad und Download-Proxy) auf die Standardwerte zurück und löscht die von Gately dafür erzeugten Dateien: die Konfigurationsdatei von frp, das Datenverzeichnis jeder File-Browser-Instanz (Benutzer, Freigabelinks und Cache), den Anmeldestatus im Standard-Statusverzeichnis von Tailscale (läuft der von Gately verwaltete tailscaled, meldet er sich zuerst ab; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-tailscaled bleiben unberührt) sowie den Anmeldestatus und die Schlüssel im Standard-Statusverzeichnis von NetBird (läuft der von Gately verwaltete Daemon, meldet er sich zuerst ab und dieses Gerät wird aus dem Netzwerk entfernt; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-NetBird-Dienst bleiben unberührt). Die alte Konfiguration bleibt im Konfigurationsverlauf erhalten und kann wiederhergestellt werden; installierte Programme sind nicht betroffen, zum Deinstallieren dient `DELETE /api/{module}/install`.\n\nErforderliche Berechtigung: `tailscale:write`.",
+        "description": "Verfügbar für frp, Cloudflare-Tunnel, Tailscale, NetBird, EasyTier, File Browser und ntfy; kein Request-Body nötig. Beendet alle Prozesse des Moduls, setzt die Konfiguration (einschließlich Programmpfad und Download-Proxy) auf die Standardwerte zurück und löscht die von Gately dafür erzeugten Dateien: die Konfigurationsdatei von frp, das Datenverzeichnis jeder File-Browser-Instanz (Benutzer, Freigabelinks und Cache), den Anmeldestatus im Standard-Statusverzeichnis von Tailscale (läuft der von Gately verwaltete tailscaled, meldet er sich zuerst ab; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-tailscaled bleiben unberührt) sowie den Anmeldestatus und die Schlüssel im Standard-Statusverzeichnis von NetBird (läuft der von Gately verwaltete Daemon, meldet er sich zuerst ab und dieses Gerät wird aus dem Netzwerk entfernt; benutzerdefinierte Statusverzeichnisse und ein vorhandener System-NetBird-Dienst bleiben unberührt). Die alte Konfiguration bleibt im Konfigurationsverlauf erhalten und kann wiederhergestellt werden; installierte Programme sind nicht betroffen, zum Deinstallieren dient `DELETE /api/{module}/install`.\n\nErforderliche Berechtigung: `tailscale:write`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -61662,6 +62996,9 @@
       "name": "Benachrichtigungszentrale"
     },
     {
+      "name": "ntfy"
+    },
+    {
       "name": "Leistung"
     },
     {
@@ -61711,6 +63048,7 @@
     "filebrowser",
     "storage",
     "notify",
+    "ntfy",
     "perf",
     "nettools",
     "backup",

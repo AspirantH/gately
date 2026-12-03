@@ -55,6 +55,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `filebrowser` | File Browser | `filebrowser:read`、`filebrowser:write` |
 | `storage` | Монтирование хранилищ | `storage:read`、`storage:write` |
 | `notify` | Центр уведомлений | `notify:read`、`notify:write` |
+| `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | Производительность | `perf:read`、`perf:write` |
 | `nettools` | Диагностика сети | `nettools:read`、`nettools:write` |
 | `backup` | Резервная копия конфигурации | `backup:read`、`backup:write` |
@@ -868,6 +869,28 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/notify/pending` | `notify:read` | Ожидающие уведомления |
 | DELETE | `/api/notify/pending` | `notify:write` | Очистить ожидающие уведомления |
 
+## ntfy
+
+| Метод | Путь | Необходимое право | Описание |
+| --- | --- | --- | --- |
+| GET | `/api/ntfy/logs` | `ntfy:read` | Просмотр журнала работы модуля |
+| GET | `/api/ntfy/logs/sources` | `ntfy:read` | Список всех источников журналов модуля |
+| GET | `/api/ntfy/logs/export` | `ntfy:read` | Экспорт журналов модуля |
+| DELETE | `/api/ntfy/logs` | `ntfy:write` | Очистить журнал работы модуля |
+| GET | `/api/ntfy/server` | `ntfy:read` | Прочитать настройки и состояние сервера ntfy |
+| PUT | `/api/ntfy/server` | `ntfy:write` | Сохранить настройки сервера ntfy и при необходимости запустить или остановить его |
+| GET | `/api/ntfy/server/secrets` | `ntfy:write` | Показать пароль администратора и токен доступа открытым текстом |
+| POST | `/api/ntfy/restart` | `ntfy:write` | Перезапустить сервер ntfy |
+| GET | `/api/ntfy/settings` | `ntfy:read` | Прочитать настройки программы ntfy |
+| PUT | `/api/ntfy/settings` | `ntfy:write` | Сохранить настройки программы ntfy |
+| GET | `/api/ntfy/install` | `ntfy:read` | Просмотр сведений об установке и хода установки управляемой программы |
+| POST | `/api/ntfy/install` | `ntfy:write` | Установить или обновить управляемую программу онлайн |
+| POST | `/api/ntfy/install/check` | `ntfy:write` | Проверить обновления управляемой программы |
+| POST | `/api/ntfy/install/rollback` | `ntfy:write` | Переключиться на сохранённую предыдущую версию |
+| DELETE | `/api/ntfy/install` | `ntfy:write` | Удалить управляемую программу |
+| DELETE | `/api/ntfy/install/backups/{id}` | `ntfy:write` | Удалить сохранённую предыдущую версию |
+| POST | `/api/ntfy/reset` | `ntfy:write` | Сбросить настройки модуля по умолчанию |
+
 ## Производительность
 
 | Метод | Путь | Необходимое право | Описание |
@@ -949,6 +972,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- | --- | --- |
 | GET | `/api/session` | Любой действующий токен | Просмотр текущего удостоверения аутентификации |
 | GET | `/api/status` | `status:read` | Просмотр состояния системы и модулей |
+| PUT | `/api/system/server-name` | Только сессия входа | Задать имя сервера |
 | GET | `/api/system/security` | `system:read` | Просмотреть оценку безопасности консоли управления |
 | GET | `/api/logs` | `logs:read` | Просмотр системного журнала |
 | GET | `/api/logs/sources` | `logs:read` | Список всех источников системных журналов |
@@ -1021,6 +1045,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/account` | Только сессия входа | Изменить имя пользователя и пароль администратора |
 | POST | `/api/account/sessions/revoke` | Только сессия входа | Выйти на всех устройствах |
 | PUT | `/api/account/ui-language` | Только сессия входа | Сохранить язык панели управления |
+| GET | `/api/account/ui-theme` | Только сессия входа | Получить настройки темы интерфейса управления |
+| PUT | `/api/account/ui-theme` | Только сессия входа | Сохранить настройки темы интерфейса управления |
 | POST | `/api/account/password-check` | Только сессия входа | Предварительная проверка надёжности пароля |
 | GET | `/api/account/password-login` | Только сессия входа | Проверить, отключён ли вход по паролю |
 | PUT | `/api/account/password-login` | Только сессия входа | Отключить или включить вход администратора по паролю |
@@ -1093,6 +1119,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | Поле | Тип |
 | --- | --- |
+| `effectiveName` | string |
 | `enable` | boolean |
 | `hasPassword` | boolean |
 | `keep` | integer |
@@ -1990,7 +2017,6 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `backfillHours` | integer |
 | `proxy` | string |
 | `retries` | integer |
-| `serverName` | string |
 
 ### notify.pendingView
 
@@ -2006,15 +2032,19 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `title` | string |
 | `type` | string |
 
-### notify.settingsView
+### ntfy.Server
 
 | Поле | Тип |
 | --- | --- |
-| `backfillHours` | integer |
-| `hostname` | string |
-| `proxy` | string |
-| `retries` | integer |
-| `serverName` | string |
+| `adminPassword` | string |
+| `adminUser` | string |
+| `baseUrl` | string |
+| `behindProxy` | boolean |
+| `enable` | boolean |
+| `listenIp` | string |
+| `port` | integer |
+| `remark` | string |
+| `token` | string |
 
 ### perf.AlertState
 
@@ -2871,6 +2901,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `hideFooter` | boolean |
 | `hideLock` | boolean |
 | `hideSkin` | boolean |
+| `homeIcon` | string |
 | `icon` | string |
 | `iconSize` | integer |
 | `key` | string |

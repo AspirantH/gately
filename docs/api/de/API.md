@@ -55,6 +55,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `filebrowser` | File Browser | `filebrowser:read`、`filebrowser:write` |
 | `storage` | Speicher-Einbindungen | `storage:read`、`storage:write` |
 | `notify` | Benachrichtigungszentrale | `notify:read`、`notify:write` |
+| `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | Leistung | `perf:read`、`perf:write` |
 | `nettools` | Netzwerkdiagnose | `nettools:read`、`nettools:write` |
 | `backup` | Konfigurations-Backup | `backup:read`、`backup:write` |
@@ -868,6 +869,28 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/notify/pending` | `notify:read` | Ausstehende Benachrichtigungen |
 | DELETE | `/api/notify/pending` | `notify:write` | Ausstehende Benachrichtigungen löschen |
 
+## ntfy
+
+| Methode | Pfad | Erforderliche Berechtigung | Beschreibung |
+| --- | --- | --- | --- |
+| GET | `/api/ntfy/logs` | `ntfy:read` | Laufzeitprotokolle eines Moduls anzeigen |
+| GET | `/api/ntfy/logs/sources` | `ntfy:read` | Alle Quellen der Modulprotokolle auflisten |
+| GET | `/api/ntfy/logs/export` | `ntfy:read` | Modulprotokolle exportieren |
+| DELETE | `/api/ntfy/logs` | `ntfy:write` | Modulprotokolle leeren |
+| GET | `/api/ntfy/server` | `ntfy:read` | ntfy-Serverkonfiguration und Status lesen |
+| PUT | `/api/ntfy/server` | `ntfy:write` | ntfy-Serverkonfiguration speichern und bei Bedarf starten oder stoppen |
+| GET | `/api/ntfy/server/secrets` | `ntfy:write` | Admin-Passwort und Zugriffstoken im Klartext anzeigen |
+| POST | `/api/ntfy/restart` | `ntfy:write` | ntfy-Server neu starten |
+| GET | `/api/ntfy/settings` | `ntfy:read` | ntfy-Programmeinstellungen lesen |
+| PUT | `/api/ntfy/settings` | `ntfy:write` | ntfy-Programmeinstellungen speichern |
+| GET | `/api/ntfy/install` | `ntfy:read` | Installationsinfo und Fortschritt eines verwalteten Programms anzeigen |
+| POST | `/api/ntfy/install` | `ntfy:write` | Verwaltetes Programm online installieren oder aktualisieren |
+| POST | `/api/ntfy/install/check` | `ntfy:write` | Verwaltetes Programm auf Updates prüfen |
+| POST | `/api/ntfy/install/rollback` | `ntfy:write` | Zu einer gespeicherten früheren Version wechseln |
+| DELETE | `/api/ntfy/install` | `ntfy:write` | Verwaltetes Programm deinstallieren |
+| DELETE | `/api/ntfy/install/backups/{id}` | `ntfy:write` | Gespeicherte frühere Version löschen |
+| POST | `/api/ntfy/reset` | `ntfy:write` | Standardeinstellungen des Moduls wiederherstellen |
+
 ## Leistung
 
 | Methode | Pfad | Erforderliche Berechtigung | Beschreibung |
@@ -949,6 +972,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | --- | --- | --- | --- |
 | GET | `/api/session` | Beliebiges gültiges Token | Aktuelle Authentifizierungsidentität anzeigen |
 | GET | `/api/status` | `status:read` | System- und Modulstatus anzeigen |
+| PUT | `/api/system/server-name` | Nur Anmeldesitzung | Servernamen festlegen |
 | GET | `/api/system/security` | `system:read` | Sicherheitsbewertung der Verwaltung abrufen |
 | GET | `/api/logs` | `logs:read` | Systemprotokolle anzeigen |
 | GET | `/api/logs/sources` | `logs:read` | Alle Quellen der Systemprotokolle auflisten |
@@ -1021,6 +1045,8 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | PUT | `/api/account` | Nur Anmeldesitzung | Administrator-Benutzername und -Passwort ändern |
 | POST | `/api/account/sessions/revoke` | Nur Anmeldesitzung | Von allen Geräten abmelden |
 | PUT | `/api/account/ui-language` | Nur Anmeldesitzung | Sprache der Verwaltungsoberfläche speichern |
+| GET | `/api/account/ui-theme` | Nur Anmeldesitzung | Design-Einstellungen der Verwaltungsoberfläche lesen |
+| PUT | `/api/account/ui-theme` | Nur Anmeldesitzung | Design-Einstellungen der Verwaltungsoberfläche speichern |
 | POST | `/api/account/password-check` | Nur Anmeldesitzung | Passwortstärke vorab prüfen |
 | GET | `/api/account/password-login` | Nur Anmeldesitzung | Prüfen, ob die Passwortanmeldung deaktiviert ist |
 | PUT | `/api/account/password-login` | Nur Anmeldesitzung | Passwortanmeldung des Administrators deaktivieren oder aktivieren |
@@ -1093,6 +1119,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 
 | Feld | Typ |
 | --- | --- |
+| `effectiveName` | string |
 | `enable` | boolean |
 | `hasPassword` | boolean |
 | `keep` | integer |
@@ -1990,7 +2017,6 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `backfillHours` | integer |
 | `proxy` | string |
 | `retries` | integer |
-| `serverName` | string |
 
 ### notify.pendingView
 
@@ -2006,15 +2032,19 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `title` | string |
 | `type` | string |
 
-### notify.settingsView
+### ntfy.Server
 
 | Feld | Typ |
 | --- | --- |
-| `backfillHours` | integer |
-| `hostname` | string |
-| `proxy` | string |
-| `retries` | integer |
-| `serverName` | string |
+| `adminPassword` | string |
+| `adminUser` | string |
+| `baseUrl` | string |
+| `behindProxy` | boolean |
+| `enable` | boolean |
+| `listenIp` | string |
+| `port` | integer |
+| `remark` | string |
+| `token` | string |
 
 ### perf.AlertState
 
@@ -2871,6 +2901,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `hideFooter` | boolean |
 | `hideLock` | boolean |
 | `hideSkin` | boolean |
+| `homeIcon` | string |
 | `icon` | string |
 | `iconSize` | integer |
 | `key` | string |

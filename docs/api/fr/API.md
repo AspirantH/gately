@@ -55,6 +55,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `filebrowser` | File Browser | `filebrowser:read`、`filebrowser:write` |
 | `storage` | Montages de stockage | `storage:read`、`storage:write` |
 | `notify` | Centre de notifications | `notify:read`、`notify:write` |
+| `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | Performances | `perf:read`、`perf:write` |
 | `nettools` | Diagnostic réseau | `nettools:read`、`nettools:write` |
 | `backup` | Sauvegarde de configuration | `backup:read`、`backup:write` |
@@ -868,6 +869,28 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/notify/pending` | `notify:read` | Notifications en attente |
 | DELETE | `/api/notify/pending` | `notify:write` | Vider les notifications en attente |
 
+## ntfy
+
+| Méthode | Chemin | Permission requise | Description |
+| --- | --- | --- | --- |
+| GET | `/api/ntfy/logs` | `ntfy:read` | Consulter les journaux d'exécution d'un module |
+| GET | `/api/ntfy/logs/sources` | `ntfy:read` | Lister toutes les sources des journaux du module |
+| GET | `/api/ntfy/logs/export` | `ntfy:read` | Exporter les journaux du module |
+| DELETE | `/api/ntfy/logs` | `ntfy:write` | Vider les journaux d'exécution d'un module |
+| GET | `/api/ntfy/server` | `ntfy:read` | Lire la configuration et l'état du serveur ntfy |
+| PUT | `/api/ntfy/server` | `ntfy:write` | Enregistrer la configuration du serveur ntfy et le démarrer ou l'arrêter selon le cas |
+| GET | `/api/ntfy/server/secrets` | `ntfy:write` | Afficher en clair le mot de passe administrateur et le jeton d'accès |
+| POST | `/api/ntfy/restart` | `ntfy:write` | Redémarrer le serveur ntfy |
+| GET | `/api/ntfy/settings` | `ntfy:read` | Lire les réglages du programme ntfy |
+| PUT | `/api/ntfy/settings` | `ntfy:write` | Enregistrer les réglages du programme ntfy |
+| GET | `/api/ntfy/install` | `ntfy:read` | Voir les informations d'installation et la progression d'un programme géré |
+| POST | `/api/ntfy/install` | `ntfy:write` | Installer ou mettre à jour en ligne un programme géré |
+| POST | `/api/ntfy/install/check` | `ntfy:write` | Vérifier les mises à jour d'un programme géré |
+| POST | `/api/ntfy/install/rollback` | `ntfy:write` | Revenir à une version précédente conservée |
+| DELETE | `/api/ntfy/install` | `ntfy:write` | Désinstaller un programme géré |
+| DELETE | `/api/ntfy/install/backups/{id}` | `ntfy:write` | Supprimer une version précédente conservée |
+| POST | `/api/ntfy/reset` | `ntfy:write` | Rétablir les paramètres par défaut du module |
+
 ## Performances
 
 | Méthode | Chemin | Permission requise | Description |
@@ -949,6 +972,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | --- | --- | --- | --- |
 | GET | `/api/session` | Tout jeton valide | Consulter l'identité authentifiée actuelle |
 | GET | `/api/status` | `status:read` | Consulter l'état du système et des modules |
+| PUT | `/api/system/server-name` | Session connectée uniquement | Définir le nom du serveur |
 | GET | `/api/system/security` | `system:read` | Consulter le score de sécurité de l'interface d'administration |
 | GET | `/api/logs` | `logs:read` | Consulter les journaux système |
 | GET | `/api/logs/sources` | `logs:read` | Lister toutes les sources des journaux système |
@@ -1021,6 +1045,8 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | PUT | `/api/account` | Session connectée uniquement | Modifier le nom d'utilisateur et le mot de passe de l'administrateur |
 | POST | `/api/account/sessions/revoke` | Session connectée uniquement | Se déconnecter de tous les appareils |
 | PUT | `/api/account/ui-language` | Session connectée uniquement | Enregistrer la langue de la console d'administration |
+| GET | `/api/account/ui-theme` | Session connectée uniquement | Lire les préférences de thème de l’interface d’administration |
+| PUT | `/api/account/ui-theme` | Session connectée uniquement | Enregistrer les préférences de thème de l’interface d’administration |
 | POST | `/api/account/password-check` | Session connectée uniquement | Vérifier à l'avance la robustesse du mot de passe |
 | GET | `/api/account/password-login` | Session connectée uniquement | Consulter si la connexion par mot de passe est désactivée |
 | PUT | `/api/account/password-login` | Session connectée uniquement | Désactiver ou réactiver la connexion par mot de passe de l'administrateur |
@@ -1093,6 +1119,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 
 | Champ | Type |
 | --- | --- |
+| `effectiveName` | string |
 | `enable` | boolean |
 | `hasPassword` | boolean |
 | `keep` | integer |
@@ -1990,7 +2017,6 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `backfillHours` | integer |
 | `proxy` | string |
 | `retries` | integer |
-| `serverName` | string |
 
 ### notify.pendingView
 
@@ -2006,15 +2032,19 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `title` | string |
 | `type` | string |
 
-### notify.settingsView
+### ntfy.Server
 
 | Champ | Type |
 | --- | --- |
-| `backfillHours` | integer |
-| `hostname` | string |
-| `proxy` | string |
-| `retries` | integer |
-| `serverName` | string |
+| `adminPassword` | string |
+| `adminUser` | string |
+| `baseUrl` | string |
+| `behindProxy` | boolean |
+| `enable` | boolean |
+| `listenIp` | string |
+| `port` | integer |
+| `remark` | string |
+| `token` | string |
 
 ### perf.AlertState
 
@@ -2871,6 +2901,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `hideFooter` | boolean |
 | `hideLock` | boolean |
 | `hideSkin` | boolean |
+| `homeIcon` | string |
 | `icon` | string |
 | `iconSize` | integer |
 | `key` | string |

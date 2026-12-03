@@ -55,6 +55,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `filebrowser` | File Browser | `filebrowser:read`、`filebrowser:write` |
 | `storage` | Montagens de armazenamento | `storage:read`、`storage:write` |
 | `notify` | Central de notificações | `notify:read`、`notify:write` |
+| `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | Desempenho | `perf:read`、`perf:write` |
 | `nettools` | Diagnóstico de rede | `nettools:read`、`nettools:write` |
 | `backup` | Backup de configuração | `backup:read`、`backup:write` |
@@ -868,6 +869,28 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | GET | `/api/notify/pending` | `notify:read` | Notificações pendentes |
 | DELETE | `/api/notify/pending` | `notify:write` | Limpar notificações pendentes |
 
+## ntfy
+
+| Método | Caminho | Permissão necessária | Descrição |
+| --- | --- | --- | --- |
+| GET | `/api/ntfy/logs` | `ntfy:read` | Ver logs de execução do módulo |
+| GET | `/api/ntfy/logs/sources` | `ntfy:read` | Listar todas as origens dos logs do módulo |
+| GET | `/api/ntfy/logs/export` | `ntfy:read` | Exportar logs do módulo |
+| DELETE | `/api/ntfy/logs` | `ntfy:write` | Limpar logs de execução do módulo |
+| GET | `/api/ntfy/server` | `ntfy:read` | Ler a configuração e o estado do servidor ntfy |
+| PUT | `/api/ntfy/server` | `ntfy:write` | Salvar a configuração do servidor ntfy e iniciá-lo ou pará-lo conforme necessário |
+| GET | `/api/ntfy/server/secrets` | `ntfy:write` | Exibir a senha do administrador e o token de acesso em texto claro |
+| POST | `/api/ntfy/restart` | `ntfy:write` | Reiniciar o servidor ntfy |
+| GET | `/api/ntfy/settings` | `ntfy:read` | Ler as configurações do programa ntfy |
+| PUT | `/api/ntfy/settings` | `ntfy:write` | Salvar as configurações do programa ntfy |
+| GET | `/api/ntfy/install` | `ntfy:read` | Ver as informações de instalação e o progresso de um programa gerenciado |
+| POST | `/api/ntfy/install` | `ntfy:write` | Instalar ou atualizar online um programa gerenciado |
+| POST | `/api/ntfy/install/check` | `ntfy:write` | Verificar atualizações de um programa gerenciado |
+| POST | `/api/ntfy/install/rollback` | `ntfy:write` | Mudar para uma versão anterior salva |
+| DELETE | `/api/ntfy/install` | `ntfy:write` | Desinstalar um programa gerenciado |
+| DELETE | `/api/ntfy/install/backups/{id}` | `ntfy:write` | Excluir uma versão anterior salva |
+| POST | `/api/ntfy/reset` | `ntfy:write` | Restaurar as configurações padrão do módulo |
+
 ## Desempenho
 
 | Método | Caminho | Permissão necessária | Descrição |
@@ -949,6 +972,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | --- | --- | --- | --- |
 | GET | `/api/session` | Qualquer token válido | Ver a identidade autenticada atual |
 | GET | `/api/status` | `status:read` | Ver o estado do sistema e dos módulos |
+| PUT | `/api/system/server-name` | Somente sessão de login | Definir o nome do servidor |
 | GET | `/api/system/security` | `system:read` | Consultar a pontuação de segurança do painel de administração |
 | GET | `/api/logs` | `logs:read` | Ver logs do sistema |
 | GET | `/api/logs/sources` | `logs:read` | Listar todas as origens dos logs do sistema |
@@ -1021,6 +1045,8 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | PUT | `/api/account` | Somente sessão de login | Modificar usuário e senha do administrador |
 | POST | `/api/account/sessions/revoke` | Somente sessão de login | Sair de todos os dispositivos |
 | PUT | `/api/account/ui-language` | Somente sessão de login | Registrar o idioma do console de administração |
+| GET | `/api/account/ui-theme` | Somente sessão de login | Ler as preferências de tema da interface de administração |
+| PUT | `/api/account/ui-theme` | Somente sessão de login | Salvar as preferências de tema da interface de administração |
 | POST | `/api/account/password-check` | Somente sessão de login | Verificar previamente a força da senha |
 | GET | `/api/account/password-login` | Somente sessão de login | Consultar se o login por senha está desativado |
 | PUT | `/api/account/password-login` | Somente sessão de login | Desativar ou ativar o login por senha do administrador |
@@ -1093,6 +1119,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 
 | Campo | Tipo |
 | --- | --- |
+| `effectiveName` | string |
 | `enable` | boolean |
 | `hasPassword` | boolean |
 | `keep` | integer |
@@ -1990,7 +2017,6 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `backfillHours` | integer |
 | `proxy` | string |
 | `retries` | integer |
-| `serverName` | string |
 
 ### notify.pendingView
 
@@ -2006,15 +2032,19 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `title` | string |
 | `type` | string |
 
-### notify.settingsView
+### ntfy.Server
 
 | Campo | Tipo |
 | --- | --- |
-| `backfillHours` | integer |
-| `hostname` | string |
-| `proxy` | string |
-| `retries` | integer |
-| `serverName` | string |
+| `adminPassword` | string |
+| `adminUser` | string |
+| `baseUrl` | string |
+| `behindProxy` | boolean |
+| `enable` | boolean |
+| `listenIp` | string |
+| `port` | integer |
+| `remark` | string |
+| `token` | string |
 
 ### perf.AlertState
 
@@ -2871,6 +2901,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `hideFooter` | boolean |
 | `hideLock` | boolean |
 | `hideSkin` | boolean |
+| `homeIcon` | string |
 | `icon` | string |
 | `iconSize` | integer |
 | `key` | string |

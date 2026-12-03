@@ -55,6 +55,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `filebrowser` | File Browser | `filebrowser:read`、`filebrowser:write` |
 | `storage` | ストレージマウント | `storage:read`、`storage:write` |
 | `notify` | 通知センター | `notify:read`、`notify:write` |
+| `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | パフォーマンス監視 | `perf:read`、`perf:write` |
 | `nettools` | ネットワーク診断 | `nettools:read`、`nettools:write` |
 | `backup` | 設定バックアップ | `backup:read`、`backup:write` |
@@ -868,6 +869,28 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/notify/pending` | `notify:read` | 再送待ちの通知 |
 | DELETE | `/api/notify/pending` | `notify:write` | 再送待ちの通知をクリア |
 
+## ntfy
+
+| メソッド | パス | 必要な権限 | 説明 |
+| --- | --- | --- | --- |
+| GET | `/api/ntfy/logs` | `ntfy:read` | モジュールの実行ログを表示 |
+| GET | `/api/ntfy/logs/sources` | `ntfy:read` | モジュールログのすべてのソースを一覧表示 |
+| GET | `/api/ntfy/logs/export` | `ntfy:read` | モジュールログをエクスポート |
+| DELETE | `/api/ntfy/logs` | `ntfy:write` | モジュールの実行ログを消去 |
+| GET | `/api/ntfy/server` | `ntfy:read` | ntfy サーバーの設定と動作状態を取得 |
+| PUT | `/api/ntfy/server` | `ntfy:write` | ntfy サーバーの設定を保存し、必要に応じて起動・停止する |
+| GET | `/api/ntfy/server/secrets` | `ntfy:write` | 管理者パスワードとアクセストークンを平文で表示 |
+| POST | `/api/ntfy/restart` | `ntfy:write` | ntfy サーバーを再起動 |
+| GET | `/api/ntfy/settings` | `ntfy:read` | ntfy プログラムの設定を取得 |
+| PUT | `/api/ntfy/settings` | `ntfy:write` | ntfy プログラムの設定を保存 |
+| GET | `/api/ntfy/install` | `ntfy:read` | 管理プログラムのインストール情報と進捗を表示 |
+| POST | `/api/ntfy/install` | `ntfy:write` | 管理プログラムをオンラインでインストールまたは更新 |
+| POST | `/api/ntfy/install/check` | `ntfy:write` | 管理プログラムの更新を確認 |
+| POST | `/api/ntfy/install/rollback` | `ntfy:write` | 保存された旧バージョンに切り替え |
+| DELETE | `/api/ntfy/install` | `ntfy:write` | 管理プログラムをアンインストール |
+| DELETE | `/api/ntfy/install/backups/{id}` | `ntfy:write` | 保存された旧バージョンを削除 |
+| POST | `/api/ntfy/reset` | `ntfy:write` | モジュールのデフォルト設定に戻す |
+
 ## パフォーマンス監視
 
 | メソッド | パス | 必要な権限 | 説明 |
@@ -949,6 +972,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- | --- | --- |
 | GET | `/api/session` | 任意の有効なトークン | 現在の認証 ID を表示 |
 | GET | `/api/status` | `status:read` | システムと各モジュールの状態を表示 |
+| PUT | `/api/system/server-name` | ログインセッションのみ | サーバー名を設定 |
 | GET | `/api/system/security` | `system:read` | 管理画面のセキュリティスコアを確認する |
 | GET | `/api/logs` | `logs:read` | システムログを表示 |
 | GET | `/api/logs/sources` | `logs:read` | システムログのすべてのソースを一覧表示 |
@@ -1021,6 +1045,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/account` | ログインセッションのみ | 管理者のユーザー名とパスワードを変更 |
 | POST | `/api/account/sessions/revoke` | ログインセッションのみ | すべてのデバイスからログアウト |
 | PUT | `/api/account/ui-language` | ログインセッションのみ | 管理画面の言語を記録 |
+| GET | `/api/account/ui-theme` | ログインセッションのみ | 管理画面のテーマ設定を取得 |
+| PUT | `/api/account/ui-theme` | ログインセッションのみ | 管理画面のテーマ設定を保存 |
 | POST | `/api/account/password-check` | ログインセッションのみ | パスワード強度を事前チェックする |
 | GET | `/api/account/password-login` | ログインセッションのみ | パスワードログインが無効かどうかを確認する |
 | PUT | `/api/account/password-login` | ログインセッションのみ | 管理者のパスワードログインを無効または有効にする |
@@ -1093,6 +1119,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | フィールド | 型 |
 | --- | --- |
+| `effectiveName` | string |
 | `enable` | boolean |
 | `hasPassword` | boolean |
 | `keep` | integer |
@@ -1990,7 +2017,6 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `backfillHours` | integer |
 | `proxy` | string |
 | `retries` | integer |
-| `serverName` | string |
 
 ### notify.pendingView
 
@@ -2006,15 +2032,19 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `title` | string |
 | `type` | string |
 
-### notify.settingsView
+### ntfy.Server
 
 | フィールド | 型 |
 | --- | --- |
-| `backfillHours` | integer |
-| `hostname` | string |
-| `proxy` | string |
-| `retries` | integer |
-| `serverName` | string |
+| `adminPassword` | string |
+| `adminUser` | string |
+| `baseUrl` | string |
+| `behindProxy` | boolean |
+| `enable` | boolean |
+| `listenIp` | string |
+| `port` | integer |
+| `remark` | string |
+| `token` | string |
 
 ### perf.AlertState
 
@@ -2871,6 +2901,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `hideFooter` | boolean |
 | `hideLock` | boolean |
 | `hideSkin` | boolean |
+| `homeIcon` | string |
 | `icon` | string |
 | `iconSize` | integer |
 | `key` | string |

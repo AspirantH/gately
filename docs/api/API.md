@@ -55,6 +55,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `filebrowser` | File Browser | `filebrowser:read`、`filebrowser:write` |
 | `storage` | 存储挂载 | `storage:read`、`storage:write` |
 | `notify` | 通知中心 | `notify:read`、`notify:write` |
+| `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | 性能监控 | `perf:read`、`perf:write` |
 | `nettools` | 网络诊断 | `nettools:read`、`nettools:write` |
 | `backup` | 配置备份 | `backup:read`、`backup:write` |
@@ -868,6 +869,28 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/notify/pending` | `notify:read` | 等待补推的通知 |
 | DELETE | `/api/notify/pending` | `notify:write` | 清空等待补推的通知 |
 
+## ntfy
+
+| 方法 | 路径 | 所需权限 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/api/ntfy/logs` | `ntfy:read` | 查看模块运行日志 |
+| GET | `/api/ntfy/logs/sources` | `ntfy:read` | 列出模块日志的全部来源 |
+| GET | `/api/ntfy/logs/export` | `ntfy:read` | 导出模块运行日志 |
+| DELETE | `/api/ntfy/logs` | `ntfy:write` | 清空模块运行日志 |
+| GET | `/api/ntfy/server` | `ntfy:read` | 读取 ntfy 服务配置与运行状态 |
+| PUT | `/api/ntfy/server` | `ntfy:write` | 保存 ntfy 服务配置并按需启停 |
+| GET | `/api/ntfy/server/secrets` | `ntfy:write` | 查看管理员密码与访问令牌明文 |
+| POST | `/api/ntfy/restart` | `ntfy:write` | 重启 ntfy 服务 |
+| GET | `/api/ntfy/settings` | `ntfy:read` | 读取 ntfy 程序设置 |
+| PUT | `/api/ntfy/settings` | `ntfy:write` | 保存 ntfy 程序设置 |
+| GET | `/api/ntfy/install` | `ntfy:read` | 查看托管程序的安装信息与进度 |
+| POST | `/api/ntfy/install` | `ntfy:write` | 在线安装或更新托管程序 |
+| POST | `/api/ntfy/install/check` | `ntfy:write` | 检查托管程序的更新 |
+| POST | `/api/ntfy/install/rollback` | `ntfy:write` | 切换到保存的旧版本 |
+| DELETE | `/api/ntfy/install` | `ntfy:write` | 卸载托管程序 |
+| DELETE | `/api/ntfy/install/backups/{id}` | `ntfy:write` | 删除保存的旧版本 |
+| POST | `/api/ntfy/reset` | `ntfy:write` | 恢复模块默认配置 |
+
 ## 性能监控
 
 | 方法 | 路径 | 所需权限 | 说明 |
@@ -949,6 +972,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- | --- | --- |
 | GET | `/api/session` | 任意有效令牌 | 查看当前认证身份 |
 | GET | `/api/status` | `status:read` | 查看系统与各模块状态 |
+| PUT | `/api/system/server-name` | 仅登录会话 | 设置服务器名称 |
 | GET | `/api/system/security` | `system:read` | 查看管理端安全评分 |
 | GET | `/api/logs` | `logs:read` | 查看系统日志 |
 | GET | `/api/logs/sources` | `logs:read` | 列出系统日志的全部来源 |
@@ -1021,6 +1045,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/account` | 仅登录会话 | 修改管理员用户名与密码 |
 | POST | `/api/account/sessions/revoke` | 仅登录会话 | 退出所有设备 |
 | PUT | `/api/account/ui-language` | 仅登录会话 | 记录管理界面语言 |
+| GET | `/api/account/ui-theme` | 仅登录会话 | 读取管理界面主题偏好 |
+| PUT | `/api/account/ui-theme` | 仅登录会话 | 保存管理界面主题偏好 |
 | POST | `/api/account/password-check` | 仅登录会话 | 预检密码强度 |
 | GET | `/api/account/password-login` | 仅登录会话 | 查看密码登录是否已关闭 |
 | PUT | `/api/account/password-login` | 仅登录会话 | 关闭或开启管理员的密码登录 |
@@ -1093,6 +1119,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | 字段 | 类型 |
 | --- | --- |
+| `effectiveName` | string |
 | `enable` | boolean |
 | `hasPassword` | boolean |
 | `keep` | integer |
@@ -1990,7 +2017,6 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `backfillHours` | integer |
 | `proxy` | string |
 | `retries` | integer |
-| `serverName` | string |
 
 ### notify.pendingView
 
@@ -2006,15 +2032,19 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `title` | string |
 | `type` | string |
 
-### notify.settingsView
+### ntfy.Server
 
 | 字段 | 类型 |
 | --- | --- |
-| `backfillHours` | integer |
-| `hostname` | string |
-| `proxy` | string |
-| `retries` | integer |
-| `serverName` | string |
+| `adminPassword` | string |
+| `adminUser` | string |
+| `baseUrl` | string |
+| `behindProxy` | boolean |
+| `enable` | boolean |
+| `listenIp` | string |
+| `port` | integer |
+| `remark` | string |
+| `token` | string |
 
 ### perf.AlertState
 
@@ -2871,6 +2901,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `hideFooter` | boolean |
 | `hideLock` | boolean |
 | `hideSkin` | boolean |
+| `homeIcon` | string |
 | `icon` | string |
 | `iconSize` | integer |
 | `key` | string |
