@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"github.com/wangwanjie/gately/internal/logbuf"
+	"github.com/wangwanjie/gately/internal/proxyx"
 )
 
 // script 返回输出指定版本的假程序。
@@ -410,6 +411,36 @@ func TestGitHubRelease(t *testing.T) {
 	}
 	if _, err := GitHubAssetRelease(ctx, http.DefaultClient, rel, rel.TagName, "c.tar.gz"); err == nil {
 		t.Error("缺少文件应报错")
+	}
+}
+
+// TestGitHubReleaseTokenAndRateLimit 覆盖全局 GitHub Token 的传递与限额耗尽时的明确提示。
+func TestGitHubReleaseTokenAndRateLimit(t *testing.T) {
+	proxyx.SetGitHubToken(func() string { return "test-token" })
+	t.Cleanup(func() { proxyx.SetGitHubToken(nil) })
+	var rateLimit atomic.Bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if got := r.Header.Get("Authorization"); got != "Bearer test-token" {
+			t.Errorf("authorization header = %q, want Bearer test-token", got)
+		}
+		if rateLimit.Load() {
+			w.Header().Set("X-RateLimit-Remaining", "0")
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(GitHubRelease{TagName: "v1.2.0"})
+	}))
+	defer srv.Close()
+	old := GitHubAPI
+	GitHubAPI = srv.URL
+	defer func() { GitHubAPI = old }()
+	ctx := context.Background()
+	if _, err := FetchGitHubRelease(ctx, http.DefaultClient, "o/r", ""); err != nil {
+		t.Fatalf("fetch with token failed: %v", err)
+	}
+	rateLimit.Store(true)
+	if _, err := FetchGitHubRelease(ctx, http.DefaultClient, "o/r", ""); err == nil || !strings.Contains(err.Error(), "GitHub API") || !strings.Contains(err.Error(), "60") {
+		t.Errorf("rate limit error = %v, want explicit limit message", err)
 	}
 }
 

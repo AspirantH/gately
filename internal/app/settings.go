@@ -89,6 +89,9 @@ type Settings struct {
 	// UpdateProxy 为检查更新与在线升级访问 GitHub 时使用的代理，支持 http、https 与 socks5；
 	// 为空时直连（仍遵循 HTTPS_PROXY 等环境变量）
 	UpdateProxy string `json:"updateProxy"`
+	// GitHubToken 为访问 GitHub API 的可选令牌，无需额外权限；未认证时 API 限额为每小时 60 次，
+	// 多个程序共用同一出口 IP 时很容易耗尽，填写后提升到每小时 5000 次。为空时不认证。
+	GitHubToken string `json:"githubToken,omitempty"`
 	// RestrictOutbound 为 true 时，管理员配置的出站 HTTP 请求（Webhook、通知、IP 列表订阅、DDNS 回调与查询地址、
 	// 更新与程序下载、第三方登录等）在拨号层拒绝访问回环、私网、链路本地（含 169.254.169.254）与 ULA 等地址，
 	// 同时覆盖重定向与 DNS 重绑定。默认关闭以保持内网用法；反向代理上游、WOL、存储挂载等面向内网的功能不受影响

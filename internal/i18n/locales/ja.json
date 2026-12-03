@@ -325,6 +325,7 @@
   "Gately：发现新版本": "Gately：新しいバージョン",
   "Gately：安全更新": "Gately：セキュリティ更新",
   "GeoIP 数据库状态": "GeoIP データベースの状態",
+  "GitHub API 调用次数已达上限（未认证每小时 60 次），请稍后重试或在系统设置中填写 GitHub Token": "GitHub API の呼び出し回数が上限に達しました（未認証は毎時 60 回）。しばらくしてから再試行するか、システム設定で GitHub Token を入力してください。",
   "GitHub 上没有找到正式版本": "GitHub に正式版が見つかりません",
   "GitHub 返回 %s": "GitHub が %s を返しました",
   "GitHub 返回的数据过大，已忽略": "GitHub からの応答が大きすぎるため無視しました",

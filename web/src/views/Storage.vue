@@ -95,11 +95,11 @@
 
     <ProgramInstall base="/api/storage" :title="t('storage.rcloneInstall')" @changed="load" />
     <div class="g-card rclone-bin">
-      <div class="g-card-head"><div class="g-card-title"><Package :size="16" />{{ t('storage.rcloneBinary') }}</div></div>
+      <div class="g-card-head"><div class="g-card-title"><Terminal :size="16" />{{ t('storage.rcloneBinary') }}</div></div>
       <div class="g-card-body">
         <el-form label-width="110px" :label-position="labelPosition">
           <el-form-item :label="t('storage.rcloneBinary')">
-            <el-input v-model="rcloneBinary" class="mono" placeholder="/usr/bin/rclone" />
+            <el-input v-model="rcloneBinary" class="mono" :placeholder="rcloneBinaryPlaceholder" />
             <div class="form-help">{{ t('storage.rcloneBinaryHelp') }}</div>
           </el-form-item>
           <el-form-item :label="t('storage.rcloneCacheDir')">
@@ -165,7 +165,7 @@
             <span class="help">{{ t('storage.skipVerifyHelp') }}</span>
           </el-form-item>
           <el-form-item><template #label>{{ t('storage.mountPoint') }} <FieldTip :content="t('storage.mountPointTip')" /></template>
-            <el-input v-model="editing.mountPoint" class="mono" placeholder="/alist 或 C:\mount" />
+            <el-input v-model="editing.mountPoint" class="mono" :placeholder="mountPointPlaceholder" />
             <div class="form-help">{{ t('storage.mountPointHelp') }}</div>
             <ConfigDirHint :paths="[editing.mountPoint || '']" />
           </el-form-item>
@@ -299,8 +299,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { Cloud, CopyPlus, Download, File, Folder, FolderOpen, FolderPlus, HardDrive, Package, Pencil, Plus, RefreshCw, Save, Server, Trash2, Upload } from 'lucide-vue-next'
-import { api, errorText } from '../api'
+import { Cloud, CopyPlus, Download, File, Folder, FolderOpen, FolderPlus, HardDrive, Pencil, Plus, RefreshCw, Save, Server, Terminal, Trash2, Upload } from 'lucide-vue-next'
+import { api, errorText, type SystemInfo } from '../api'
 import { isReadonly } from '../nav'
 import LogCard from '../components/LogCard.vue'
 import SecretInput from '../components/SecretInput.vue'
@@ -429,6 +429,11 @@ const uploadingBinary = ref(false)
 const rcloneDownloadUrl = ref('')
 const rcloneDownloadVersion = ref('')
 const rcloneDownloadPlatform = ref('')
+// 服务端平台决定路径示例：Windows 用盘符，Linux/OpenWrt 用斜杠路径；只做提示，不预填
+const systemOs = ref('')
+const isWindows = computed(() => systemOs.value === 'windows')
+const mountPointPlaceholder = computed(() => isWindows.value ? '如 X:\\' : '如 /x')
+const rcloneBinaryPlaceholder = computed(() => isWindows.value ? '如 C:\\gately\\data\\bin\\rclone.exe' : '/usr/bin/rclone')
 // 编辑框中默认展开的高级分组
 const rcloneOpenGroups = ref<string[]>(['cache'])
 const editorVisible = ref(false)
@@ -460,7 +465,7 @@ function vendorLabel(v: string) { return vendorNames[v] ?? v }
 // rclone 挂载的默认值，参考 Lucky wanji 的 rclone 配置
 function rcloneDefaults() {
   return {
-    mountPoint: '/x',
+    mountPoint: '',
     vendor: 'other',
     rootPath: '',
     bearerToken: '',
@@ -595,6 +600,15 @@ async function loadRCloneDownloadUrl() {
   } catch {
     rcloneDownloadUrl.value = ''
     rcloneDownloadVersion.value = ''
+  }
+}
+
+async function loadSystemInfo() {
+  try {
+    const v = await api.get<SystemInfo>('/api/system/info')
+    systemOs.value = v.os ?? ''
+  } catch {
+    systemOs.value = ''
   }
 }
 
@@ -803,6 +817,7 @@ async function del(e: Entry) {
 
 onMounted(() => {
   void load()
+  void loadSystemInfo()
   void loadRCloneBinary()
   void loadRCloneDownloadUrl()
 })

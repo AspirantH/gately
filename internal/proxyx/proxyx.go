@@ -62,6 +62,26 @@ func UpdateProxy() string {
 	return ""
 }
 
+// githubTokenFn 返回全局设置中的 GitHub Token，由应用启动时注入
+var githubTokenFn atomic.Pointer[func() string]
+
+// SetGitHubToken 注入读取全局 GitHub Token 的函数，修改设置后立即生效。
+func SetGitHubToken(fn func() string) {
+	if fn == nil {
+		githubTokenFn.Store(nil)
+		return
+	}
+	githubTokenFn.Store(&fn)
+}
+
+// GitHubToken 返回当前的 GitHub Token，未注入时为空。
+func GitHubToken() string {
+	if fn := githubTokenFn.Load(); fn != nil {
+		return strings.TrimSpace((*fn)())
+	}
+	return ""
+}
+
 // errInvalid 为代理地址格式错误的提示（完整字面量，便于翻译）
 var errInvalid = errors.New("代理地址需为 http://、https:// 或 socks5:// 开头的地址，例如 http://127.0.0.1:7890")
 

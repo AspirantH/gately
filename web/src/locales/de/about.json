@@ -66,7 +66,9 @@
     "none": "direkt",
     "title": "Update-Proxy",
     "help": "Wird für den Zugriff auf GitHub bei Update-Prüfung und Online-Upgrade verwendet. Unterstützt http://, https:// und socks5://. Leer lassen für direkte Verbindung; die Umgebungsvariable HTTPS_PROXY wird weiterhin beachtet.",
-    "saved": "Update-Proxy gespeichert"
+    "saved": "Update-Proxy gespeichert",
+    "githubToken": "GitHub-Token (optional)",
+    "githubTokenHelp": "Wird für die GitHub-API-Authentifizierung verwendet. Ohne Token gilt ein Limit von 60 Anfragen/Stunde pro IP, das bei mehreren Programmen hinter derselben IP schnell erschöpft ist; mit Token sind es 5000/Stunde. Es sind keine zusätzlichen Berechtigungen nötig."
   },
   "promiseTitle": "Unser Transparenzversprechen",
   "featuresTitle": "Funktionen",

@@ -66,7 +66,9 @@
     "none": "direct",
     "title": "Proxy de mise à jour",
     "help": "Utilisé pour joindre GitHub lors de la recherche de mises à jour et de la mise à niveau en ligne. Prend en charge http://, https:// et socks5://. Laissez vide pour une connexion directe ; la variable d’environnement HTTPS_PROXY reste prise en compte.",
-    "saved": "Proxy de mise à jour enregistré"
+    "saved": "Proxy de mise à jour enregistré",
+    "githubToken": "Jeton GitHub (facultatif)",
+    "githubTokenHelp": "Sert à authentifier les requêtes vers l'API GitHub. Sans jeton, la limite est de 60 requêtes/heure par IP, facilement épuisée lorsque plusieurs programmes partagent la même sortie ; avec un jeton, elle passe à 5000/heure. Aucune autorisation supplémentaire n'est requise."
   },
   "promiseTitle": "Notre engagement de transparence",
   "featuresTitle": "Fonctionnalités",

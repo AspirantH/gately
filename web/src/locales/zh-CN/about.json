@@ -66,7 +66,9 @@
     "none": "直连",
     "title": "更新代理",
     "help": "检查更新与在线升级访问 GitHub 时使用，支持 http://、https:// 与 socks5://。留空时直连，仍会遵循 HTTPS_PROXY 环境变量。",
-    "saved": "更新代理已保存"
+    "saved": "更新代理已保存",
+    "githubToken": "GitHub Token（可选）",
+    "githubTokenHelp": "用于 GitHub API 认证。未认证时限额为每小时 60 次，多个程序共用出口 IP 时容易耗尽；填入后提升到每小时 5000 次。令牌不需要额外权限。"
   },
   "promiseTitle": "透明度承诺",
   "featuresTitle": "功能一览",

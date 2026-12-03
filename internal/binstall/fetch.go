@@ -21,6 +21,7 @@ import (
 	"strings"
 
 	"github.com/wangwanjie/gately/internal/fsperm"
+	"github.com/wangwanjie/gately/internal/proxyx"
 )
 
 // GitHubAPI 是 GitHub API 地址，测试中可替换。
@@ -89,6 +90,9 @@ func getRelease(ctx context.Context, client *http.Client, rawURL string) (*GitHu
 		return nil, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
+	if token := proxyx.GitHubToken(); token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
 	resp, err := client.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("无法访问 GitHub: %v", err)
@@ -96,6 +100,9 @@ func getRelease(ctx context.Context, client *http.Client, rawURL string) (*GitHu
 	defer resp.Body.Close()
 	if resp.StatusCode == http.StatusNotFound {
 		return nil, errNotFound
+	}
+	if resp.StatusCode == http.StatusForbidden && resp.Header.Get("X-RateLimit-Remaining") == "0" {
+		return nil, errors.New("GitHub API 调用次数已达上限（未认证每小时 60 次），请稍后重试或在系统设置中填写 GitHub Token")
 	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("GitHub 返回 %s", resp.Status)

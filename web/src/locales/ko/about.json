@@ -66,7 +66,9 @@
     "none": "직접 연결",
     "title": "업데이트 프록시",
     "help": "업데이트 확인과 온라인 업그레이드 시 GitHub 접속에 사용합니다. http://, https://, socks5://를 지원합니다. 비워 두면 직접 연결하며 HTTPS_PROXY 환경 변수는 계속 적용됩니다.",
-    "saved": "업데이트 프록시를 저장했습니다"
+    "saved": "업데이트 프록시를 저장했습니다",
+    "githubToken": "GitHub 토큰(선택)",
+    "githubTokenHelp": "GitHub API 인증에 사용합니다. 토큰이 없으면 IP당 시간당 60회로 제한되어 여러 프로그램이 같은 출구 IP를 공유할 때 쉽게 소진됩니다. 토큰을 입력하면 시간당 5000회로 늘어납니다. 추가 권한은 필요하지 않습니다."
   },
   "promiseTitle": "투명성 약속",
   "featuresTitle": "기능 한눈에 보기",

@@ -344,6 +344,7 @@ func New(opts Options) (_ *App, err error) {
 	}
 	// 通知、Webhook、订阅下载等可以选择复用更新代理，每次使用时读取最新设置
 	proxyx.SetUpdateProxy(func() string { return a.settingsSnapshot().UpdateProxy })
+	proxyx.SetGitHubToken(func() string { return a.settingsSnapshot().GitHubToken })
 	seen := map[string]bool{}
 	for _, m := range opts.Modules {
 		if seen[m.ID()] || m.ID() == settingsName || m.ID() == accountName {

@@ -325,6 +325,7 @@
   "Gately：发现新版本": "Gately: new version available",
   "Gately：安全更新": "Gately: security update",
   "GeoIP 数据库状态": "GeoIP database status",
+  "GitHub API 调用次数已达上限（未认证每小时 60 次），请稍后重试或在系统设置中填写 GitHub Token": "GitHub API rate limit exceeded (60 unauthenticated requests/hour). Please retry later or set a GitHub Token in system settings.",
   "GitHub 上没有找到正式版本": "No stable release found on GitHub",
   "GitHub 返回 %s": "GitHub returned %s",
   "GitHub 返回的数据过大，已忽略": "The response from GitHub is too large and was ignored",

@@ -66,6 +66,9 @@
       <el-dialog v-model="proxyDialog" :title="t('about.proxy.title')" width="480px" append-to-body>
         <el-input v-model="proxyDraft" clearable placeholder="http://127.0.0.1:7890" />
         <div class="dialog-help">{{ t('about.proxy.help') }}</div>
+        <div class="dialog-field">{{ t('about.proxy.githubToken') }}</div>
+        <el-input v-model="githubTokenDraft" type="password" show-password clearable autocomplete="off" />
+        <div class="dialog-help">{{ t('about.proxy.githubTokenHelp') }}</div>
         <template #footer>
           <el-button @click="proxyDialog = false">{{ t('common.cancel') }}</el-button>
           <el-button type="primary" :loading="proxySaving" @click="saveProxy">{{ t('common.save') }}</el-button>
@@ -319,6 +322,7 @@ const rebuildUrl = computed(() => {
 const proxy = ref('')
 const proxyDialog = ref(false)
 const proxyDraft = ref('')
+const githubTokenDraft = ref('')
 const proxySaving = ref(false)
 const fileInput = ref<HTMLInputElement>()
 const dialog = ref<InstanceType<typeof UpdateDialog>>()
@@ -327,6 +331,7 @@ async function loadProxy() {
   try {
     const s = await api.get<SystemSettings>('/api/system/settings')
     proxy.value = s.updateProxy ?? ''
+    githubTokenDraft.value = s.githubToken ?? ''
   } catch {
     // 读取失败时不显示升级进度
     return
@@ -352,7 +357,7 @@ async function saveProxy() {
   proxySaving.value = true
   try {
     const s = await api.get<SystemSettings>('/api/system/settings')
-    const saved = await api.put<SystemSettings>('/api/system/settings', { ...s, updateProxy: proxyDraft.value.trim() })
+    const saved = await api.put<SystemSettings>('/api/system/settings', { ...s, updateProxy: proxyDraft.value.trim(), githubToken: githubTokenDraft.value.trim() })
     proxy.value = saved.updateProxy ?? ''
     proxyDialog.value = false
     ElMessage.success(t('about.proxy.saved'))
@@ -546,6 +551,10 @@ h1 {
   font-size: 12px;
   line-height: 1.7;
   color: var(--el-text-color-secondary);
+}
+.dialog-field {
+  margin-top: 16px;
+  font-size: 13px;
 }
 .hint {
   margin-top: 14px;
