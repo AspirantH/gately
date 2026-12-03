@@ -322,13 +322,14 @@
   },
   "storagePassword": {
     "title": "儲存密碼保護",
-    "desc": "啟用後，storage.json 中的掛載密碼會以主口令衍生的金鑰加密；金鑰僅保存在本機，設定備份 zip 不包含。換機還原時輸入同一主口令即可還原。",
+    "desc": "掛載密碼預設以 rclone 風格混淆後寫入 storage.json，設定備份不會包含明文；可再啟用主口令升級為強加密。主口令不會儲存，換機還原加密密碼時需要輸入。",
     "placeholder": "輸入主口令（至少 8 個字元）",
     "set": "啟用/更新",
     "unlock": "解鎖",
     "locked": "未解鎖",
     "tooShort": "主口令至少需要 8 個字元",
     "setSuccess": "儲存密碼保護已更新",
-    "unlockSuccess": "儲存密碼已解鎖"
+    "unlockSuccess": "儲存密碼已解鎖",
+    "obfuscatedOnly": "僅混淆"
   }
 }

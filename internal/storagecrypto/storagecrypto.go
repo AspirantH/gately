@@ -24,8 +24,10 @@ import (
 )
 
 const (
-	// Prefix marks an encrypted password value.
+	// Prefix marks a master-password encrypted value.
 	Prefix = "enc1:"
+	// ObfuscatedPrefix marks a value obscured with rclone's fixed-key algorithm.
+	ObfuscatedPrefix = "ob1:"
 	// KeyFileName is intentionally not a .json file: config backups collect only JSON files.
 	KeyFileName = "storage.key"
 
@@ -34,6 +36,15 @@ const (
 	keyLen    = 32
 	checkText = "gately-storage-password-v1"
 )
+
+// rcloneObfuscateKey is the fixed AES-256 key used by rclone obscure.
+// It only hides secrets from casual readers; it is not a security boundary.
+var rcloneObfuscateKey = []byte{
+	0x9c, 0x93, 0x5b, 0x48, 0x73, 0x0a, 0x55, 0x4d,
+	0x6b, 0xfd, 0x7c, 0x63, 0xc8, 0x86, 0xa9, 0x2b,
+	0xd3, 0x90, 0x19, 0x8e, 0xb8, 0x12, 0x8a, 0xfb,
+	0xf4, 0xde, 0x16, 0x2b, 0x8b, 0x95, 0xf6, 0x38,
+}
 
 var (
 	// ErrLocked means the config has encrypted passwords but no usable local key.
@@ -54,6 +65,59 @@ func Enabled(meta *Meta) bool { return meta != nil && meta.Version == 1 }
 
 // IsEncrypted reports whether value was produced by Encrypt.
 func IsEncrypted(value string) bool { return strings.HasPrefix(value, Prefix) }
+
+// IsObfuscated reports whether value was produced by Obfuscate.
+func IsObfuscated(value string) bool { return strings.HasPrefix(value, ObfuscatedPrefix) }
+
+// IsProtected reports whether value is either obfuscated or encrypted.
+func IsProtected(value string) bool { return IsEncrypted(value) || IsObfuscated(value) }
+
+// Obfuscate hides a password using rclone's fixed-key AES-CTR format.
+// It is reversible by anyone who knows the key, so it only prevents plaintext exposure.
+func Obfuscate(plaintext string) (string, error) {
+	if plaintext == "" || IsProtected(plaintext) {
+		return plaintext, nil
+	}
+	block, err := aes.NewCipher(rcloneObfuscateKey)
+	if err != nil {
+		return "", err
+	}
+	buf := make([]byte, aes.BlockSize+len(plaintext))
+	if _, err := rand.Read(buf[:aes.BlockSize]); err != nil {
+		return "", err
+	}
+	cipher.NewCTR(block, buf[:aes.BlockSize]).XORKeyStream(buf[aes.BlockSize:], []byte(plaintext))
+	return ObfuscatedPrefix + base64.RawURLEncoding.EncodeToString(buf), nil
+}
+
+// Reveal reverses Obfuscate. Plaintext values are returned unchanged.
+func Reveal(value string) (string, error) {
+	if !IsObfuscated(value) {
+		return value, nil
+	}
+	buf, err := decodeB64(strings.TrimPrefix(value, ObfuscatedPrefix))
+	if err != nil {
+		return "", err
+	}
+	if len(buf) < aes.BlockSize {
+		return "", errors.New("obfuscated password is truncated")
+	}
+	block, err := aes.NewCipher(rcloneObfuscateKey)
+	if err != nil {
+		return "", err
+	}
+	out := buf[aes.BlockSize:]
+	cipher.NewCTR(block, buf[:aes.BlockSize]).XORKeyStream(out, out)
+	return string(out), nil
+}
+
+// Decode restores an obfuscated or encrypted value. key may be nil for obfuscated values.
+func Decode(key []byte, value string) (string, error) {
+	if IsEncrypted(value) {
+		return Decrypt(key, value)
+	}
+	return Reveal(value)
+}
 
 func deriveKey(password string, salt []byte) ([]byte, error) {
 	if password == "" {

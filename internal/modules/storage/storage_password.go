@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"strings"
 
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/logbuf"
@@ -12,66 +11,104 @@ import (
 	"github.com/wangwanjie/gately/internal/storagecrypto"
 )
 
-// initPasswords loads the local key and decrypts passwords kept in memory.
-// A missing or invalid key does not stop the module: the UI can unlock it later.
+// initPasswords decodes protected values for runtime use.
+// Obfuscated values need no local key; master-password encrypted values do.
 func (m *Module) initPasswords() {
-	if !storagecrypto.Enabled(m.cfg.PasswordCrypto) {
+	var key []byte
+	if storagecrypto.Enabled(m.cfg.PasswordCrypto) {
+		loaded, err := storagecrypto.LoadKey(m.store.Dir())
+		if err != nil {
+			m.logs.Add(logbuf.LevelWarn, "", "storage passwords are encrypted but no local key is available; unlock with the master password")
+		} else if err := storagecrypto.VerifyKey(loaded, m.cfg.PasswordCrypto); err != nil {
+			m.logs.Add(logbuf.LevelWarn, "", "storage password key does not match the config; unlock with the master password")
+		} else {
+			key = loaded
+			m.storageKey = key
+		}
+	} else {
 		_ = storagecrypto.RemoveKey(m.store.Dir())
-		return
 	}
-	key, err := storagecrypto.LoadKey(m.store.Dir())
-	if err != nil {
-		m.logs.Add(logbuf.LevelWarn, "", "storage passwords are encrypted but no local key is available; unlock with the master password")
-		return
+	if err := m.decodePasswordsLocked(key); err != nil {
+		m.logs.Add(logbuf.LevelWarn, "", fmt.Sprintf("cannot decode some storage passwords: %v", err))
 	}
-	if err := storagecrypto.VerifyKey(key, m.cfg.PasswordCrypto); err != nil {
-		m.logs.Add(logbuf.LevelWarn, "", "storage password key does not match the config; unlock with the master password")
-		return
+	// 旧配置里的明文密码在启动时直接改写为默认混淆格式，避免继续以明文落盘。
+	if m.passwordsNeedRewrite() && (len(key) > 0 || !m.hasEncryptedPasswords()) {
+		if err := m.saveConfig(); err != nil {
+			m.logs.Add(logbuf.LevelWarn, "", fmt.Sprintf("cannot rewrite storage passwords: %v", err))
+		}
 	}
-	if err := m.decryptPasswordsLocked(key); err != nil {
-		m.logs.Add(logbuf.LevelWarn, "", fmt.Sprintf("cannot decrypt some storage passwords: %v", err))
-		return
-	}
-	m.storageKey = key
 }
 
-// decryptPasswordsLocked replaces encrypted values in m.cfg with plaintext for runtime use.
-func (m *Module) decryptPasswordsLocked(key []byte) error {
-	decrypted := make(map[int]string)
+// decodePasswordsLocked replaces protected values in m.cfg with plaintext for runtime use.
+func (m *Module) decodePasswordsLocked(key []byte) error {
+	decoded := make(map[int]string)
 	var first error
 	for i := range m.cfg.Mounts {
 		p := m.cfg.Mounts[i].Password
-		if !storagecrypto.IsEncrypted(p) {
+		if p == "" || !storagecrypto.IsProtected(p) {
 			continue
 		}
-		plain, err := storagecrypto.Decrypt(key, p)
+		plain, err := storagecrypto.Decode(key, p)
 		if err != nil {
 			if first == nil {
 				first = fmt.Errorf("mount %s: %w", m.cfg.Mounts[i].Name, err)
 			}
 			continue
 		}
-		decrypted[i] = plain
+		decoded[i] = plain
 	}
 	if first != nil {
 		return first
 	}
-	for i, plain := range decrypted {
+	for i, plain := range decoded {
 		m.cfg.Mounts[i].Password = plain
 	}
 	return nil
 }
 
-// saveConfig writes storage.json, encrypting passwords on disk when enabled.
+func (m *Module) hasEncryptedPasswords() bool {
+	for i := range m.cfg.Mounts {
+		if storagecrypto.IsEncrypted(m.cfg.Mounts[i].Password) {
+			return true
+		}
+	}
+	return false
+}
+
+func (m *Module) passwordsNeedRewrite() bool {
+	for i := range m.cfg.Mounts {
+		if p := m.cfg.Mounts[i].Password; p != "" && !storagecrypto.IsProtected(p) {
+			return true
+		}
+	}
+	return false
+}
+
+// saveConfig writes storage.json. Passwords are obscured by default and
+// upgraded to master-password encryption when that optional mode is enabled.
 func (m *Module) saveConfig() error {
+	cfg := m.cfg
+	cfg.Mounts = append([]Mount(nil), m.cfg.Mounts...)
 	if !storagecrypto.Enabled(m.cfg.PasswordCrypto) {
-		return m.store.Save(ID, m.cfg)
+		for i := range cfg.Mounts {
+			p := cfg.Mounts[i].Password
+			if p == "" || storagecrypto.IsObfuscated(p) {
+				continue
+			}
+			if storagecrypto.IsEncrypted(p) {
+				return storagecrypto.ErrLocked
+			}
+			ob, err := storagecrypto.Obfuscate(p)
+			if err != nil {
+				return err
+			}
+			cfg.Mounts[i].Password = ob
+		}
+		return m.store.Save(ID, cfg)
 	}
 	if len(m.storageKey) == 0 {
 		return storagecrypto.ErrLocked
 	}
-	cfg := m.cfg
-	cfg.Mounts = append([]Mount(nil), m.cfg.Mounts...)
 	for i := range cfg.Mounts {
 		p := cfg.Mounts[i].Password
 		if p == "" || storagecrypto.IsEncrypted(p) {
@@ -177,7 +214,7 @@ func (m *Module) handleUnlockPassword(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, status, "%v", err)
 		return
 	}
-	if err := m.decryptPasswordsLocked(key); err != nil {
+	if err := m.decodePasswordsLocked(key); err != nil {
 		m.mu.Unlock()
 		httpx.Error(w, http.StatusInternalServerError, "%v", err)
 		return
@@ -202,9 +239,9 @@ func (m *Module) handleUnlockPassword(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, map[string]bool{"enabled": true, "unlocked": true})
 }
 
-// passwordLocked returns a clear error when runtime code still sees a ciphertext value.
+// passwordLocked returns a clear error when runtime code still sees a protected value.
 func passwordLocked(p string) error {
-	if strings.HasPrefix(p, storagecrypto.Prefix) {
+	if storagecrypto.IsProtected(p) {
 		return storagecrypto.ErrLocked
 	}
 	return nil

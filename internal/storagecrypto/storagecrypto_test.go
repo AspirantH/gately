@@ -38,6 +38,17 @@ func TestMasterKeyAndEncryptDecrypt(t *testing.T) {
 	if plain, err := Decrypt(key2, "plain-password"); err != nil || plain != "plain-password" {
 		t.Fatalf("plaintext pass-through failed: %q, %v", plain, err)
 	}
+	ob, err := Obfuscate("another-secret")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !IsObfuscated(ob) || !IsProtected(ob) || ob == "another-secret" {
+		t.Fatalf("password was not obscured: %q", ob)
+	}
+	plain, err = Reveal(ob)
+	if err != nil || plain != "another-secret" {
+		t.Fatalf("reveal failed: %q, %v", plain, err)
+	}
 }
 
 func TestKeyFile(t *testing.T) {

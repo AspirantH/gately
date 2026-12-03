@@ -480,8 +480,8 @@
           <div class="g-card-head">
             <div class="g-card-title"><KeyRound :size="16" />{{ t('settings.storagePassword.title') }}</div>
             <StatusBadge
-              :type="storagePasswordEnabled ? (storagePasswordUnlocked ? 'ok' : 'warn') : 'off'"
-              :text="storagePasswordEnabled ? (storagePasswordUnlocked ? t('common.enabled') : t('settings.storagePassword.locked')) : t('common.disabled')"
+              :type="storagePasswordEnabled ? (storagePasswordUnlocked ? 'ok' : 'warn') : 'info'"
+              :text="storagePasswordEnabled ? (storagePasswordUnlocked ? t('common.enabled') : t('settings.storagePassword.locked')) : t('settings.storagePassword.obfuscatedOnly')"
             />
           </div>
           <div class="g-card-body">

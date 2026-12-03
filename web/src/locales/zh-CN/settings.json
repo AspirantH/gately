@@ -322,13 +322,14 @@
   },
   "storagePassword": {
     "title": "存储密码保护",
-    "desc": "启用后，storage.json 中的挂载密码会用主口令派生的密钥加密；密钥只保存在本机，配置备份 zip 不包含。换机恢复时输入同一主口令即可还原。",
+    "desc": "挂载密码默认以 rclone 风格混淆后写入 storage.json，配置备份不会包含明文；可再启用主口令升级为强加密。主口令不会保存，换机恢复加密密码时需要输入。",
     "placeholder": "输入主口令（至少 8 个字符）",
     "set": "启用/更新",
     "unlock": "解锁",
     "locked": "未解锁",
     "tooShort": "主口令至少需要 8 个字符",
     "setSuccess": "存储密码保护已更新",
-    "unlockSuccess": "存储密码已解锁"
+    "unlockSuccess": "存储密码已解锁",
+    "obfuscatedOnly": "仅混淆"
   }
 }
