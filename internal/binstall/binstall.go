@@ -46,7 +46,7 @@ const (
 	StageExtracting  = "extracting"
 	// StageInstalling 用于系统组件：校验完成后调用外部安装器（例如 msiexec）
 	StageInstalling = "installing"
-	StageDone        = "done"
+	StageDone       = "done"
 	// StageUpToDate 表示未指定版本且已安装的就是最新版，没有下载
 	StageUpToDate = "uptodate"
 	StageFailed   = "failed"

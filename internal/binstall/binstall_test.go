@@ -433,7 +433,7 @@ func TestSystemInstaller(t *testing.T) {
 				}}, nil
 			},
 			System: &SystemSpec{
-				Check: func() error { return checkErr },
+				Check:     func() error { return checkErr },
 				Installed: func() (Installed, error) { return Installed{}, nil },
 				Install: func(_ context.Context, _, _, _ string) error {
 					if onInstall != nil {
