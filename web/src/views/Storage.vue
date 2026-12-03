@@ -165,7 +165,7 @@
             <span class="help">{{ t('storage.skipVerifyHelp') }}</span>
           </el-form-item>
           <el-form-item><template #label>{{ t('storage.mountPoint') }} <FieldTip :content="t('storage.mountPointTip')" /></template>
-            <el-input v-model="editing.mountPoint" class="mono" placeholder="/alist" />
+            <el-input v-model="editing.mountPoint" class="mono" placeholder="/alist 或 C:\mount" />
             <div class="form-help">{{ t('storage.mountPointHelp') }}</div>
             <ConfigDirHint :paths="[editing.mountPoint || '']" />
           </el-form-item>

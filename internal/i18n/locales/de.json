@@ -2088,6 +2088,7 @@
   "挂载点不存在": "Mountpunkt existiert nicht",
   "挂载点为只读": "Mountpunkt ist schreibgeschützt",
   "挂载点已停用": "Mountpunkt ist deaktiviert",
+  "挂载点需为绝对路径（Linux 如 /x，Windows 如 C:\\mount）": "Der Bereitstellungspunkt muss ein absoluter Pfad sein (z. B. /x unter Linux, C:\\mount unter Windows)",
   "挂载点需为绝对路径，例如 /x": "Mount point must be an absolute path, e.g. /x",
   "挂载目标 %q 必须是绝对路径": "Mount-Ziel %q muss ein absoluter Pfad sein",
   "挂载目标 %s 重复": "Mount-Ziel %s doppelt",

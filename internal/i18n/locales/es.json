@@ -2088,6 +2088,7 @@
   "挂载点不存在": "El punto de montaje no existe",
   "挂载点为只读": "El punto de montaje es de solo lectura",
   "挂载点已停用": "El punto de montaje está desactivado",
+  "挂载点需为绝对路径（Linux 如 /x，Windows 如 C:\\mount）": "El punto de montaje debe ser una ruta absoluta (p. ej. /x en Linux, C:\\mount en Windows)",
   "挂载点需为绝对路径，例如 /x": "Mount point must be an absolute path, e.g. /x",
   "挂载目标 %q 必须是绝对路径": "El destino de montaje %q debe ser una ruta absoluta",
   "挂载目标 %s 重复": "El destino de montaje %s está duplicado",

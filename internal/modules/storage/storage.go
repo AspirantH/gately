@@ -152,6 +152,11 @@ func isWinAbs(p string) bool {
 	return len(p) > 2 && p[1] == ':' && (p[2] == '\\' || p[2] == '/')
 }
 
+// isWinDriveRoot 判断是否为 Windows 盘符根目录（X:\ 或 X:/）。
+func isWinDriveRoot(p string) bool {
+	return len(p) == 3 && p[1] == ':' && (p[2] == '\\' || p[2] == '/')
+}
+
 // Module 是存储模块。
 type Module struct {
 	mu       sync.Mutex

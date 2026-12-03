@@ -147,14 +147,17 @@ func validateRClone(mt *Mount) error {
 	}
 	mt.MountPoint = strings.TrimSpace(mt.MountPoint)
 	if !filepath.IsAbs(mt.MountPoint) {
-		return errors.New("挂载点需为绝对路径，例如 /x")
+		return errors.New("挂载点需为绝对路径（Linux 如 /x，Windows 如 C:\\mount）")
 	}
 	if err := fsperm.CheckExposable(mt.MountPoint); err != nil {
 		return err
 	}
-	// 允许 Gately 自动创建挂载目录：OpenWrt 上挂载点通常是 /x 这类新建目录
-	if err := os.MkdirAll(mt.MountPoint, 0o755); err != nil {
-		return fmt.Errorf("创建挂载目录失败: %w", err)
+	// 允许 Gately 自动创建挂载目录：OpenWrt 上挂载点通常是 /x 这类新建目录。
+	// Windows 盘符（X:\）由 WinFsp 在挂载时提供，盘符本身不存在，MkdirAll 会失败。
+	if !isWinDriveRoot(mt.MountPoint) {
+		if err := os.MkdirAll(mt.MountPoint, 0o755); err != nil {
+			return fmt.Errorf("创建挂载目录失败: %w", err)
+		}
 	}
 	mt.Path = ""
 	mt.Domain = ""

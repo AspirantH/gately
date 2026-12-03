@@ -323,6 +323,17 @@ func TestValidateRCloneCacheDir(t *testing.T) {
 	}
 }
 
+func TestIsWinDriveRoot(t *testing.T) {
+	for p, want := range map[string]bool{
+		`X:\`: true, `X:/`: true, `X:`: false,
+		`C:\mount`: false, `/x`: false, ``: false,
+	} {
+		if got := isWinDriveRoot(p); got != want {
+			t.Errorf("isWinDriveRoot(%q) = %v, want %v", p, got, want)
+		}
+	}
+}
+
 func TestValidateRCloneMountPoint(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "x")
 	mt := &Mount{

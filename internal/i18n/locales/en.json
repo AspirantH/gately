@@ -2088,6 +2088,7 @@
   "挂载点不存在": "Mount point does not exist",
   "挂载点为只读": "Mount point is read-only",
   "挂载点已停用": "Mount point is disabled",
+  "挂载点需为绝对路径（Linux 如 /x，Windows 如 C:\\mount）": "Mount point must be an absolute path (e.g. /x on Linux, C:\\mount on Windows)",
   "挂载点需为绝对路径，例如 /x": "Mount point must be an absolute path, e.g. /x",
   "挂载目标 %q 必须是绝对路径": "Mount target %q must be an absolute path",
   "挂载目标 %s 重复": "Duplicate mount target %s",
