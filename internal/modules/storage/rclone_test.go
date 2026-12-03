@@ -386,6 +386,27 @@ func TestRCloneReadinessError(t *testing.T) {
 	}
 }
 
+func TestRCloneGenerationView(t *testing.T) {
+	m := New()
+	mt := &Mount{Key: "k", Name: "n", Type: TypeRClone, MountPoint: filepath.Join(t.TempDir(), "mnt")}
+	m.markRCloneWant("k")
+	m.markRCloneApplied("k", 1)
+	v := m.viewLocked(mt).(*mountView)
+	if v.RClone.Generation != 1 || v.RClone.AppliedGeneration != 1 {
+		t.Fatalf("初始代次应一致: %+v", v.RClone)
+	}
+	m.markRCloneWant("k")
+	v = m.viewLocked(mt).(*mountView)
+	if v.RClone.Generation != 2 || v.RClone.AppliedGeneration != 1 {
+		t.Fatalf("配置变更后 want 应先于 applied: %+v", v.RClone)
+	}
+	m.markRCloneApplied("k", 2)
+	v = m.viewLocked(mt).(*mountView)
+	if v.RClone.Generation != 2 || v.RClone.AppliedGeneration != 2 {
+		t.Fatalf("同步完成后代次应一致: %+v", v.RClone)
+	}
+}
+
 func TestRCloneViewMasksSecrets(t *testing.T) {
 	m := &Module{}
 	mt := &Mount{

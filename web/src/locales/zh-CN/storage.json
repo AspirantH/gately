@@ -163,5 +163,6 @@
   "noChecksumTip": "上传时不计算校验和，可提升速度但降低可靠性",
   "noSeekTip": "禁用 Seek，适用于不支持随机读取的远端",
   "noModTimeTip": "不上传文件修改时间到远端",
-  "asyncReadTip": "异步读取；默认开启，某些 WebDAV 服务关闭后更稳定"
+  "asyncReadTip": "异步读取；默认开启，某些 WebDAV 服务关闭后更稳定",
+  "rcloneApplying": "正在应用配置"
 }

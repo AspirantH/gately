@@ -120,6 +120,10 @@ type rcloneView struct {
 	Error    string `json:"error,omitempty"`
 	// LastExit 是 mount 进程最近一次退出的原因，启动失败时用于区分配置错误与 FUSE 问题
 	LastExit string `json:"lastExit,omitempty"`
+	// Generation 是配置变更期望代次，AppliedGeneration 是运行时已套用的代次。
+	// 前端提交后轮询两者，避免把尚未重启完成的旧进程状态当成最终结果。
+	Generation        uint64 `json:"generation,omitempty"`
+	AppliedGeneration uint64 `json:"appliedGeneration,omitempty"`
 }
 
 // rcloneReadinessError 返回挂载点未就绪的具体原因；进程启动后立即退出时
@@ -641,11 +645,31 @@ func (m *Module) rcloneSpecLocked(key string, mt *Mount) (proc.Spec, error) {
 	}, nil
 }
 
+// markRCloneWant 在配置写入后立刻登记期望代次；crud 回调持有 m.mu，不能在此锁 m.mu。
+func (m *Module) markRCloneWant(key string) {
+	m.rcloneGenMu.Lock()
+	defer m.rcloneGenMu.Unlock()
+	m.rcloneGen++
+	m.rcloneWant[key] = m.rcloneGen
+}
+
+// markRCloneApplied 由异步同步器在本次启停完成后调用。
+func (m *Module) markRCloneApplied(key string, gen uint64) {
+	m.rcloneGenMu.Lock()
+	defer m.rcloneGenMu.Unlock()
+	m.rcloneApplied[key] = gen
+}
+
 // syncRClone 按当前配置启动、重启或停止某个挂载点的 rclone 进程。
 // 由 crud 的变更回调异步调用：回调执行时持有 m.mu，不能在其中等待进程退出。
 func (m *Module) syncRClone(key string) {
 	m.rcloneMu.Lock()
 	defer m.rcloneMu.Unlock()
+
+	m.rcloneGenMu.Lock()
+	gen := m.rcloneWant[key]
+	m.rcloneGenMu.Unlock()
+	defer m.markRCloneApplied(key, gen)
 
 	m.mu.Lock()
 	mt := m.coll.Find(key)
@@ -730,6 +754,9 @@ func (m *Module) viewLocked(mt *Mount) any {
 	if mt.Type != TypeRClone {
 		return v
 	}
+	m.rcloneGenMu.Lock()
+	gen, appliedGen := m.rcloneWant[mt.Key], m.rcloneApplied[mt.Key]
+	m.rcloneGenMu.Unlock()
 	out := &mountView{Mount: &v}
 	// 以内核中的真实挂载为准：rclone 以 --daemon 启动、或由外部脚本挂载时，
 	// 进程已退出但挂载目录依然可用，不能报告为“未运行”。
@@ -738,7 +765,8 @@ func (m *Module) viewLocked(mt *Mount) any {
 		st := rt.sup.State()
 		out.RClone = &rcloneView{
 			Running: st.Running || mounted, PID: st.PID, Restarts: st.Restarts,
-			LastExit: st.LastExit,
+			LastExit:   st.LastExit,
+			Generation: gen, AppliedGeneration: appliedGen,
 		}
 		if mounted {
 			out.RClone.Error, out.RClone.LastExit = "", ""
@@ -750,7 +778,10 @@ func (m *Module) viewLocked(mt *Mount) any {
 			}
 		}
 	} else {
-		out.RClone = &rcloneView{Running: mounted}
+		out.RClone = &rcloneView{
+			Running:    mounted,
+			Generation: gen, AppliedGeneration: appliedGen,
+		}
 	}
 	return out
 }

@@ -170,8 +170,15 @@ type Module struct {
 	// rclone 按挂载点 key 保存托管进程；rcloneMu 串行化启动、重启与停止，避免并发交错
 	rcloneMu sync.Mutex
 	rclone   map[string]*rcloneRuntime
-	install  *binstall.Installer
-	winfsp   *binstall.Installer
+	// rcloneWant/rcloneApplied 记录配置变更代次：回调里立刻递增 want，
+	// 异步 syncRClone 完成后写入 applied，列表接口据此告诉前端状态是否已套用最新配置。
+	// 使用独立锁：crud 的 Changed 回调持有 m.mu，不能再锁 m.mu。
+	rcloneGenMu   sync.Mutex
+	rcloneGen     uint64
+	rcloneWant    map[string]uint64
+	rcloneApplied map[string]uint64
+	install       *binstall.Installer
+	winfsp        *binstall.Installer
 	// httpClient 返回下载 rclone 使用的 HTTP 客户端，由框架按“更新代理”设置注入
 	httpClient func() *http.Client
 }
@@ -179,9 +186,11 @@ type Module struct {
 // New 创建模块。
 func New() *Module {
 	return &Module{
-		backends:   map[string]backend{},
-		rclone:     map[string]*rcloneRuntime{},
-		httpClient: defaultHTTPClient,
+		backends:      map[string]backend{},
+		rclone:        map[string]*rcloneRuntime{},
+		rcloneWant:    map[string]uint64{},
+		rcloneApplied: map[string]uint64{},
+		httpClient:    defaultHTTPClient,
 	}
 }
 
@@ -263,8 +272,8 @@ func (m *Module) Init(env module.Env) error {
 				"bearerTokenCommand": mt.BearerTokenCommand, "headers": mt.Headers,
 			}
 		},
-		Changed: func(key string) { go m.syncRClone(key) },
-		Removed: func(key string) { go m.syncRClone(key) },
+		Changed: func(key string) { m.markRCloneWant(key); go m.syncRClone(key) },
+		Removed: func(key string) { m.markRCloneWant(key); go m.syncRClone(key) },
 	}
 	// 升级前保存的挂载点没有经过上面的校验：目录是配置目录或位于其中的不再提供访问（见 open），这里提示用户修改；
 	// 包含配置目录的照常提供，配置目录被自动隐藏（见 localBackend），同样记一条说明

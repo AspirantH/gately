@@ -17,6 +17,7 @@
           <template v-if="m.remark" #sub>{{ m.remark }}</template>
           <template #status>
             <StatusBadge v-if="!m.enable" type="off" :text="t('common.disabled')" />
+            <StatusBadge v-else-if="m.type === 'rclone' && m.rclone && m.rclone.generation && (m.rclone.appliedGeneration ?? 0) < m.rclone.generation" type="pending" :text="t('storage.rcloneApplying')" />
             <StatusBadge v-else-if="m.type === 'rclone' && m.rclone && !m.rclone.running" type="error" :text="t('storage.rcloneNotRunning')" />
             <StatusBadge v-else-if="m.readOnly" type="info" :text="t('storage.readOnly')" />
             <StatusBadge v-else type="running" :text="t('storage.readWrite')" />
@@ -299,7 +300,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { CopyPlus, Download, File, Folder, FolderOpen, FolderPlus, HardDrive, Pencil, Plus, RefreshCw, Save, Server, Terminal, Trash2, Upload } from 'lucide-vue-next'
@@ -399,7 +400,7 @@ interface Mount {
   noSeek?: boolean
   noModTime?: boolean
   extraArgs?: string
-  rclone?: { running: boolean; pid?: number; restarts: number; error?: string; lastExit?: string }
+  rclone?: { running: boolean; pid?: number; restarts: number; error?: string; lastExit?: string; generation?: number; appliedGeneration?: number }
 }
 interface Entry {
   name: string
@@ -679,38 +680,53 @@ function openEditor(m?: Mount, copy = false) {
 async function save() {
   try {
     const { key } = editing.value
+    const type = editing.value.type
+    const enable = editing.value.enable
     const body = { ...editing.value }
     delete body.key
     // rclone 运行状态由后端生成，不随配置提交
     delete body.rclone
+    let savedKey = key
     if (key) {
       await api.put(`/api/storage/mounts/${key}`, body)
     } else {
-      await createItem('/api/storage/mounts', body, copyFrom.value)
+      const created = await createItem<{ key?: string }>('/api/storage/mounts', body, copyFrom.value)
+      savedKey = created?.key
     }
     editorVisible.value = false
-    await load()
+    await refreshMountState(savedKey, type, enable)
   } catch (e) {
     ElMessage.error((e as Error).message)
   }
 }
 
-// rclone 的启停由后端异步执行，保存接口返回时进程状态可能还没更新。
-// 短时间轮询状态，避免用户必须刷新页面才能看到“可读写 / 未运行”。
+// crud 的变更回调在持锁状态下只登记期望代次，真正的启停由后端异步完成。
+// 前端轮询到“已应用代次 >= 提交时代次”且运行态符合预期，才认为本次保存/启停完成。
 async function waitMountState(key: string, wantRunning: boolean) {
   const deadline = Date.now() + 5000
+  let generation: number | undefined
   let errorStreak = 0
   while (Date.now() < deadline) {
     await load()
     const m = mounts.value.find((item) => item.key === key)
     if (!m || m.type !== 'rclone') return
-    if (m.rclone?.running === wantRunning) return
-    // 后端异步启动时可能短暂读到上一次的错误；连续两次仍存在才当作本次失败
-    errorStreak = wantRunning && m.rclone?.error ? errorStreak + 1 : 0
+    if (generation === undefined) generation = m.rclone?.generation
+    const generationReady = generation === undefined || (m.rclone?.appliedGeneration ?? 0) >= generation
+    if (generationReady && m.rclone?.running === wantRunning) return
+    // 已应用本次配置后仍报告错误，才当作本次失败；旧错误不再干扰
+    errorStreak = wantRunning && generationReady && m.rclone?.error ? errorStreak + 1 : 0
     if (errorStreak >= 2) return
     await new Promise((resolve) => window.setTimeout(resolve, 250))
   }
   await load()
+}
+
+async function refreshMountState(key?: string, type?: Mount['type'], enable?: boolean) {
+  if (key && type === 'rclone' && enable !== undefined) {
+    await waitMountState(key, enable)
+  } else {
+    await load()
+  }
 }
 
 async function toggle(m: Mount, enable: boolean) {
@@ -719,11 +735,7 @@ async function toggle(m: Mount, enable: boolean) {
     if (!enable && current.value?.key === m.key) {
       current.value = undefined
     }
-    if (m.type === 'rclone' && m.key) {
-      await waitMountState(m.key, enable)
-    } else {
-      await load()
-    }
+    await refreshMountState(m.key, m.type, enable)
   } catch (e) {
     ElMessage.error((e as Error).message)
   }
@@ -842,11 +854,23 @@ async function del(e: Entry) {
   }
 }
 
+let statusTimer: number | undefined
+
 onMounted(() => {
   void load()
   void loadSystemInfo()
   void loadRCloneBinary()
   void loadRCloneDownloadUrl()
+  // rclone 进程可能自动重启或异常退出，页面停留期间持续校准状态
+  statusTimer = window.setInterval(() => {
+    if (!document.hidden) void load()
+  }, 5000)
+})
+
+onBeforeUnmount(() => {
+  if (statusTimer !== undefined) {
+    window.clearInterval(statusTimer)
+  }
 })
 </script>
 
@@ -913,10 +937,27 @@ onMounted(() => {
   flex: 0 0 170px !important;
   width: 170px !important;
 }
+/* 无标签的复选框行与右侧输入区对齐，不再贴着弹窗左边 */
+.rclone-collapse:not(.rclone-collapse-top) :deep(.rclone-flags) {
+  margin-left: 170px;
+}
+/* 固定列宽网格，避免不同文案长度导致多行复选框错位 */
 .rclone-flags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 18px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px 12px;
+}
+.rclone-flags :deep(.el-checkbox) {
+  margin-right: 0;
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .rclone-flags {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rclone-collapse:not(.rclone-collapse-top) :deep(.rclone-flags) {
+    margin-left: 0;
+  }
 }
 .w-full {
   width: 100%;

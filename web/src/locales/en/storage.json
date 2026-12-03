@@ -163,5 +163,6 @@
   "noChecksumTip": "Skip checksums when uploading; faster but less reliable",
   "noSeekTip": "Disable seek for remotes that do not support random reads",
   "noModTimeTip": "Do not upload file modification times to the remote",
-  "asyncReadTip": "Async reads; enabled by default, disabling helps with some WebDAV servers"
+  "asyncReadTip": "Async reads; enabled by default, disabling helps with some WebDAV servers",
+  "rcloneApplying": "Applying configuration"
 }
