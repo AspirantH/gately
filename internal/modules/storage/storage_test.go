@@ -2,13 +2,15 @@ package storage
 
 import (
 	"io"
-	"net/http/httptest"
+	"log"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	xwebdav "golang.org/x/net/webdav"
+	"github.com/wangwanjie/gately/internal/config"
+	"github.com/wangwanjie/gately/internal/logbuf"
+	"github.com/wangwanjie/gately/internal/module"
 )
 
 // exercise 对任意后端执行完整的增删改查流程。
@@ -76,20 +78,6 @@ func TestLocalBackend(t *testing.T) {
 	}
 }
 
-func TestDAVBackend(t *testing.T) {
-	dir := t.TempDir()
-	srv := httptest.NewServer(&xwebdav.Handler{FileSystem: xwebdav.Dir(dir), LockSystem: xwebdav.NewMemLS()})
-	defer srv.Close()
-	b, err := newDAV(srv.URL+"/dav", "", "", false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer b.Close()
-	// 根路径 /dav 需先存在
-	_ = os.MkdirAll(filepath.Join(dir, "dav"), 0o755)
-	exercise(t, b)
-}
-
 func TestMountValidate(t *testing.T) {
 	m := Mount{Name: "x", Type: TypeLocal, Path: "relative"}
 	if err := m.Validate(); err == nil {
@@ -99,8 +87,52 @@ func TestMountValidate(t *testing.T) {
 	if err := m.Validate(); err != nil {
 		t.Fatal(err)
 	}
-	m = Mount{Name: "x", Type: TypeWebDAV, URL: "ftp://h"}
+	m = Mount{Name: "x", Type: legacyTypeWebDAV, URL: "ftp://h"}
 	if err := m.Validate(); err == nil {
 		t.Fatal("非 http 地址应报错")
+	}
+	if m.Type != TypeRClone {
+		t.Fatalf("旧 webdav 类型应归一化为 rclone，实际为 %q", m.Type)
+	}
+	m = Mount{Name: "x", Type: legacyTypeWebDAV, URL: "https://dav.example.com/dav"}
+	if err := m.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	if m.Type != TypeRClone || m.MountPoint == "" {
+		t.Fatalf("旧 webdav 类型应迁移为带挂载点的 rclone: %+v", m)
+	}
+}
+
+func TestMigrateLegacyWebDAVOnLoad(t *testing.T) {
+	st, err := config.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw := `{"mounts":[{"key":"k1","name":"旧 WebDAV","type":"webdav","enable":true,"url":"https://dav.example.com/dav","username":"u","password":"p"}]}`
+	if err := st.WriteRaw(ID, []byte(raw)); err != nil {
+		t.Fatal(err)
+	}
+	m := New()
+	if err := m.Init(module.Env{Store: st, Logs: logbuf.New(20, log.New(io.Discard, "", 0))}); err != nil {
+		t.Fatal(err)
+	}
+	mt := m.coll.Find("k1")
+	if mt == nil || mt.Type != TypeRClone || mt.MountPoint == "" || !mt.Enable {
+		t.Fatalf("旧 WebDAV 配置未迁移为启用的 rclone: %+v", mt)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(mt.MountPoint) })
+
+	// MountList 是备份模块看到的导出视图，迁移后也应只暴露 rclone 类型
+	list := m.MountList()
+	if len(list) != 1 || list[0].Key != "k1" || list[0].Type != TypeRClone || !list[0].Enable {
+		t.Fatalf("导出视图未反映迁移结果: %+v", list)
+	}
+
+	var saved fileConfig
+	if _, err := st.Load(ID, &saved); err != nil {
+		t.Fatal(err)
+	}
+	if len(saved.Mounts) != 1 || saved.Mounts[0].Type != TypeRClone || saved.Mounts[0].MountPoint != mt.MountPoint {
+		t.Fatalf("迁移结果未落盘: %+v", saved.Mounts)
 	}
 }

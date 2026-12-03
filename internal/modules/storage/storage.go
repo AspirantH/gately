@@ -30,11 +30,12 @@ const ID = "storage"
 
 // 挂载类型。
 const (
-	TypeLocal  = "local"
-	TypeWebDAV = "webdav"
-	TypeSMB    = "smb"
+	TypeLocal = "local"
+	TypeSMB   = "smb"
 	// TypeRClone 通过 rclone mount 把远程 WebDAV 挂载为本地目录
 	TypeRClone = "rclone"
+	// legacyTypeWebDAV 是旧版内置 WebDAV 后端的类型值，加载与写入时统一迁移为 rclone。
+	legacyTypeWebDAV = "webdav"
 )
 
 // Mount 是一个存储挂载点。
@@ -52,11 +53,11 @@ type Mount struct {
 	// Path 是本地目录（绝对路径），Type 为 local 时使用
 	Path string `json:"path"`
 
-	// 以下字段在 Type 为 webdav 或 smb 时使用；smb 的 URL 形如 smb://主机[:端口]/共享名[/子目录]
+	// 以下字段在 Type 为 rclone 或 smb 时使用；rclone 的 URL 为 WebDAV 地址，smb 的 URL 形如 smb://主机[:端口]/共享名[/子目录]
 	URL      string `json:"url"`
 	Username string `json:"username"`
 	Password string `json:"password"`
-	// SkipVerify 仅 webdav 使用
+	// SkipVerify 仅 rclone 使用
 	SkipVerify bool `json:"skipVerify"`
 	// Domain 是 SMB 认证所用的域或工作组，仅 smb 使用，通常留空
 	Domain string `json:"domain,omitempty"`
@@ -81,6 +82,13 @@ func (mt *Mount) Validate() error {
 	if mt.Name == "" {
 		return errors.New("名称不能为空")
 	}
+	// 旧版内置 WebDAV 类型统一按 rclone 处理，外部脚本仍可用旧值提交但不会再走 DAV 后端
+	if mt.Type == legacyTypeWebDAV {
+		mt.Type = TypeRClone
+		if strings.TrimSpace(mt.MountPoint) == "" {
+			mt.MountPoint = legacyWebDAVMountPoint(mt, 0)
+		}
+	}
 	// 只有 rclone 类型保留这些字段；从 rclone 改为其他类型时不留下残留配置
 	mountPoint, opts := mt.MountPoint, mt.RCloneOptions
 	mt.MountPoint, mt.RCloneOptions = "", RCloneOptions{}
@@ -95,13 +103,6 @@ func (mt *Mount) Validate() error {
 			return errors.New("本地路径不是目录")
 		}
 		mt.URL, mt.Username, mt.Password, mt.SkipVerify, mt.Domain = "", "", "", false, ""
-	case TypeWebDAV:
-		u, err := url.Parse(strings.TrimSpace(mt.URL))
-		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-			return errors.New("WebDAV 地址需以 http:// 或 https:// 开头")
-		}
-		mt.URL = u.String()
-		mt.Path, mt.Domain = "", ""
 	case TypeSMB:
 		addr, share, sub, err := parseSMB(mt.URL)
 		if err != nil {
@@ -227,6 +228,11 @@ func (m *Module) Init(env module.Env) error {
 	if _, err := m.store.Load(ID, &m.cfg); err != nil {
 		return err
 	}
+	if m.migrateLegacyWebDAV() {
+		if err := m.store.Save(ID, m.cfg); err != nil {
+			return err
+		}
+	}
 	m.install = m.newRCloneInstaller()
 	m.winfsp = m.newWinFspInstaller()
 	m.coll = &crud.Collection[Mount]{
@@ -273,6 +279,31 @@ func (m *Module) Init(env module.Env) error {
 		}
 	}
 	return nil
+}
+
+// migrateLegacyWebDAV 把旧版内置 WebDAV 挂载点迁移为 rclone 类型。
+// 迁移在 Init 中完成，老配置、备份恢复和手工编辑的配置都会经过这里。
+func (m *Module) migrateLegacyWebDAV() bool {
+	changed := false
+	for i := range m.cfg.Mounts {
+		mt := &m.cfg.Mounts[i]
+		if mt.Type != legacyTypeWebDAV {
+			continue
+		}
+		mt.Type = TypeRClone
+		if strings.TrimSpace(mt.MountPoint) == "" {
+			mt.MountPoint = legacyWebDAVMountPoint(mt, i)
+		}
+		applyRCloneDefaults(mt)
+		if err := validate(mt); err != nil {
+			m.logs.Add(logbuf.LevelWarn, "", fmt.Sprintf("挂载点 %s 已从内置 WebDAV 迁移到 rclone，但配置无效（%v），已暂时停用；请检查 WebDAV 地址与挂载点", mt.Name, err))
+			mt.Enable = false
+		} else {
+			m.logs.Add(logbuf.LevelInfo, "", fmt.Sprintf("挂载点 %s 已从内置 WebDAV 迁移到 rclone，本地挂载点 %s", mt.Name, mt.MountPoint))
+		}
+		changed = true
+	}
+	return changed
 }
 
 // Start 实现 module.Module，启动已启用的 rclone 挂载。
@@ -377,7 +408,7 @@ func (m *Module) open(key string, write bool) (backend, error) {
 		}
 		b, err = newLocal(mt.MountPoint)
 	default:
-		b, err = newDAV(mt.URL, mt.Username, mt.Password, mt.SkipVerify)
+		return nil, fmt.Errorf("不支持的存储类型 %q", mt.Type)
 	}
 	if err != nil {
 		return nil, err

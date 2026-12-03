@@ -11,7 +11,7 @@
         <EntityCard v-bind="bind" :class="{ active: m.key === current?.key }" :compact="compact || sorting">
           <template #lead>
             <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
-            <div v-else class="mt-icon"><component :is="m.type === 'local' ? Folder : m.type === 'smb' ? Server : m.type === 'rclone' ? HardDrive : Cloud" :size="18" /></div>
+            <div v-else class="mt-icon"><component :is="m.type === 'local' ? Folder : m.type === 'smb' ? Server : HardDrive" :size="18" /></div>
           </template>
           <template #title>{{ m.name }}</template>
           <template v-if="m.remark" #sub>{{ m.remark }}</template>
@@ -136,7 +136,6 @@
         <el-form-item :label="t('storage.type')">
           <el-radio-group v-model="editing.type" @change="onTypeChange">
             <el-radio-button value="local">{{ t('storage.localDir') }}</el-radio-button>
-            <el-radio-button value="webdav">{{ t('storage.remoteWebdav') }}</el-radio-button>
             <el-radio-button value="smb">{{ t('storage.remoteSmb') }}</el-radio-button>
             <el-radio-button value="rclone">rclone</el-radio-button>
           </el-radio-group>
@@ -147,7 +146,7 @@
         </el-form-item>
         <template v-else-if="editing.type === 'rclone'">
           <el-form-item><template #label>{{ t('storage.url') }} <FieldTip :content="t('storage.urlTip')" /></template>
-            <el-input v-model="editing.url" class="mono" placeholder="https://10.0.0.1:8888/dav" />
+            <el-input v-model="editing.url" class="mono" placeholder="https://nas.example.com:5006/dav" />
           </el-form-item>
           <el-row :gutter="12">
             <el-col :span="12">
@@ -169,9 +168,8 @@
             <el-switch v-model="editing.skipVerify" />
             <span class="help">{{ t('storage.skipVerifyHelp') }}</span>
           </el-form-item>
-          <el-form-item><template #label>{{ t('storage.mountPoint') }} <FieldTip :content="t('storage.mountPointTip')" /></template>
+          <el-form-item><template #label>{{ t('storage.mountPoint') }} <FieldTip :content="mountPointTip" /></template>
             <el-input v-model="editing.mountPoint" class="mono" :placeholder="mountPointPlaceholder" />
-            <div class="form-help">{{ t('storage.mountPointHelp') }}</div>
             <ConfigDirHint :paths="[editing.mountPoint || '']" />
           </el-form-item>
 
@@ -274,7 +272,7 @@
         </template>
         <template v-else>
           <el-form-item :label="t('storage.url')">
-            <el-input v-model="editing.url" class="mono" :placeholder="editing.type === 'smb' ? 'smb://192.168.1.10/share' : 'https://nas.example.com:5006/dav'" />
+            <el-input v-model="editing.url" class="mono" placeholder="smb://192.168.1.10/share" />
             <div v-if="editing.type === 'smb'" class="form-help">{{ t('storage.smbUrlHelp') }}</div>
           </el-form-item>
           <el-form-item :label="t('storage.username')"><el-input v-model="editing.username" /></el-form-item>
@@ -304,7 +302,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { Cloud, CopyPlus, Download, File, Folder, FolderOpen, FolderPlus, HardDrive, Pencil, Plus, RefreshCw, Save, Server, Terminal, Trash2, Upload } from 'lucide-vue-next'
+import { CopyPlus, Download, File, Folder, FolderOpen, FolderPlus, HardDrive, Pencil, Plus, RefreshCw, Save, Server, Terminal, Trash2, Upload } from 'lucide-vue-next'
 import { api, errorText, type SystemInfo } from '../api'
 import { isReadonly } from '../nav'
 import LogCard from '../components/LogCard.vue'
@@ -336,7 +334,7 @@ interface Mount {
   name: string
   // group 为列表中的分组名称，只影响展示，留空为未分组
   group?: string
-  type: 'local' | 'webdav' | 'smb' | 'rclone'
+  type: 'local' | 'smb' | 'rclone'
   remark: string
   enable: boolean
   readOnly: boolean
@@ -437,7 +435,9 @@ const rcloneDownloadPlatform = ref('')
 // 服务端平台决定路径示例：Windows 用盘符，Linux/OpenWrt 用斜杠路径；只做提示，不预填
 const systemOs = ref('')
 const isWindows = computed(() => systemOs.value === 'windows')
-const mountPointPlaceholder = computed(() => isWindows.value ? '如 X:\\' : '如 /x')
+const mountPointExample = computed(() => isWindows.value ? 'X:\\' : '/x')
+const mountPointPlaceholder = computed(() => `如 ${mountPointExample.value}`)
+const mountPointTip = computed(() => t('storage.mountPointTip', { example: mountPointExample.value }))
 const rcloneBinaryPlaceholder = computed(() => isWindows.value ? '如 C:\\gately\\data\\bin\\rclone.exe' : '/usr/bin/rclone')
 // 编辑框中默认展开的高级分组
 const rcloneOpenGroups = ref<string[]>(['cache'])
@@ -695,13 +695,35 @@ async function save() {
   }
 }
 
+// rclone 的启停由后端异步执行，保存接口返回时进程状态可能还没更新。
+// 短时间轮询状态，避免用户必须刷新页面才能看到“可读写 / 未运行”。
+async function waitMountState(key: string, wantRunning: boolean) {
+  const deadline = Date.now() + 5000
+  let errorStreak = 0
+  while (Date.now() < deadline) {
+    await load()
+    const m = mounts.value.find((item) => item.key === key)
+    if (!m || m.type !== 'rclone') return
+    if (m.rclone?.running === wantRunning) return
+    // 后端异步启动时可能短暂读到上一次的错误；连续两次仍存在才当作本次失败
+    errorStreak = wantRunning && m.rclone?.error ? errorStreak + 1 : 0
+    if (errorStreak >= 2) return
+    await new Promise((resolve) => window.setTimeout(resolve, 250))
+  }
+  await load()
+}
+
 async function toggle(m: Mount, enable: boolean) {
   try {
     await api.put(`/api/storage/mounts/${m.key}/enable`, { enable })
     if (!enable && current.value?.key === m.key) {
       current.value = undefined
     }
-    await load()
+    if (m.type === 'rclone' && m.key) {
+      await waitMountState(m.key, enable)
+    } else {
+      await load()
+    }
   } catch (e) {
     ElMessage.error((e as Error).message)
   }

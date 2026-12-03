@@ -133,10 +133,11 @@ API는 `GET` / `PUT /api/fileusers`이며 API 토큰에는 `fileusers:read` / `f
 | 필드 | 설명 |
 | --- | --- |
 | `name`, `remark`, `enable` | 이름, 메모, 사용 스위치 |
-| `type` | `local`(로컬 디렉터리), `webdav`(원격 WebDAV) 또는 `smb`(SMB 공유) |
+| `type` | `local` (local directory), `rclone` (remote WebDAV mounted via rclone) or `smb` (SMB share) |
 | `path` | 로컬 디렉터리이며 이미 존재하는 절대 경로여야 합니다(`local`에서 사용). Gately 설정 디렉터리나 그 안의 디렉터리는 지정할 수 없습니다. 설정 디렉터리를 포함하는 디렉터리(데이터 볼륨 전체 등)는 사용할 수 있으며 설정 디렉터리는 자동으로 숨겨집니다 |
-| `url`, `username`, `password` | 원격 주소와 계정. 비밀번호는 UI에서 마스킹됩니다(`webdav`, `smb`에서 사용). WebDAV 주소는 `http://` 또는 `https://`로 시작하고, SMB 주소는 `smb://호스트[:포트]/공유이름[/하위디렉터리]` 형식이며 SMB2/3를 지원합니다. 사용자 이름을 비우면 게스트로 접속합니다 |
-| `skipVerify` | HTTPS 인증서 검증을 건너뜁니다(`webdav`에서 사용) |
+| `url`, `username`, `password` | Remote address and account; the password is masked in the UI (used by `rclone` and `smb`). A WebDAV address starts with `http://` or `https://`; an SMB address looks like `smb://host[:port]/share[/subdir]`, SMB2/3 is supported and an empty username connects as guest |
+| `skipVerify` | Skip HTTPS certificate verification (used by `rclone`) |
+| `mountPoint` | Local mount directory for `rclone`, must be absolute; created automatically on the Gately host if missing |
 | `domain` | SMB 인증에 사용할 도메인 또는 작업 그룹. 보통 비워 둡니다(`smb`에서 사용) |
 | `readOnly` | 읽기 전용 마운트이며 파일 관리가 모든 쓰기 작업을 거부합니다 |
 

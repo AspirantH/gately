@@ -133,10 +133,11 @@ WebDAV、FTP 與 SMB 共用一份「共用使用者」，欄位與各服務的�
 | 欄位 | 說明 |
 | --- | --- |
 | `name`、`remark`、`enable` | 名稱、備註與啟用開關 |
-| `type` | `local`（本機目錄）、`webdav`（遠端 WebDAV）或 `smb`（SMB 共用） |
+| `type` | `local` (local directory), `rclone` (remote WebDAV mounted via rclone) or `smb` (SMB share) |
 | `path` | 本機目錄，需為已存在的絕對路徑（`local` 使用）；不能是 Gately 的設定目錄或其中的目錄；包含設定目錄的目錄（例如整個資料磁碟）可以使用，設定目錄會被自動隱藏 |
 | `url`、`username`、`password` | 遠端位址與帳號，密碼在介面中遮蔽（`webdav`、`smb` 使用）。WebDAV 位址以 `http://` 或 `https://` 開頭；SMB 位址形如 `smb://主機[:連接埠]/共用名稱[/子目錄]`，支援 SMB2/3，使用者名稱留空時以來賓身分存取 |
-| `skipVerify` | 略過 HTTPS 憑證驗證（`webdav` 使用） |
+| `skipVerify` | Skip HTTPS certificate verification (used by `rclone`) |
+| `mountPoint` | Local mount directory for `rclone`, must be absolute; created automatically on the Gately host if missing |
 | `domain` | SMB 認證所用的網域或工作群組，通常留空（`smb` 使用） |
 | `readOnly` | 唯讀掛載，檔案管理拒絕一切寫入操作 |
 

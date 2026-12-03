@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/wangwanjie/gately/internal/binstall"
 	"github.com/wangwanjie/gately/internal/crud"
@@ -131,6 +132,59 @@ func rcloneReadinessError(st proc.State) string {
 		return st.LastExit
 	}
 	return ""
+}
+
+// legacyWebDAVMountPoint 为旧版内置 WebDAV 挂载点生成独立的本地挂载目录。
+// Key 可能来自手工编辑的配置，先清洗成安全的目录名，避免越出 gately-mounts。
+func legacyWebDAVMountPoint(mt *Mount, index int) string {
+	key := strings.Map(func(r rune) rune {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) || r == '-' || r == '_' {
+			return r
+		}
+		return '-'
+	}, strings.TrimSpace(mt.Key))
+	if key == "" {
+		key = fmt.Sprintf("webdav-%d", index)
+	}
+	return filepath.Join(os.TempDir(), "gately-mounts", key)
+}
+
+// applyRCloneDefaults 补齐旧 WebDAV 配置迁移时缺失的 rclone 常用参数，
+// 与前端新建 rclone 挂载点的默认值保持一致。
+func applyRCloneDefaults(mt *Mount) {
+	o := &mt.RCloneOptions
+	for _, pair := range []struct {
+		dst *string
+		def string
+	}{
+		{&o.VFSCacheMode, "writes"},
+		{&o.VFSCacheMaxSize, "-1"},
+		{&o.VFSCacheMaxAge, "3600s"},
+		{&o.VFSCacheMinFree, "-1"},
+		{&o.DirCacheTime, "300s"},
+		{&o.PollInterval, "60s"},
+		{&o.ReadChunkSize, "128M"},
+		{&o.ReadChunkSizeMax, "-1"},
+		{&o.ReadChunkStreams, "0"},
+		{&o.ReadAhead, "1M"},
+		{&o.WriteWait, "1s"},
+		{&o.WriteBack, "5s"},
+		{&o.ReadWait, "20ms"},
+		{&o.DiskSpaceTotal, "-1"},
+		{&o.DirPerms, "0777"},
+		{&o.FilePerms, "0666"},
+		{&o.LinkPerms, "0666"},
+		{&o.MaxReadahead, "128K"},
+		{&o.AttrTimeout, "1s"},
+		{&o.Timeout, "1m"},
+	} {
+		if strings.TrimSpace(*pair.dst) == "" {
+			*pair.dst = pair.def
+		}
+	}
+	if o.Retries == 0 {
+		o.Retries = 3
+	}
 }
 
 // mountView 在挂载点配置之外附带只读的运行状态。

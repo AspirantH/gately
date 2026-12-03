@@ -133,10 +133,11 @@ WebDAV、FTP 与 SMB 共用一份「共享用户」，字段与各服务的本�
 | 字段 | 说明 |
 | --- | --- |
 | `name`、`remark`、`enable` | 名称、备注与启用开关 |
-| `type` | `local`（本地目录）、`webdav`（远程 WebDAV）或 `smb`（SMB 共享） |
+| `type` | `local`（本地目录）、`rclone`（通过 rclone 挂载远程 WebDAV）或 `smb`（SMB 共享） |
 | `path` | 本地目录，需为已存在的绝对路径（`local` 使用）；不能是 Gately 的配置目录或其中的目录；包含配置目录的目录（例如整个数据盘）可以使用，配置目录会被自动隐藏 |
-| `url`、`username`、`password` | 远程地址与账号，密码在界面中脱敏（`webdav`、`smb` 使用）。WebDAV 地址以 `http://` 或 `https://` 开头；SMB 地址形如 `smb://主机[:端口]/共享名[/子目录]`，支持 SMB2/3，用户名留空时以来宾身份访问 |
-| `skipVerify` | 跳过 HTTPS 证书校验（`webdav` 使用） |
+| `url`、`username`、`password` | 远程地址与账号，密码在界面中脱敏（`rclone`、`smb` 使用）。WebDAV 地址以 `http://` 或 `https://` 开头；SMB 地址形如 `smb://主机[:端口]/共享名[/子目录]`，支持 SMB2/3，用户名留空时以来宾身份访问 |
+| `skipVerify` | 跳过 HTTPS 证书校验（`rclone` 使用） |
+| `mountPoint` | `rclone` 的本地挂载目录，需为绝对路径；目录不存在时会在 Gately 所在主机自动创建 |
 | `domain` | SMB 认证所用的域或工作组，通常留空（`smb` 使用） |
 | `readOnly` | 只读挂载，文件管理拒绝一切写操作 |
 

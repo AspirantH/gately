@@ -219,6 +219,11 @@ func (s *Supervisor) State() State {
 // Start 启动进程；已在运行时先停止旧进程。
 func (s *Supervisor) Start(spec Spec) {
 	s.Stop()
+	// 新一次启动不应继续展示上一次退出的原因，否则界面在进程尚未就绪时会
+	// 把旧错误当成当前错误，直到下一次刷新才恢复。
+	s.mu.Lock()
+	s.state.Error, s.state.LastExit = "", ""
+	s.mu.Unlock()
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
 	name := spec.Name

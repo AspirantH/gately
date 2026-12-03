@@ -133,10 +133,11 @@ API — `GET` / `PUT /api/fileusers`; API-токену нужны права `fi
 | Поле | Описание |
 | --- | --- |
 | `name`, `remark`, `enable` | Название, заметка и переключатель включения |
-| `type` | `local` (локальный каталог), `webdav` (удалённый WebDAV) или `smb` (общая папка SMB) |
+| `type` | `local` (local directory), `rclone` (remote WebDAV mounted via rclone) or `smb` (SMB share) |
 | `path` | Локальный каталог, должен быть существующим абсолютным путём (для `local`); он не может быть каталогом конфигурации Gately или каталогом внутри него; каталог, который его содержит (например, весь том с данными), использовать можно, а каталог конфигурации скрывается автоматически |
-| `url`, `username`, `password` | Удалённый адрес и учётная запись; пароль в интерфейсе маскируется (для `webdav` и `smb`). Адрес WebDAV начинается с `http://` или `https://`; адрес SMB имеет вид `smb://хост[:порт]/папка[/подкаталог]`, поддерживается SMB2/3, без имени пользователя подключение выполняется как гость |
-| `skipVerify` | Пропускать проверку сертификата HTTPS (для `webdav`) |
+| `url`, `username`, `password` | Remote address and account; the password is masked in the UI (used by `rclone` and `smb`). A WebDAV address starts with `http://` or `https://`; an SMB address looks like `smb://host[:port]/share[/subdir]`, SMB2/3 is supported and an empty username connects as guest |
+| `skipVerify` | Skip HTTPS certificate verification (used by `rclone`) |
+| `mountPoint` | Local mount directory for `rclone`, must be absolute; created automatically on the Gately host if missing |
 | `domain` | Домен или рабочая группа для аутентификации SMB, обычно пусто (для `smb`) |
 | `readOnly` | Монтирование только для чтения, файловый менеджер отклоняет любые операции записи |
 

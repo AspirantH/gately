@@ -133,10 +133,11 @@ Ajoutez des montages dans « Montages de stockage » du groupe « Services de fi
 | Champ | Description |
 | --- | --- |
 | `name`, `remark`, `enable` | Nom, remarque et interrupteur d'activation |
-| `type` | `local` (répertoire local), `webdav` (WebDAV distant) ou `smb` (partage SMB) |
+| `type` | `local` (local directory), `rclone` (remote WebDAV mounted via rclone) or `smb` (SMB share) |
 | `path` | Répertoire local, doit être un chemin absolu existant (utilisé par `local`) ; il ne peut pas être le répertoire de configuration de Gately ni un répertoire qu'il contient ; un répertoire qui le contient (par exemple un volume de données entier) peut être utilisé et le répertoire de configuration est masqué automatiquement |
-| `url`, `username`, `password` | Adresse distante et compte ; le mot de passe est masqué dans l'interface (utilisés par `webdav` et `smb`). Une adresse WebDAV commence par `http://` ou `https://` ; une adresse SMB a la forme `smb://hôte[:port]/partage[/sous-dossier]`, SMB2/3 est pris en charge et un utilisateur vide se connecte en invité |
-| `skipVerify` | Ignore la vérification du certificat HTTPS (utilisé par `webdav`) |
+| `url`, `username`, `password` | Remote address and account; the password is masked in the UI (used by `rclone` and `smb`). A WebDAV address starts with `http://` or `https://`; an SMB address looks like `smb://host[:port]/share[/subdir]`, SMB2/3 is supported and an empty username connects as guest |
+| `skipVerify` | Skip HTTPS certificate verification (used by `rclone`) |
+| `mountPoint` | Local mount directory for `rclone`, must be absolute; created automatically on the Gately host if missing |
 | `domain` | Domaine ou groupe de travail pour l'authentification SMB, généralement vide (utilisé par `smb`) |
 | `readOnly` | Monte en lecture seule ; le gestionnaire de fichiers rejette toute opération d'écriture |
 

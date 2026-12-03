@@ -106,7 +106,11 @@ func convertLuckyStore(it luckyimport.StorageItem, opts luckyimport.Options) (mt
 	case luckyimport.StoreLocal:
 		mt.Path = it.Params.LocalPath
 	case luckyimport.StoreWebDAV:
+		// 内置 WebDAV 后端已移除，Lucky 的 WebDAV 存储统一迁移为 rclone 类型。
+		mt.Type = TypeRClone
 		mt.URL = it.Params.WebDAVURL
+		mt.MountPoint = legacyWebDAVMountPoint(&mt, 0)
+		applyRCloneDefaults(&mt)
 		mt.SkipVerify = it.Params.InsecureSkipVerify
 		if !it.Params.WebDAVAnonymous {
 			mt.Username, mt.Password = it.Params.WebDAVUser, it.Params.WebDAVPasswd

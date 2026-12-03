@@ -133,10 +133,11 @@ API は `GET` / `PUT /api/fileusers` で、API トークンには `fileusers:rea
 | フィールド | 説明 |
 | --- | --- |
 | `name`、`remark`、`enable` | 名前、メモ、有効化スイッチ |
-| `type` | `local`（ローカルディレクトリ）、`webdav`（リモート WebDAV）、`smb`（SMB 共有）のいずれか |
+| `type` | `local` (local directory), `rclone` (remote WebDAV mounted via rclone) or `smb` (SMB share) |
 | `path` | ローカルディレクトリ。存在する絶対パスである必要があります（`local` で使用）。Gately の設定ディレクトリやその内部のディレクトリは指定できません。設定ディレクトリを含むディレクトリ（データボリューム全体など）は使用でき、設定ディレクトリは自動的に隠されます |
 | `url`、`username`、`password` | リモートのアドレスとアカウント。パスワードは画面上でマスクされます（`webdav`、`smb` で使用）。WebDAV のアドレスは `http://` または `https://` で始まり、SMB のアドレスは `smb://ホスト[:ポート]/共有名[/サブディレクトリ]` の形式です。SMB2/3 に対応し、ユーザー名が空欄の場合はゲストとして接続します |
-| `skipVerify` | HTTPS 証明書の検証をスキップします（`webdav` で使用） |
+| `skipVerify` | Skip HTTPS certificate verification (used by `rclone`) |
+| `mountPoint` | Local mount directory for `rclone`, must be absolute; created automatically on the Gately host if missing |
 | `domain` | SMB 認証に使うドメインまたはワークグループ。通常は空欄（`smb` で使用） |
 | `readOnly` | 読み取り専用でマウントします。ファイル管理はあらゆる書き込み操作を拒否します |
 

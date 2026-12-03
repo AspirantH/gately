@@ -140,8 +140,9 @@ func TestImportLuckyStorage(t *testing.T) {
 	if local.Key != "k1" || local.Name != "share" || local.Path != dir || !local.ReadOnly || local.Enable {
 		t.Fatalf("本地存储映射错误: %+v", local)
 	}
-	if dav.URL != "https://dav.example.com/" || dav.Username != "u" || dav.Password != "p" || !dav.SkipVerify || dav.ReadOnly {
-		t.Fatalf("WebDAV 存储映射错误: %+v", dav)
+	if dav.Type != TypeRClone || dav.MountPoint == "" || dav.URL != "https://dav.example.com/" ||
+		dav.Username != "u" || dav.Password != "p" || !dav.SkipVerify || dav.ReadOnly {
+		t.Fatalf("WebDAV 存储应映射为 rclone: %+v", dav)
 	}
 	if p, ok := m.MountPath("k1"); !ok || p != dir {
 		t.Fatal("应能按 Lucky 存储 Key 查到本地目录")
@@ -174,7 +175,7 @@ func TestMountSecrets(t *testing.T) {
 	if err := m.Init(module.Env{Store: st, Logs: logbuf.New(20, log.New(io.Discard, "", 0))}); err != nil {
 		t.Fatal(err)
 	}
-	m.cfg.Mounts = []Mount{{Key: "k", Name: "nas", Type: "webdav", Password: "pw"}}
+	m.cfg.Mounts = []Mount{{Key: "k", Name: "nas", Type: TypeRClone, Password: "pw"}}
 	mux := http.NewServeMux()
 	m.Routes(secretsRouter{mux})
 	rec := httptest.NewRecorder()
