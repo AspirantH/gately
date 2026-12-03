@@ -571,6 +571,9 @@ func rcloneObscure(value string) (string, error) {
 // rclone 的名称式 remote（如 webdav:）从 RCLONE_CONFIG_<段名>_<选项> 读取配置段，
 // 仅设置 RCLONE_WEBDAV_* 后端默认值不会创建该段，导致 "didn't find section in config file"。
 func rcloneEnv(mt *Mount) ([]string, error) {
+	if err := passwordLocked(mt.Password); err != nil {
+		return nil, err
+	}
 	env := []string{
 		"RCLONE_CONFIG_WEBDAV_TYPE=webdav",
 		"RCLONE_CONFIG_WEBDAV_URL=" + mt.URL,
@@ -834,7 +837,7 @@ func (m *Module) rcloneRoutes(r module.Router) {
 		old, oldCache := m.cfg.Install.Binary, m.cfg.Install.CacheDir
 		m.cfg.Install.Binary = body.Binary
 		m.cfg.Install.CacheDir = body.CacheDir
-		if err := m.store.Save(ID, m.cfg); err != nil {
+		if err := m.saveConfig(); err != nil {
 			m.cfg.Install.Binary, m.cfg.Install.CacheDir = old, oldCache
 			m.mu.Unlock()
 			httpx.Error(w, http.StatusInternalServerError, "保存失败: %v", err)
@@ -926,7 +929,7 @@ func (m *Module) handleRCloneUpload(w http.ResponseWriter, req *http.Request) {
 	m.mu.Lock()
 	oldBinary := m.cfg.Install.Binary
 	m.cfg.Install.Binary = ""
-	err = m.store.Save(ID, m.cfg)
+	err = m.saveConfig()
 	if err != nil {
 		m.cfg.Install.Binary = oldBinary
 		// 磁盘文件已被替换，配置保存失败时还原，避免实际程序与配置不一致
@@ -971,7 +974,7 @@ func (m *Module) newRCloneInstaller() *binstall.Installer {
 			defer m.mu.Unlock()
 			old := m.cfg.Install.Proxy
 			m.cfg.Install.Proxy = proxy
-			if err := m.store.Save(ID, m.cfg); err != nil {
+			if err := m.saveConfig(); err != nil {
 				m.cfg.Install.Proxy = old
 				return err
 			}

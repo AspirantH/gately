@@ -115,6 +115,26 @@ func TestRoundTripRCloneStorageConfig(t *testing.T) {
 	}
 }
 
+// 派生密钥只保存在本机，不能随配置备份进入 zip。
+func TestBackupExcludesStorageKey(t *testing.T) {
+	dir := t.TempDir()
+	writeFiles(t, dir, map[string]string{
+		"storage.json": `{"mounts":[]}`,
+		"storage.key":  "local-derived-key",
+	})
+	data, err := Build(dir, "", time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, err := Parse(data, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := files["storage.key"]; ok {
+		t.Fatal("storage.key must not be included in config backups")
+	}
+}
+
 func TestEncryptedErrors(t *testing.T) {
 	dir := t.TempDir()
 	writeFiles(t, dir, map[string]string{"a.json": `{}`})

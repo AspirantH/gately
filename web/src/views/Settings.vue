@@ -476,6 +476,24 @@
           </div>
         </div>
 
+        <div id="sec-storage-password" class="g-card">
+          <div class="g-card-head">
+            <div class="g-card-title"><KeyRound :size="16" />{{ t('settings.storagePassword.title') }}</div>
+            <StatusBadge
+              :type="storagePasswordEnabled ? (storagePasswordUnlocked ? 'ok' : 'warn') : 'off'"
+              :text="storagePasswordEnabled ? (storagePasswordUnlocked ? t('common.enabled') : t('settings.storagePassword.locked')) : t('common.disabled')"
+            />
+          </div>
+          <div class="g-card-body">
+            <p class="desc">{{ t('settings.storagePassword.desc') }}</p>
+            <div class="restore-row">
+              <el-input v-model="storagePassword" show-password :placeholder="t('settings.storagePassword.placeholder')" style="width: 220px" />
+              <el-button :icon="KeyRound" @click="setStoragePassword">{{ t('settings.storagePassword.set') }}</el-button>
+              <el-button v-if="storagePasswordEnabled" @click="unlockStoragePassword">{{ t('settings.storagePassword.unlock') }}</el-button>
+            </div>
+          </div>
+        </div>
+
         <div class="grid-2">
           <div id="sec-backup" class="g-card">
             <div class="g-card-head">
@@ -501,6 +519,7 @@
                   <input type="file" accept=".zip,.enc" @change="onRestorePick" />
                 </label>
                 <el-input v-if="restoreFile?.name.endsWith('.enc')" v-model="restorePassword" show-password :placeholder="t('settings.restore.passwordPlaceholder')" style="width: 160px" />
+                <el-input v-model="restoreStoragePassword" show-password :placeholder="t('settings.restore.storagePasswordPlaceholder')" style="width: 180px" />
                 <el-button type="danger" :icon="ArchiveRestore" :disabled="!restoreFile" :loading="restoring" @click="confirmRestore">{{ t('settings.restore.button') }}</el-button>
               </div>
               <el-checkbox v-model="restoreKeepAccount" class="restore-keep">{{ t('settings.restore.keepAccount') }}</el-checkbox>
@@ -1255,9 +1274,51 @@ async function confirmImport() {
 const downloading = ref(false)
 const restoreFile = ref<File>()
 const restorePassword = ref('')
+const restoreStoragePassword = ref('')
 // 恢复时保留当前管理员账号（不用备份中的 account.json 覆盖）
 const restoreKeepAccount = ref(false)
 const restoring = ref(false)
+
+const storagePassword = ref('')
+const storagePasswordEnabled = ref(false)
+const storagePasswordUnlocked = ref(false)
+
+async function loadStoragePasswordStatus() {
+  try {
+    const s = await api.get<{ enabled: boolean; unlocked: boolean }>('/api/storage/password')
+    storagePasswordEnabled.value = s.enabled
+    storagePasswordUnlocked.value = s.unlocked
+  } catch {
+    storagePasswordEnabled.value = false
+    storagePasswordUnlocked.value = false
+  }
+}
+
+async function setStoragePassword() {
+  if ([...storagePassword.value].length < 8) {
+    ElMessage.warning(t('settings.storagePassword.tooShort'))
+    return
+  }
+  try {
+    await api.post('/api/storage/password', { password: storagePassword.value })
+    storagePassword.value = ''
+    ElMessage.success(t('settings.storagePassword.setSuccess'))
+    await loadStoragePasswordStatus()
+  } catch (e) {
+    ElMessage.error((e as Error).message)
+  }
+}
+
+async function unlockStoragePassword() {
+  try {
+    await api.post('/api/storage/password/unlock', { password: storagePassword.value })
+    storagePassword.value = ''
+    ElMessage.success(t('settings.storagePassword.unlockSuccess'))
+    await loadStoragePasswordStatus()
+  } catch (e) {
+    ElMessage.error((e as Error).message)
+  }
+}
 
 async function downloadBackup() {
   downloading.value = true
@@ -1322,6 +1383,9 @@ async function confirmRestore() {
   fd.append('file', restoreFile.value, restoreFile.value.name)
   if (restorePassword.value) {
     fd.append('password', restorePassword.value)
+  }
+  if (restoreStoragePassword.value) {
+    fd.append('storagePassword', restoreStoragePassword.value)
   }
   if (restoreKeepAccount.value) {
     fd.append('keepAccount', '1')
@@ -1393,6 +1457,7 @@ onMounted(async () => {
   loadTOTP()
   loadInfo()
   loadSettings()
+  void loadStoragePasswordStatus()
   try {
     const s = await api.get<{ username: string }>('/api/session')
     account.username = s.username

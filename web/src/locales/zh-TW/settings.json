@@ -159,10 +159,10 @@
     "timeZonePlaceholder": "跟隨系統",
     "timeZoneHelp": "日誌、排程工作等使用的時區，可輸入任意 IANA 時區名稱；目前生效：{zone}",
     "dns": {
+      "114": "114",
       "ali": "阿里",
       "tencent": "騰訊",
       "baidu": "百度",
-      "114": "114",
       "cloudflare": "Cloudflare",
       "google": "Google",
       "quad9": "Quad9"
@@ -312,11 +312,23 @@
     "success": "已還原 {count} 個設定檔，原設定儲存在 {previous}",
     "progress": "正在套用備份並重新啟動…",
     "keepAccount": "保留目前管理員帳號",
-    "keepAccountHint": "勾選後不用備份中的帳號、API 權杖與第三方登入設定覆蓋：目前帳號、密碼、兩步驟驗證、唯讀帳號、API 權杖與管理介面的第三方登入維持不變，備份也可以不含 account.json。仍使用預設密碼時需先修改密碼。"
+    "keepAccountHint": "勾選後不用備份中的帳號、API 權杖與第三方登入設定覆蓋：目前帳號、密碼、兩步驟驗證、唯讀帳號、API 權杖與管理介面的第三方登入維持不變，備份也可以不含 account.json。仍使用預設密碼時需先修改密碼。",
+    "storagePasswordPlaceholder": "儲存主口令（還原加密密碼時填寫）"
   },
   "confirm": {
     "label": "儲存後確認",
     "seconds": "秒",
     "help": "修改連接埠轉發、協定分流、Web 服務或本頁設定後，管理介面以新連線確認存取正常；無法確認（例如修改切斷了你目前的存取路徑）時，屆時自動回滾到修改前的設定並重新啟動。需要重新啟動才生效的設定在重新啟動後計時。"
+  },
+  "storagePassword": {
+    "title": "儲存密碼保護",
+    "desc": "啟用後，storage.json 中的掛載密碼會以主口令衍生的金鑰加密；金鑰僅保存在本機，設定備份 zip 不包含。換機還原時輸入同一主口令即可還原。",
+    "placeholder": "輸入主口令（至少 8 個字元）",
+    "set": "啟用/更新",
+    "unlock": "解鎖",
+    "locked": "未解鎖",
+    "tooShort": "主口令至少需要 8 個字元",
+    "setSuccess": "儲存密碼保護已更新",
+    "unlockSuccess": "儲存密碼已解鎖"
   }
 }

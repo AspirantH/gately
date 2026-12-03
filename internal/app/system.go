@@ -24,6 +24,7 @@ import (
 	"github.com/wangwanjie/gately/internal/luckyimport"
 	"github.com/wangwanjie/gately/internal/resolver"
 	"github.com/wangwanjie/gately/internal/servername"
+	"github.com/wangwanjie/gately/internal/storagecrypto"
 	"github.com/wangwanjie/gately/internal/version"
 )
 
@@ -119,6 +120,35 @@ func (a *App) handleRestore(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		restored[accountName+".json"] = nb
+	}
+	// 存储密码密文可随备份传播，但派生密钥不能；恢复时要求主口令在本地重建密钥文件。
+	if b, ok := restored["storage.json"]; ok {
+		var sc struct {
+			PasswordCrypto *storagecrypto.Meta `json:"passwordCrypto"`
+		}
+		if err := json.Unmarshal(b, &sc); err != nil {
+			httpx.Error(w, http.StatusBadRequest, "storage.json format error: %v", err)
+			return
+		}
+		if storagecrypto.Enabled(sc.PasswordCrypto) {
+			master := r.FormValue("storagePassword")
+			if master == "" {
+				httpx.Error(w, http.StatusUnprocessableEntity, "storage master password is required to restore encrypted mount passwords")
+				return
+			}
+			key, err := storagecrypto.VerifyMasterKey(master, sc.PasswordCrypto)
+			if err != nil {
+				httpx.Error(w, http.StatusBadRequest, "%v", err)
+				return
+			}
+			if err := storagecrypto.SaveKey(a.opts.ConfigDir, key); err != nil {
+				httpx.Error(w, http.StatusInternalServerError, "%v", err)
+				return
+			}
+		} else if err := storagecrypto.RemoveKey(a.opts.ConfigDir); err != nil {
+			httpx.Error(w, http.StatusInternalServerError, "%v", err)
+			return
+		}
 	}
 	dir := filepath.Join(a.opts.ConfigDir, "backup-"+time.Now().Format("20060102-150405"))
 	if err := fsperm.MkdirAll(dir, 0o700); err != nil {

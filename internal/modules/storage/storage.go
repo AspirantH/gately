@@ -23,6 +23,7 @@ import (
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/logbuf"
 	"github.com/wangwanjie/gately/internal/module"
+	"github.com/wangwanjie/gately/internal/storagecrypto"
 )
 
 // ID 是模块标识。
@@ -69,8 +70,9 @@ type Mount struct {
 }
 
 type fileConfig struct {
-	Mounts  []Mount             `json:"mounts"`
-	Install rcloneInstallConfig `json:"install,omitempty"`
+	Mounts         []Mount             `json:"mounts"`
+	Install        rcloneInstallConfig `json:"install,omitempty"`
+	PasswordCrypto *storagecrypto.Meta `json:"passwordCrypto,omitempty"`
 }
 
 // Validate 校验并规范化挂载点。
@@ -166,6 +168,8 @@ type Module struct {
 	cfg      fileConfig
 	backends map[string]backend
 	coll     *crud.Collection[Mount]
+	// storageKey 是主口令派生出的本地密钥，不写入任何 JSON 配置，因此不会随备份泄露。
+	storageKey []byte
 
 	// rclone 按挂载点 key 保存托管进程；rcloneMu 串行化启动、重启与停止，避免并发交错
 	rcloneMu sync.Mutex
@@ -237,8 +241,9 @@ func (m *Module) Init(env module.Env) error {
 	if _, err := m.store.Load(ID, &m.cfg); err != nil {
 		return err
 	}
+	m.initPasswords()
 	if m.migrateLegacyWebDAV() {
-		if err := m.store.Save(ID, m.cfg); err != nil {
+		if err := m.saveConfig(); err != nil {
 			return err
 		}
 	}
@@ -247,7 +252,7 @@ func (m *Module) Init(env module.Env) error {
 	m.coll = &crud.Collection[Mount]{
 		Mu:       &m.mu,
 		Items:    &m.cfg.Mounts,
-		Save:     func() error { return m.store.Save(ID, m.cfg) },
+		Save:     m.saveConfig,
 		Key:      func(mt *Mount) *string { return &mt.Key },
 		Enabled:  func(mt *Mount) *bool { return &mt.Enable },
 		Group:    func(mt *Mount) *string { return &mt.Group },
@@ -382,6 +387,9 @@ func (m *Module) open(key string, write bool) (backend, error) {
 	}
 	var b backend
 	var err error
+	if err := passwordLocked(mt.Password); err != nil {
+		return nil, err
+	}
 	switch mt.Type {
 	case TypeLocal:
 		// 保存时已拒绝；这里兜住升级前保存的挂载点，以及保存之后目录才被换成指向配置目录的符号链接的情况
@@ -455,6 +463,7 @@ func (m *Module) guard(w http.ResponseWriter, key string, write bool) backend {
 func (m *Module) Routes(r module.Router) {
 	m.coll.Register(r, "/mounts")
 	m.rcloneRoutes(r)
+	m.registerPasswordRoutes(r)
 
 	r.HandleFunc("GET /files/{key}/list", func(w http.ResponseWriter, req *http.Request) {
 		b := m.guard(w, req.PathValue("key"), false)

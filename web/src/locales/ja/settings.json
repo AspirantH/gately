@@ -159,10 +159,10 @@
     "timeZonePlaceholder": "システムに従う",
     "timeZoneHelp": "ログやスケジュールタスクなどで使用するタイムゾーン。任意の IANA タイムゾーン名を入力できます。現在の設定: {zone}",
     "dns": {
+      "114": "114",
       "ali": "Alibaba",
       "tencent": "Tencent",
       "baidu": "Baidu",
-      "114": "114",
       "cloudflare": "Cloudflare",
       "google": "Google",
       "quad9": "Quad9"
@@ -312,11 +312,23 @@
     "success": "{count} 個の設定ファイルを復元しました。元の設定は {previous} に保存されています",
     "progress": "バックアップを適用して再起動しています…",
     "keepAccount": "現在の管理者アカウントを保持",
-    "keepAccountHint": "オンにすると、バックアップ内のアカウント、API トークン、サードパーティログインの設定は使用されません。現在のアカウント、パスワード、2 段階認証、読み取り専用ユーザー、API トークン、管理画面のサードパーティログインは変わらず、バックアップに account.json が無くても復元できます。デフォルトパスワードのままの場合は先に変更してください。"
+    "keepAccountHint": "オンにすると、バックアップ内のアカウント、API トークン、サードパーティログインの設定は使用されません。現在のアカウント、パスワード、2 段階認証、読み取り専用ユーザー、API トークン、管理画面のサードパーティログインは変わらず、バックアップに account.json が無くても復元できます。デフォルトパスワードのままの場合は先に変更してください。",
+    "storagePasswordPlaceholder": "Storage master password (for encrypted mount passwords)"
   },
   "confirm": {
     "label": "保存後の確認",
     "seconds": "秒",
     "help": "ポート転送・プロトコル振り分け・Web サービス、またはこのページの設定を変更すると、管理画面が新しい接続でアクセスできることを確認します。確認できない場合（変更で現在のアクセス経路が切断されたなど）、時間切れで変更前の設定に戻して再起動します。再起動が必要な設定は再起動後に計時します。"
+  },
+  "storagePassword": {
+    "title": "Storage password protection",
+    "desc": "When enabled, mount passwords in storage.json are encrypted with a key derived from your master password. The key stays on this machine and is not included in config backups. Enter the same master password when restoring on another machine.",
+    "placeholder": "Master password (at least 8 characters)",
+    "set": "Enable / update",
+    "unlock": "Unlock",
+    "locked": "Locked",
+    "tooShort": "Master password must be at least 8 characters",
+    "setSuccess": "Storage password protection updated",
+    "unlockSuccess": "Storage password unlocked"
   }
 }

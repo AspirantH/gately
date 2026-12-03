@@ -86,7 +86,7 @@ func (m *Module) ImportLucky(doc luckyimport.Document, opts luckyimport.Options)
 	}
 	old := m.cfg.Mounts
 	m.cfg.Mounts = append(append([]Mount(nil), old...), fresh...)
-	if err := m.store.Save(ID, m.cfg); err != nil {
+	if err := m.saveConfig(); err != nil {
 		m.cfg.Mounts = old
 		return nil, err
 	}

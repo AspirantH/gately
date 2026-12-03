@@ -159,10 +159,10 @@
     "timeZonePlaceholder": "Suivre le système",
     "timeZoneHelp": "Fuseau horaire utilisé pour les journaux, les tâches planifiées, etc. Tout nom de fuseau IANA est accepté. Actuellement en vigueur : {zone}",
     "dns": {
+      "114": "114",
       "ali": "Alibaba",
       "tencent": "Tencent",
       "baidu": "Baidu",
-      "114": "114",
       "cloudflare": "Cloudflare",
       "google": "Google",
       "quad9": "Quad9"
@@ -312,11 +312,23 @@
     "success": "{count} fichiers de configuration restaurés ; la configuration précédente est enregistrée dans {previous}",
     "progress": "Application de la sauvegarde et redémarrage…",
     "keepAccount": "Conserver le compte administrateur actuel",
-    "keepAccountHint": "Si cochée, le compte, les jetons d'API et les réglages de connexion tierce de la sauvegarde sont ignorés : le compte, le mot de passe, la validation en deux étapes, les utilisateurs en lecture seule, les jetons d'API et la connexion tierce à l'interface d'administration restent inchangés, et la sauvegarde peut omettre account.json. Changez d'abord le mot de passe par défaut s'il est encore utilisé."
+    "keepAccountHint": "Si cochée, le compte, les jetons d'API et les réglages de connexion tierce de la sauvegarde sont ignorés : le compte, le mot de passe, la validation en deux étapes, les utilisateurs en lecture seule, les jetons d'API et la connexion tierce à l'interface d'administration restent inchangés, et la sauvegarde peut omettre account.json. Changez d'abord le mot de passe par défaut s'il est encore utilisé.",
+    "storagePasswordPlaceholder": "Storage master password (for encrypted mount passwords)"
   },
   "confirm": {
     "label": "Confirmer après enregistrement",
     "seconds": "s",
     "help": "Après une modification de la redirection de ports, du routage par protocole, du service web ou des réglages de cette page, l’interface vérifie via une nouvelle connexion qu’elle atteint toujours Gately. Sinon (par exemple si la modification a coupé votre accès), Gately revient à la configuration précédente et redémarre à l’échéance. Les réglages nécessitant un redémarrage sont chronométrés après celui-ci."
+  },
+  "storagePassword": {
+    "title": "Storage password protection",
+    "desc": "When enabled, mount passwords in storage.json are encrypted with a key derived from your master password. The key stays on this machine and is not included in config backups. Enter the same master password when restoring on another machine.",
+    "placeholder": "Master password (at least 8 characters)",
+    "set": "Enable / update",
+    "unlock": "Unlock",
+    "locked": "Locked",
+    "tooShort": "Master password must be at least 8 characters",
+    "setSuccess": "Storage password protection updated",
+    "unlockSuccess": "Storage password unlocked"
   }
 }

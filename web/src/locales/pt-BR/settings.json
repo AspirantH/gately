@@ -159,10 +159,10 @@
     "timeZonePlaceholder": "Seguir o sistema",
     "timeZoneHelp": "Fuso horário usado em logs, tarefas agendadas e mais. Qualquer nome de fuso horário IANA é aceito. Em vigor no momento: {zone}",
     "dns": {
+      "114": "114",
       "ali": "Alibaba",
       "tencent": "Tencent",
       "baidu": "Baidu",
-      "114": "114",
       "cloudflare": "Cloudflare",
       "google": "Google",
       "quad9": "Quad9"
@@ -312,11 +312,23 @@
     "success": "{count} arquivos de configuração restaurados; a configuração anterior foi salva em {previous}",
     "progress": "Aplicando o backup e reiniciando…",
     "keepAccount": "Manter a conta de administrador atual",
-    "keepAccountHint": "Quando marcada, a conta, os tokens de API e as configurações de login de terceiros do backup são ignorados: conta, senha, verificação em duas etapas, usuários somente leitura, tokens de API e o login de terceiros na interface de administração permanecem inalterados, e o backup pode não conter account.json. Altere antes a senha padrão se ainda a usar."
+    "keepAccountHint": "Quando marcada, a conta, os tokens de API e as configurações de login de terceiros do backup são ignorados: conta, senha, verificação em duas etapas, usuários somente leitura, tokens de API e o login de terceiros na interface de administração permanecem inalterados, e o backup pode não conter account.json. Altere antes a senha padrão se ainda a usar.",
+    "storagePasswordPlaceholder": "Storage master password (for encrypted mount passwords)"
   },
   "confirm": {
     "label": "Confirmar após salvar",
     "seconds": "s",
     "help": "Ao alterar o encaminhamento de portas, o roteamento por protocolo, o serviço web ou as configurações desta página, a interface verifica por uma nova conexão se ainda alcança o Gately. Se não alcançar (por exemplo, a alteração cortou o seu acesso), quando o tempo acabar o Gately volta à configuração anterior e reinicia. Configurações que exigem reinício são cronometradas após o reinício."
+  },
+  "storagePassword": {
+    "title": "Storage password protection",
+    "desc": "When enabled, mount passwords in storage.json are encrypted with a key derived from your master password. The key stays on this machine and is not included in config backups. Enter the same master password when restoring on another machine.",
+    "placeholder": "Master password (at least 8 characters)",
+    "set": "Enable / update",
+    "unlock": "Unlock",
+    "locked": "Locked",
+    "tooShort": "Master password must be at least 8 characters",
+    "setSuccess": "Storage password protection updated",
+    "unlockSuccess": "Storage password unlocked"
   }
 }

@@ -92,7 +92,7 @@ func (m *Module) newWinFspInstaller() *binstall.Installer {
 			defer m.mu.Unlock()
 			old := m.cfg.Install.Proxy
 			m.cfg.Install.Proxy = proxy
-			if err := m.store.Save(ID, m.cfg); err != nil {
+			if err := m.saveConfig(); err != nil {
 				m.cfg.Install.Proxy = old
 				return err
 			}

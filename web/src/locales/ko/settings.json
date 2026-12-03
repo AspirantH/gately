@@ -159,10 +159,10 @@
     "timeZonePlaceholder": "시스템 설정 따르기",
     "timeZoneHelp": "로그, 예약 작업 등에 쓰이는 시간대이며 임의의 IANA 시간대 이름을 입력할 수 있습니다. 현재 적용: {zone}",
     "dns": {
+      "114": "114",
       "ali": "Alibaba",
       "tencent": "Tencent",
       "baidu": "Baidu",
-      "114": "114",
       "cloudflare": "Cloudflare",
       "google": "Google",
       "quad9": "Quad9"
@@ -312,11 +312,23 @@
     "success": "설정 파일 {count}개를 복원했습니다. 기존 설정은 {previous}에 저장되었습니다",
     "progress": "백업을 적용하고 재시작하는 중…",
     "keepAccount": "현재 관리자 계정 유지",
-    "keepAccountHint": "선택하면 백업의 계정, API 토큰, 서드파티 로그인 설정은 무시됩니다. 현재 계정, 비밀번호, 2단계 인증, 읽기 전용 사용자, API 토큰, 관리 화면의 서드파티 로그인이 그대로 유지되며 백업에 account.json이 없어도 됩니다. 기본 비밀번호를 쓰고 있다면 먼저 변경하세요."
+    "keepAccountHint": "선택하면 백업의 계정, API 토큰, 서드파티 로그인 설정은 무시됩니다. 현재 계정, 비밀번호, 2단계 인증, 읽기 전용 사용자, API 토큰, 관리 화면의 서드파티 로그인이 그대로 유지되며 백업에 account.json이 없어도 됩니다. 기본 비밀번호를 쓰고 있다면 먼저 변경하세요.",
+    "storagePasswordPlaceholder": "Storage master password (for encrypted mount passwords)"
   },
   "confirm": {
     "label": "저장 후 확인",
     "seconds": "초",
     "help": "포트 포워딩, 프로토콜 라우팅, 웹 서비스 또는 이 페이지의 설정을 변경하면 관리 화면이 새 연결로 접속을 확인합니다. 확인되지 않으면(예: 변경으로 현재 접속 경로가 끊긴 경우) 시간이 지나면 변경 전 설정으로 롤백하고 재시작합니다. 재시작이 필요한 설정은 재시작 후부터 시간을 잽니다."
+  },
+  "storagePassword": {
+    "title": "Storage password protection",
+    "desc": "When enabled, mount passwords in storage.json are encrypted with a key derived from your master password. The key stays on this machine and is not included in config backups. Enter the same master password when restoring on another machine.",
+    "placeholder": "Master password (at least 8 characters)",
+    "set": "Enable / update",
+    "unlock": "Unlock",
+    "locked": "Locked",
+    "tooShort": "Master password must be at least 8 characters",
+    "setSuccess": "Storage password protection updated",
+    "unlockSuccess": "Storage password unlocked"
   }
 }
