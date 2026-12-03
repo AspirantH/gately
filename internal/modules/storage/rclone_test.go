@@ -127,6 +127,92 @@ func TestBuildRCloneArgsNewOptions(t *testing.T) {
 	}
 }
 
+func TestBuildRCloneArgsDeduplicates(t *testing.T) {
+	mt := &Mount{
+		Type: TypeRClone, URL: "https://nas.example.com/dav", MountPoint: "/x",
+		RCloneOptions: RCloneOptions{
+			VFSCacheMode: "off", WriteWait: "1s", ReadWait: "20ms",
+			AttrTimeout: "1s", MaxReadahead: "128K", DebugFUSE: true, AllowRoot: true,
+			FuseExtraOptions: "attr_timeout=2s,max_readahead=256k,custom_opt=1",
+			ExtraFlags:       "debug,allow_root,custom_flag",
+			ExtraArgs:        "--attr-timeout 3s --debug-fuse --custom-arg v",
+		},
+	}
+	args, err := buildRCloneArgs(mt, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	count := func(s string) int {
+		n := 0
+		for _, a := range args {
+			if a == s {
+				n++
+			}
+		}
+		return n
+	}
+	for _, single := range []string{
+		"--attr-timeout", "--max-read-ahead", "--debug-fuse", "--allow-root",
+		"--vfs-write-wait", "--vfs-read-wait", "--custom-arg",
+	} {
+		if n := count(single); n != 1 {
+			t.Errorf("%s 出现 %d 次，期望 1 次: %q", single, n, strings.Join(args, " "))
+		}
+	}
+	joined := strings.Join(args, " ")
+	for _, want := range []string{"--fuse-flag=custom_opt=1", "--fuse-flag=custom_flag"} {
+		if !strings.Contains(joined, want) {
+			t.Errorf("独立 fuse 项 %q 不应被去掉: %s", want, joined)
+		}
+	}
+	for _, dropped := range []string{"--fuse-flag=attr_timeout=2s", "--fuse-flag=max_readahead=256k", "--fuse-flag=debug", "--fuse-flag=allow_root"} {
+		if strings.Contains(joined, dropped) {
+			t.Errorf("重复项 %q 应被去掉: %s", dropped, joined)
+		}
+	}
+	if strings.Contains(joined, "--attr-timeout 3s") {
+		t.Errorf("手工参数中的重复 attr-timeout 应被去掉: %s", joined)
+	}
+}
+
+func TestBuildRCloneArgsSkipsWaitWithCache(t *testing.T) {
+	mt := &Mount{
+		Type: TypeRClone, URL: "https://nas.example.com/dav", MountPoint: "/x",
+		RCloneOptions: RCloneOptions{VFSCacheMode: "writes", WriteWait: "1s", ReadWait: "20ms"},
+	}
+	args, err := buildRCloneArgs(mt, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	joined := strings.Join(args, " ")
+	if strings.Contains(joined, "--vfs-write-wait") || strings.Contains(joined, "--vfs-read-wait") {
+		t.Errorf("磁盘缓存模式下不应输出 wait 参数: %s", joined)
+	}
+}
+
+func TestBuildRCloneArgsRepeatableAndNegative(t *testing.T) {
+	mt := &Mount{
+		Type: TypeRClone, URL: "https://nas.example.com/dav", MountPoint: "/x",
+		RCloneOptions: RCloneOptions{
+			UID: "1000", Retries: 3, ExtraArgs: `--fuse-flag=a=1 --fuse-flag=b=2 --uid 2000 --retries -1`,
+		},
+	}
+	args, err := buildRCloneArgs(mt, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	joined := strings.Join(args, " ")
+	if !strings.Contains(joined, "--fuse-flag=a=1 --fuse-flag=b=2") {
+		t.Errorf("可重复参数被错误去重: %s", joined)
+	}
+	if strings.Contains(joined, "--uid 2000") || strings.Contains(joined, " 2000 ") {
+		t.Errorf("重复 uid 应被去掉: %s", joined)
+	}
+	if strings.Contains(joined, "-1") {
+		t.Errorf("重复 retries 的值 -1 应被一起跳过: %s", joined)
+	}
+}
+
 func TestValidateRCloneVendors(t *testing.T) {
 	for _, v := range []string{"", "other", "nextcloud", "owncloud", "sharepoint", "sharepoint-ntlm", "fastmail", "rclone"} {
 		mt := &Mount{Type: TypeRClone, URL: "https://nas.example.com/dav", MountPoint: filepath.Join(t.TempDir(), "mnt")}

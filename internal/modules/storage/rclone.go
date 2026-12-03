@@ -299,13 +299,40 @@ func buildRCloneArgs(mt *Mount, cacheDir string) ([]string, error) {
 		remote += root
 	}
 	args := []string{"mount", remote, mt.MountPoint}
+	o := mt.RCloneOptions
+
+	// seen 记录已输出的 flag 名。同一个参数可能被结构化字段、fuse 扩展框和
+	// 手工参数同时设置；rclone 对重复 flag 通常取最后一次，导致界面显示的值
+	// 与实际生效值不一致，这里统一按“结构化字段优先”去重。
+	seen := map[string]bool{}
+	addFlag := func(name string, values ...string) {
+		if seen[name] {
+			return
+		}
+		seen[name] = true
+		args = append(args, "--"+name)
+		args = append(args, values...)
+	}
+	addKV := func(name, value string) {
+		if v := strings.TrimSpace(value); v != "" && v != "-1" {
+			addFlag(name, v)
+		}
+	}
+	addEq := func(name, value string) {
+		if seen[name] {
+			return
+		}
+		seen[name] = true
+		args = append(args, "--"+name+"="+value)
+	}
 	if mt.ReadOnly {
+		seen["read-only"] = true
 		args = append(args, "--read-only")
 	}
 	if cacheDir != "" {
+		seen["cache-dir"] = true
 		args = append(args, "--cache-dir", cacheDir)
 	}
-	o := mt.RCloneOptions
 	// Linux 的 mount/df 显示 rclone 的 --devname（FUSE FSName），默认用挂载点最后一段，
 	// 例如 /alist 显示为 alist，避免默认的 webdav{bgheC}: 这类随机名。
 	// --volname 只在 Windows/macOS 生效，留空时也用同一名称。
@@ -320,17 +347,17 @@ func buildRCloneArgs(mt *Mount, cacheDir string) ([]string, error) {
 		}
 	}
 	if devName != "" {
-		args = append(args, "--devname="+devName)
+		addEq("devname", devName)
 	}
 	if v := strings.TrimSpace(o.VolName); v != "" {
-		args = append(args, "--volname="+v)
+		addEq("volname", v)
 	} else {
-		args = append(args, "--volname="+devName)
+		addEq("volname", devName)
 	}
 	// async-read 是布尔 flag，必须用 --async-read=false 形式；用空格分隔会把 false 当成
 	// mount 的第三个位置参数，导致 rclone 以“needs 2 arguments maximum”立即退出。
 	if v := strings.TrimSpace(o.AsyncRead); v == "true" || v == "false" {
-		args = append(args, "--async-read="+v)
+		addEq("async-read", v)
 	}
 	for _, pair := range []struct{ flag, value string }{
 		{"vfs-cache-mode", o.VFSCacheMode},
@@ -343,9 +370,7 @@ func buildRCloneArgs(mt *Mount, cacheDir string) ([]string, error) {
 		{"vfs-read-chunk-size-limit", o.ReadChunkSizeMax},
 		{"vfs-read-chunk-streams", o.ReadChunkStreams},
 		{"vfs-read-ahead", o.ReadAhead},
-		{"vfs-write-wait", o.WriteWait},
 		{"vfs-write-back", o.WriteBack},
-		{"vfs-read-wait", o.ReadWait},
 		{"vfs-disk-space-total-size", o.DiskSpaceTotal},
 		{"attr-timeout", o.AttrTimeout},
 		{"timeout", o.Timeout},
@@ -357,9 +382,14 @@ func buildRCloneArgs(mt *Mount, cacheDir string) ([]string, error) {
 		{"link-perms", o.LinkPerms},
 		{"max-read-ahead", o.MaxReadahead},
 	} {
-		if v := strings.TrimSpace(pair.value); v != "" && v != "-1" {
-			args = append(args, "--"+pair.flag, v)
-		}
+		addKV(pair.flag, pair.value)
+	}
+	// vfs-write-wait / vfs-read-wait 只在不使用磁盘缓存时生效（rclone 文档），
+	// 写缓存模式下输出它们只会误导，不传给 rclone。
+	mode := strings.ToLower(strings.TrimSpace(o.VFSCacheMode))
+	if mode == "" || mode == "off" {
+		addKV("vfs-write-wait", o.WriteWait)
+		addKV("vfs-read-wait", o.ReadWait)
 	}
 	for _, pair := range []struct {
 		flag string
@@ -379,29 +409,80 @@ func buildRCloneArgs(mt *Mount, cacheDir string) ([]string, error) {
 		{"no-modtime", o.NoModTime},
 	} {
 		if pair.on {
-			args = append(args, "--"+pair.flag)
+			addFlag(pair.flag)
 		}
 	}
 	if o.CaseInsensitive {
 		// rclone 的该参数是 Tristate，用等号形式避免被当成位置参数
-		args = append(args, "--mount-case-insensitive=true")
+		addEq("mount-case-insensitive", "true")
 	}
 	if o.Retries > 0 {
-		args = append(args, "--retries", strconv.Itoa(o.Retries))
+		addFlag("retries", strconv.Itoa(o.Retries))
 	}
-	// fuse 选项与 flags 用逗号分隔，逐项作为 --fuse-flag 传给 libfuse/WinFsp。
+	// fuse 扩展框的项与结构化字段可能指向同一个底层参数，例如
+	// max_readahead=256k 对应 --max-read-ahead，debug 对应 --debug-fuse。
+	// 已由结构化字段输出的项直接跳过，避免同一参数被设置两次。
+	fuseEquiv := map[string]string{
+		"max_readahead": "max-read-ahead", "attr_timeout": "attr-timeout",
+		"debug": "debug-fuse", "allow_root": "allow-root", "allow_other": "allow-other",
+		"allow_non_empty": "allow-non-empty", "default_permissions": "default-permissions",
+		"direct_io": "direct-io", "writeback_cache": "write-back-cache",
+		"async_read": "async-read", "uid": "uid", "gid": "gid", "umask": "umask",
+		"fsname": "devname", "volname": "volname",
+	}
 	for _, group := range []string{o.FuseExtraOptions, o.ExtraFlags} {
 		for _, item := range strings.Split(group, ",") {
-			if v := strings.TrimSpace(item); v != "" {
-				args = append(args, "--fuse-flag="+v)
+			v := strings.TrimSpace(item)
+			if v == "" {
+				continue
 			}
+			key := strings.TrimSpace(strings.SplitN(v, "=", 2)[0])
+			if flag, ok := fuseEquiv[strings.TrimPrefix(key, "-")]; ok {
+				if seen[flag] {
+					continue
+				}
+				seen[flag] = true
+			}
+			args = append(args, "--fuse-flag="+v)
 		}
 	}
 	extra, err := splitArgs(o.ExtraArgs)
 	if err != nil {
 		return nil, err
 	}
-	return append(args, extra...), nil
+	// 手工参数最后追加：已被结构化字段设置的 flag 不再输出，否则 rclone 取
+	// 最后一次的值，界面上的专门字段会形同虚设。fuse-flag 等可重复参数保留。
+	repeatable := map[string]bool{"fuse-flag": true, "filter": true, "exclude": true, "include": true, "bwlimit": true}
+	for i := 0; i < len(extra); i++ {
+		arg := extra[i]
+		if !strings.HasPrefix(arg, "--") {
+			args = append(args, arg)
+			continue
+		}
+		name := strings.TrimPrefix(arg, "--")
+		name = strings.TrimPrefix(name, "-")
+		if idx := strings.IndexByte(name, '='); idx >= 0 {
+			name = name[:idx]
+		}
+		if repeatable[name] {
+			args = append(args, arg)
+			continue
+		}
+		if seen[name] {
+			// --flag value 形式要连带跳过它的值；负数也是值（如 --retries -1）
+			if !strings.Contains(arg, "=") && i+1 < len(extra) {
+				next := extra[i+1]
+				looksNegative := len(next) > 1 && next[0] == '-' && next[1] >= '0' && next[1] <= '9'
+				if !strings.HasPrefix(next, "-") || looksNegative {
+					i++
+				}
+			}
+			continue
+		}
+		seen[name] = true
+		args = append(args, arg)
+	}
+	return args, nil
 }
 
 // rcloneObscureKey 与 rclone fs/config/obscure 包中的固定密钥一致。
