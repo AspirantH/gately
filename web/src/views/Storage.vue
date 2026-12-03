@@ -123,7 +123,7 @@
 
     <LogCard url="/api/storage/logs" :clearable="!isReadonly" />
 
-    <el-dialog v-model="editorVisible" :title="editing.key ? t('storage.editMount') : t('storage.addMount')" width="760px" :fullscreen="isMobile">
+    <el-dialog v-model="editorVisible" :title="editing.key ? t('storage.editMount') : t('storage.addMount')" width="760px" :fullscreen="isMobile" class="mount-editor-dialog">
       <CopyHint :from="copyFrom" secrets />
       <el-form :model="editing" label-width="130px" :label-position="labelPosition">
         <el-form-item :label="t('common.name')"><el-input v-model="editing.name" /></el-form-item>

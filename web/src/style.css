@@ -264,6 +264,10 @@ a {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+/* 挂载点编辑框的两列参数用 el-row gutter，负边距会超出正文区 6px；只裁掉空白边距，避免横向滚动条 */
+.el-dialog.mount-editor-dialog:not(.is-fullscreen) > .el-dialog__body {
+  overflow-x: hidden;
+}
 /* 对话框内第一层标签页的标签栏在内容区里吸顶，切换分组时不用滚回顶部 */
 .el-dialog__body > .el-tabs > .el-tabs__header,
 .el-dialog__body > .el-form > .el-tabs > .el-tabs__header {
