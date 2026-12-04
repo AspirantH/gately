@@ -108,3 +108,83 @@ func TestPasswordObfuscatedByDefault(t *testing.T) {
 		t.Fatalf("obfuscated password was not revealed: %q", restored.cfg.Mounts[0].Password)
 	}
 }
+
+func TestSaveConfigWhileMasterPasswordLocked(t *testing.T) {
+	st, logs := testStore(t)
+	key, meta, err := storagecrypto.NewMasterKey("a-strong-password")
+	if err != nil {
+		t.Fatal(err)
+	}
+	enc, err := storagecrypto.Encrypt(key, "oldsecret")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := fileConfig{
+		Mounts: []Mount{
+			{Key: "locked", Name: "locked", Type: TypeRClone, URL: "https://dav.example.com/dav", MountPoint: "/tmp/locked", Password: enc},
+			{Key: "plain", Name: "plain", Type: TypeRClone, URL: "https://dav.example.com/dav", MountPoint: "/tmp/plain", Password: "newsecret"},
+		},
+		PasswordCrypto: meta,
+	}
+	raw, err := json.Marshal(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := st.WriteRaw(ID, raw); err != nil {
+		t.Fatal(err)
+	}
+	m := New()
+	if err := m.Init(module.Env{Store: st, Logs: logs}); err != nil {
+		t.Fatal(err)
+	}
+	if len(m.storageKey) != 0 {
+		t.Fatal("expected locked module without a local key")
+	}
+
+	m.cfg.Mounts = m.cfg.Mounts[1:]
+	if err := m.saveConfig(); err != nil {
+		t.Fatalf("save while locked should succeed: %v", err)
+	}
+	saved := readStorageConfig(t, st)
+	if len(saved.Mounts) != 1 || saved.Mounts[0].Key != "plain" {
+		t.Fatalf("mount deletion was not persisted while locked: %+v", saved.Mounts)
+	}
+	if !storagecrypto.IsObfuscated(saved.Mounts[0].Password) {
+		t.Fatalf("plaintext password should be obfuscated while locked: %q", saved.Mounts[0].Password)
+	}
+	if !storagecrypto.Enabled(saved.PasswordCrypto) {
+		t.Fatal("password encryption metadata was lost")
+	}
+
+	req := httptest.NewRequest("POST", "/api/storage/password/unlock", bytes.NewBufferString(`{"password":"a-strong-password"}`))
+	req.Header.Set("Content-Type", "application/json")
+	rec := httptest.NewRecorder()
+	m.handleUnlockPassword(rec, req)
+	if rec.Code != 200 {
+		t.Fatalf("unlock failed: %d %s", rec.Code, rec.Body.String())
+	}
+	if err := m.saveConfig(); err != nil {
+		t.Fatal(err)
+	}
+	saved = readStorageConfig(t, st)
+	if !storagecrypto.IsEncrypted(saved.Mounts[0].Password) {
+		t.Fatalf("obfuscated password should be upgraded to encryption after unlock: %q", saved.Mounts[0].Password)
+	}
+	plain, err := storagecrypto.Decrypt(m.storageKey, saved.Mounts[0].Password)
+	if err != nil || plain != "newsecret" {
+		t.Fatalf("upgraded password cannot be decrypted: %q, %v", plain, err)
+	}
+}
+
+func readStorageConfig(t *testing.T, st *config.Store) fileConfig {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(st.Dir(), ID+".json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cfg fileConfig
+	if err := json.Unmarshal(raw, &cfg); err != nil {
+		t.Fatal(err)
+	}
+	return cfg
+}

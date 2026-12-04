@@ -32,7 +32,8 @@ func (m *Module) initPasswords() {
 		m.logs.Add(logbuf.LevelWarn, "", fmt.Sprintf("cannot decode some storage passwords: %v", err))
 	}
 	// 旧配置里的明文密码在启动时直接改写为默认混淆格式，避免继续以明文落盘。
-	if m.passwordsNeedRewrite() && (len(key) > 0 || !m.hasEncryptedPasswords()) {
+	// 即使主口令尚未解锁，saveConfig 也能在不破坏 enc1: 值的前提下完成改写。
+	if m.passwordsNeedRewrite() {
 		if err := m.saveConfig(); err != nil {
 			m.logs.Add(logbuf.LevelWarn, "", fmt.Sprintf("cannot rewrite storage passwords: %v", err))
 		}
@@ -66,15 +67,6 @@ func (m *Module) decodePasswordsLocked(key []byte) error {
 	return nil
 }
 
-func (m *Module) hasEncryptedPasswords() bool {
-	for i := range m.cfg.Mounts {
-		if storagecrypto.IsEncrypted(m.cfg.Mounts[i].Password) {
-			return true
-		}
-	}
-	return false
-}
-
 func (m *Module) passwordsNeedRewrite() bool {
 	for i := range m.cfg.Mounts {
 		if p := m.cfg.Mounts[i].Password; p != "" && !storagecrypto.IsProtected(p) {
@@ -85,40 +77,32 @@ func (m *Module) passwordsNeedRewrite() bool {
 }
 
 // saveConfig writes storage.json. Passwords are obscured by default and
-// upgraded to master-password encryption when that optional mode is enabled.
+// upgraded to master-password encryption when that mode is enabled and the
+// key is available. Protected values that cannot be decoded are preserved,
+// so a locked master password does not block mount CRUD or other saves.
 func (m *Module) saveConfig() error {
 	cfg := m.cfg
 	cfg.Mounts = append([]Mount(nil), m.cfg.Mounts...)
-	if !storagecrypto.Enabled(m.cfg.PasswordCrypto) {
-		for i := range cfg.Mounts {
-			p := cfg.Mounts[i].Password
-			if p == "" || storagecrypto.IsObfuscated(p) {
-				continue
-			}
-			if storagecrypto.IsEncrypted(p) {
-				return storagecrypto.ErrLocked
-			}
-			ob, err := storagecrypto.Obfuscate(p)
+	encrypted := storagecrypto.Enabled(m.cfg.PasswordCrypto)
+	key := m.storageKey
+	for i := range cfg.Mounts {
+		p := cfg.Mounts[i].Password
+		if p == "" || storagecrypto.IsProtected(p) {
+			continue
+		}
+		if encrypted && len(key) > 0 {
+			enc, err := storagecrypto.Encrypt(key, p)
 			if err != nil {
 				return err
 			}
-			cfg.Mounts[i].Password = ob
-		}
-		return m.store.Save(ID, cfg)
-	}
-	if len(m.storageKey) == 0 {
-		return storagecrypto.ErrLocked
-	}
-	for i := range cfg.Mounts {
-		p := cfg.Mounts[i].Password
-		if p == "" || storagecrypto.IsEncrypted(p) {
+			cfg.Mounts[i].Password = enc
 			continue
 		}
-		enc, err := storagecrypto.Encrypt(m.storageKey, p)
+		ob, err := storagecrypto.Obfuscate(p)
 		if err != nil {
 			return err
 		}
-		cfg.Mounts[i].Password = enc
+		cfg.Mounts[i].Password = ob
 	}
 	return m.store.Save(ID, cfg)
 }
