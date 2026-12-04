@@ -22,6 +22,7 @@ import (
 	"github.com/wangwanjie/gately/internal/crud"
 	"github.com/wangwanjie/gately/internal/fsperm"
 	"github.com/wangwanjie/gately/internal/httpx"
+	"github.com/wangwanjie/gately/internal/logbuf"
 	"github.com/wangwanjie/gately/internal/module"
 	"github.com/wangwanjie/gately/internal/outbound"
 	"github.com/wangwanjie/gately/internal/proc"
@@ -276,21 +277,151 @@ func parseHTTPURL(raw string) (string, error) {
 	return u.String(), nil
 }
 
-// rcloneCacheDir 返回每个挂载点独立的缓存目录，避免多个挂载共用缓存造成串扰。
-// 默认使用系统临时目录（Linux 上即 /tmp/gately-rclone/<key>），避免把可再生的
-// VFS 缓存写进配置目录；可在 rclone 程序设置中自定义根目录。
+// rcloneCacheDir 返回固定的缓存根目录。每个挂载点通过独立的 rclone 配置段获得
+// 稳定名称，rclone 会在根目录下的 vfs/<名称> 与 vfsMeta/<名称> 中缓存，
+// 不再产生挂载 key 或 webdav{随机哈希} 这类目录。
+// 默认使用系统临时目录（Linux 上即 /tmp/gately-rclone），可在程序设置中自定义。
 // 调用方需持有 m.mu（syncRClone 与 rcloneSpecLocked 均已持有）。
-func (m *Module) rcloneCacheDir(key string) string {
+func (m *Module) rcloneCacheDir(_ string) string {
 	root := strings.TrimSpace(m.cfg.Install.CacheDir)
 	if root == "" {
 		root = filepath.Join(os.TempDir(), "gately-rclone")
 	}
-	// Lucky 导入可沿用配置里的 Key；清洗路径分隔符，避免缓存写到根目录之外。
-	name := filepath.Base(key)
-	if name == "." || name == ".." || name == string(filepath.Separator) {
-		name = "default"
+	return root
+}
+
+// prepareRCloneCacheDirs 创建 vfs 与 vfsMeta 两个顶层目录，并清理旧版本按挂载 key
+// 分层、且里面仍有 webdav{随机名} 的残留目录。
+func prepareRCloneCacheDirs(root string) error {
+	for _, name := range []string{"vfs", "vfsMeta"} {
+		dir := filepath.Join(root, name)
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			return err
+		}
+		children, err := os.ReadDir(dir)
+		if err != nil {
+			return err
+		}
+		for _, child := range children {
+			if child.IsDir() && strings.HasPrefix(child.Name(), "webdav{") {
+				_ = os.RemoveAll(filepath.Join(dir, child.Name()))
+			}
+		}
 	}
-	return filepath.Join(root, name)
+	entries, err := os.ReadDir(root)
+	if err != nil {
+		return err
+	}
+	for _, entry := range entries {
+		if !entry.IsDir() || entry.Name() == "vfs" || entry.Name() == "vfsMeta" {
+			continue
+		}
+		dir := filepath.Join(root, entry.Name())
+		for _, name := range []string{"vfs", "vfsMeta"} {
+			children, err := os.ReadDir(filepath.Join(dir, name))
+			if err != nil {
+				continue
+			}
+			for _, child := range children {
+				if child.IsDir() && strings.HasPrefix(child.Name(), "webdav{") {
+					_ = os.RemoveAll(dir)
+					break
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// safeRCloneName 把挂载名称清洗成可作为 rclone 配置段名的稳定标识。
+func safeRCloneName(s string) string {
+	var b strings.Builder
+	for _, r := range strings.TrimSpace(s) {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) || r == '-' || r == '_' {
+			b.WriteRune(r)
+		} else {
+			b.WriteRune('_')
+		}
+	}
+	n := strings.Trim(b.String(), "_")
+	if n == "" {
+		return "gately"
+	}
+	runes := []rune(n)
+	if len(runes) > 48 {
+		n = string(runes[:48])
+	}
+	return n
+}
+
+// rcloneRemoteName 返回挂载点的固定 remote 名。同名挂载才追加短 key 后缀去重。
+func rcloneRemoteName(mt *Mount, mounts []Mount) string {
+	base := "gately_" + safeRCloneName(mt.Name)
+	name := safeRCloneName(mt.Name)
+	seen := 0
+	for i := range mounts {
+		if safeRCloneName(mounts[i].Name) != name {
+			continue
+		}
+		if mounts[i].Key == mt.Key {
+			break
+		}
+		seen++
+	}
+	if seen > 0 {
+		key := mt.Key
+		if len(key) > 6 {
+			key = key[:6]
+		}
+		base += "_" + key
+	}
+	return base
+}
+
+// rcloneConfigPath 返回每个挂载点独立的空凭据配置文件，放在配置目录 bin 下，
+// 不会被只收集 JSON 的配置备份带走。
+func rcloneConfigPath(storeDir, key string) string {
+	safe := filepath.Base(strings.ReplaceAll(strings.ReplaceAll(key, "/", "_"), "\\", "_"))
+	if safe == "." || safe == ".." || safe == "" {
+		safe = "default"
+	}
+	return filepath.Join(storeDir, "bin", ".rclone-config", safe+".conf")
+}
+
+// writeRCloneConfig 写入命名 remote 配置，取代随机 webdav{...} 远端名。
+func writeRCloneConfig(path, remote string, mt *Mount) error {
+	if err := passwordLocked(mt.Password); err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "[%s]\n", remote)
+	write := func(key, value string) {
+		if v := strings.TrimSpace(value); v != "" {
+			fmt.Fprintf(&b, "%s = %s\n", key, strings.ReplaceAll(v, "\n", " "))
+		}
+	}
+	write("type", "webdav")
+	write("url", mt.URL)
+	write("user", mt.Username)
+	if mt.Password != "" {
+		obscured, err := rcloneObscure(mt.Password)
+		if err != nil {
+			return fmt.Errorf("加密 rclone 密码失败: %w", err)
+		}
+		write("pass", obscured)
+	}
+	for _, pair := range []struct{ key, value string }{
+		{"vendor", mt.Vendor}, {"bearer_token", mt.BearerToken},
+		{"bearer_token_command", mt.BearerTokenCommand}, {"encoding", mt.Encoding},
+		{"headers", mt.Headers}, {"pacer_min_sleep", mt.PacerMinSleep},
+		{"nextcloud_chunk_size", mt.ChunkSize},
+	} {
+		write(pair.key, pair.value)
+	}
+	return fsperm.WriteFile(path, []byte(b.String()), 0o600)
 }
 
 // validateRCloneCacheDir 校验自定义缓存根目录：必须是绝对路径，且不能位于
@@ -350,9 +481,10 @@ func splitArgs(s string) ([]string, error) {
 	return out, nil
 }
 
-// buildRCloneArgs 生成 rclone mount 的命令行。凭据通过环境变量传递，不出现在命令行中。
-func buildRCloneArgs(mt *Mount, cacheDir string) ([]string, error) {
-	remote := "webdav:"
+// buildRCloneArgs 生成 rclone mount 的命令行。凭据写在独立的 0600 配置文件中，
+// 不出现在命令行里；remoteName 是稳定命名，避免 webdav{随机哈希} 缓存目录。
+func buildRCloneArgs(mt *Mount, cacheDir, remoteName string) ([]string, error) {
+	remote := remoteName + ":"
 	if root := strings.Trim(strings.TrimSpace(mt.RootPath), "/"); root != "" {
 		remote += root
 	}
@@ -567,45 +699,20 @@ func rcloneObscure(value string) (string, error) {
 	return base64.RawURLEncoding.EncodeToString(out), nil
 }
 
-// rcloneEnv 把 WebDAV 凭据与高级选项交给 rclone 的环境变量，避免出现在进程命令行里。
-// rclone 的名称式 remote（如 webdav:）从 RCLONE_CONFIG_<段名>_<选项> 读取配置段，
-// 仅设置 RCLONE_WEBDAV_* 后端默认值不会创建该段，导致 "didn't find section in config file"。
-func rcloneEnv(mt *Mount) ([]string, error) {
-	if err := passwordLocked(mt.Password); err != nil {
-		return nil, err
+// rcloneEnv 只传递配置文件路径与全局选项。WebDAV 凭据写入 0600 的独立配置文件，
+// 既不在命令行中暴露，也能让 rclone 使用固定的 remote 名称。
+func rcloneEnv(mt *Mount, confPath string) ([]string, error) {
+	env := []string{}
+	if confPath != "" {
+		env = append(env, "RCLONE_CONFIG="+confPath)
 	}
-	env := []string{
-		"RCLONE_CONFIG_WEBDAV_TYPE=webdav",
-		"RCLONE_CONFIG_WEBDAV_URL=" + mt.URL,
-		"RCLONE_CONFIG_WEBDAV_USER=" + mt.Username,
-	}
-	if mt.Password != "" {
-		obscured, err := rcloneObscure(mt.Password)
-		if err != nil {
-			return nil, fmt.Errorf("加密 rclone 密码失败: %w", err)
+	if mt != nil {
+		if v := strings.TrimSpace(mt.UnixSocket); v != "" {
+			env = append(env, "RCLONE_UNIX_SOCKET="+v)
 		}
-		env = append(env, "RCLONE_CONFIG_WEBDAV_PASS="+obscured)
-	}
-	for _, pair := range []struct{ key, value string }{
-		{"RCLONE_CONFIG_WEBDAV_VENDOR", mt.Vendor},
-		{"RCLONE_CONFIG_WEBDAV_BEARER_TOKEN", mt.BearerToken},
-		{"RCLONE_CONFIG_WEBDAV_BEARER_TOKEN_COMMAND", mt.BearerTokenCommand},
-		{"RCLONE_CONFIG_WEBDAV_ENCODING", mt.Encoding},
-		{"RCLONE_CONFIG_WEBDAV_HEADERS", mt.Headers},
-		{"RCLONE_CONFIG_WEBDAV_PACER_MIN_SLEEP", mt.PacerMinSleep},
-		// webdav 后端只有 nextcloud_chunk_size
-		{"RCLONE_CONFIG_WEBDAV_NEXTCLOUD_CHUNK_SIZE", mt.ChunkSize},
-	} {
-		if v := strings.TrimSpace(pair.value); v != "" {
-			env = append(env, pair.key+"="+v)
+		if mt.SkipVerify {
+			env = append(env, "RCLONE_NO_CHECK_CERTIFICATE=true")
 		}
-	}
-	// 全局选项：unix_socket 属于 fshttp，no_check_certificate 属于网络配置
-	if v := strings.TrimSpace(mt.UnixSocket); v != "" {
-		env = append(env, "RCLONE_UNIX_SOCKET="+v)
-	}
-	if mt.SkipVerify {
-		env = append(env, "RCLONE_NO_CHECK_CERTIFICATE=true")
 	}
 	return env, nil
 }
@@ -627,13 +734,18 @@ func (m *Module) rcloneSpecLocked(key string, mt *Mount) (proc.Spec, error) {
 			return proc.Spec{}, fmt.Errorf("查找 rclone 失败: %w", err)
 		}
 	}
-	args, err := buildRCloneArgs(mt, m.rcloneCacheDir(key))
+	remoteName := rcloneRemoteName(mt, m.cfg.Mounts)
+	confPath := rcloneConfigPath(m.store.Dir(), key)
+	if err := writeRCloneConfig(confPath, remoteName, mt); err != nil {
+		return proc.Spec{}, err
+	}
+	args, err := buildRCloneArgs(mt, m.rcloneCacheDir(key), remoteName)
 	if err != nil {
 		return proc.Spec{}, err
 	}
 	logger := m.logs.Logger(storageLogSource(mt.Name))
 	snapshot := *mt
-	env, err := rcloneEnv(&snapshot)
+	env, err := rcloneEnv(&snapshot, confPath)
 	if err != nil {
 		return proc.Spec{}, err
 	}
@@ -698,7 +810,7 @@ func (m *Module) syncRClone(key string) {
 	}
 	var spec proc.Spec
 	var err error
-	if err = os.MkdirAll(m.rcloneCacheDir(key), 0o700); err == nil {
+	if err = prepareRCloneCacheDirs(m.rcloneCacheDir(key)); err == nil {
 		spec, err = m.rcloneSpecLocked(key, mt)
 	}
 	if rt == nil {
@@ -850,6 +962,9 @@ func (m *Module) rcloneRoutes(r module.Router) {
 			}
 		}
 		m.mu.Unlock()
+		if err := prepareRCloneCacheDirs(m.rcloneCacheDir("")); err != nil {
+			m.logs.Add(logbuf.LevelWarn, "", fmt.Sprintf("cannot prepare rclone cache dirs: %v", err))
+		}
 		for _, k := range keys {
 			m.syncRClone(k)
 		}

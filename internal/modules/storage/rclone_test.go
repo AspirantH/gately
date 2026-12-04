@@ -71,12 +71,12 @@ func TestBuildRCloneArgs(t *testing.T) {
 			ExtraArgs:    `--bwlimit "1M" --no-traverse`,
 		},
 	}
-	args, err := buildRCloneArgs(mt, "/cfg/cache/rclone/k1")
+	args, err := buildRCloneArgs(mt, "/cfg/cache/rclone/k1", "gately_test")
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := []string{
-		"mount", "webdav:", "/x",
+		"mount", "gately_test:", "/x",
 		"--read-only", "--cache-dir", "/cfg/cache/rclone/k1",
 		"--devname=x", "--volname=x",
 		"--vfs-cache-mode", "minimal", "--dir-cache-time", "10m",
@@ -86,15 +86,13 @@ func TestBuildRCloneArgs(t *testing.T) {
 	if !reflect.DeepEqual(args, want) {
 		t.Fatalf("args = %q, want %q", args, want)
 	}
-	envList, err := rcloneEnv(mt)
+	envList, err := rcloneEnv(mt, "/tmp/rclone.conf")
 	if err != nil {
 		t.Fatal(err)
 	}
 	env := strings.Join(envList, "\n")
-	for _, secret := range []string{"RCLONE_CONFIG_WEBDAV_TYPE=webdav", "RCLONE_CONFIG_WEBDAV_URL=https://nas.example.com/dav"} {
-		if !strings.Contains(env, secret) {
-			t.Errorf("环境变量缺少 %q: %s", secret, env)
-		}
+	if !strings.Contains(env, "RCLONE_CONFIG=/tmp/rclone.conf") {
+		t.Errorf("环境变量缺少配置文件路径: %s", env)
 	}
 	for _, arg := range args {
 		if strings.Contains(arg, "nas.example.com") {
@@ -111,7 +109,7 @@ func TestBuildRCloneArgsNewOptions(t *testing.T) {
 			FuseExtraOptions: "attr_timeout=1s,max_readahead=256k", ExtraFlags: "debug,allow_root",
 		},
 	}
-	args, err := buildRCloneArgs(mt, "")
+	args, err := buildRCloneArgs(mt, "", "gately_test")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -138,7 +136,7 @@ func TestBuildRCloneArgsDeduplicates(t *testing.T) {
 			ExtraArgs:        "--attr-timeout 3s --debug-fuse --custom-arg v",
 		},
 	}
-	args, err := buildRCloneArgs(mt, "")
+	args, err := buildRCloneArgs(mt, "", "gately_test")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -180,7 +178,7 @@ func TestBuildRCloneArgsSkipsWaitWithCache(t *testing.T) {
 		Type: TypeRClone, URL: "https://nas.example.com/dav", MountPoint: "/x",
 		RCloneOptions: RCloneOptions{VFSCacheMode: "writes", WriteWait: "1s", ReadWait: "20ms"},
 	}
-	args, err := buildRCloneArgs(mt, "")
+	args, err := buildRCloneArgs(mt, "", "gately_test")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -197,7 +195,7 @@ func TestBuildRCloneArgsRepeatableAndNegative(t *testing.T) {
 			UID: "1000", Retries: 3, ExtraArgs: `--fuse-flag=a=1 --fuse-flag=b=2 --uid 2000 --retries -1`,
 		},
 	}
-	args, err := buildRCloneArgs(mt, "")
+	args, err := buildRCloneArgs(mt, "", "gately_test")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -257,13 +255,13 @@ func TestRCloneExtendedOptions(t *testing.T) {
 			NoModTime:        true,
 		},
 	}
-	args, err := buildRCloneArgs(mt, "")
+	args, err := buildRCloneArgs(mt, "", "gately_test")
 	if err != nil {
 		t.Fatal(err)
 	}
 	joined := strings.Join(args, " ")
 	for _, want := range []string{
-		"webdav:remote.php/dav/files/user", "--vfs-cache-max-age 3600s", "--vfs-cache-min-free-space 1G",
+		"gately_test:remote.php/dav/files/user", "--vfs-cache-max-age 3600s", "--vfs-cache-min-free-space 1G",
 		"--vfs-read-chunk-size 128M", "--vfs-read-chunk-streams 4", "--async-read=false",
 		"--uid 1000", "--gid 1000", "--dir-perms 0777", "--file-perms 0666", "--max-read-ahead 128K",
 		"--allow-non-empty", "--allow-root", "--write-back-cache", "--direct-io",
@@ -273,16 +271,19 @@ func TestRCloneExtendedOptions(t *testing.T) {
 			t.Errorf("命令行缺少 %q: %s", want, joined)
 		}
 	}
-	envList, err := rcloneEnv(mt)
+	confPath := filepath.Join(t.TempDir(), "rclone.conf")
+	if err := writeRCloneConfig(confPath, "gately_test", mt); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(confPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	env := strings.Join(envList, "\n")
 	for _, want := range []string{
-		"RCLONE_CONFIG_WEBDAV_VENDOR=nextcloud", "RCLONE_CONFIG_WEBDAV_BEARER_TOKEN=token123", "RCLONE_CONFIG_WEBDAV_HEADERS=X-Test,1",
+		"vendor = nextcloud", "bearer_token = token123", "headers = X-Test,1",
 	} {
-		if !strings.Contains(env, want) {
-			t.Errorf("环境变量缺少 %q: %s", want, env)
+		if !strings.Contains(string(raw), want) {
+			t.Errorf("配置文件缺少 %q: %s", want, raw)
 		}
 	}
 }
@@ -293,7 +294,7 @@ func TestRCloneDeviceName(t *testing.T) {
 		MountPoint:    "/alist/",
 		RCloneOptions: RCloneOptions{},
 	}
-	args, err := buildRCloneArgs(mt, "")
+	args, err := buildRCloneArgs(mt, "", "gately_test")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -305,7 +306,7 @@ func TestRCloneDeviceName(t *testing.T) {
 	// 显式设置时优先使用 DevName，volname 独立
 	mt.DevName = "gately-drive"
 	mt.VolName = "GatelyDrive"
-	args, err = buildRCloneArgs(mt, "")
+	args, err = buildRCloneArgs(mt, "", "gately_test")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -324,19 +325,30 @@ func TestRCloneEnvNames(t *testing.T) {
 		},
 		SkipVerify: true,
 	}
-	envList, err := rcloneEnv(mt)
+	envList, err := rcloneEnv(mt, "/tmp/rclone.conf")
 	if err != nil {
 		t.Fatal(err)
 	}
 	env := strings.Join(envList, "\n")
 	for _, want := range []string{
-		"RCLONE_CONFIG_WEBDAV_NEXTCLOUD_CHUNK_SIZE=64M",
+		"RCLONE_CONFIG=/tmp/rclone.conf",
 		"RCLONE_UNIX_SOCKET=/tmp/rclone.sock",
 		"RCLONE_NO_CHECK_CERTIFICATE=true",
 	} {
 		if !strings.Contains(env, want) {
 			t.Errorf("环境变量缺少 %q: %s", want, env)
 		}
+	}
+	confPath := filepath.Join(t.TempDir(), "rclone.conf")
+	if err := writeRCloneConfig(confPath, "gately_test", mt); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(confPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), "nextcloud_chunk_size = 64M") {
+		t.Errorf("配置文件缺少分块大小: %s", raw)
 	}
 	for _, bad := range []string{"RCLONE_WEBDAV_CHUNK_SIZE", "RCLONE_WEBDAV_NO_CHECK_CERT"} {
 		if strings.Contains(env, bad) {
@@ -431,23 +443,55 @@ func TestRCloneViewMasksSecrets(t *testing.T) {
 
 func TestRCloneCacheDir(t *testing.T) {
 	m := &Module{}
-	want := filepath.Join(os.TempDir(), "gately-rclone", "key1")
+	want := filepath.Join(os.TempDir(), "gately-rclone")
 	if got := m.rcloneCacheDir("key1"); got != want {
 		t.Fatalf("默认缓存目录 = %q, want %q", got, want)
 	}
-	if got := m.rcloneCacheDir("key2"); got == want {
-		t.Fatal("不同挂载点应使用不同缓存子目录")
+	if got := m.rcloneCacheDir("key2"); got != want {
+		t.Fatalf("所有挂载应共用缓存根目录，得到 %q", got)
 	}
 	root := filepath.Join(t.TempDir(), "rclone-cache")
 	m.cfg.Install.CacheDir = root
-	if got := m.rcloneCacheDir("key1"); got != filepath.Join(root, "key1") {
-		t.Fatalf("自定义缓存目录 = %q, want %q", got, filepath.Join(root, "key1"))
-	}
-	for _, bad := range []string{"../evil", "..", "/abs", "a/b"} {
-		got := m.rcloneCacheDir(bad)
-		if filepath.Dir(got) != root {
-			t.Errorf("缓存 key %q 逃逸出根目录: %s", bad, got)
+	for _, key := range []string{"key1", "../evil", "a/b"} {
+		if got := m.rcloneCacheDir(key); got != root {
+			t.Errorf("缓存 key %q 不应改变根目录: %s", key, got)
 		}
+	}
+}
+
+func TestPrepareRCloneCacheDirs(t *testing.T) {
+	root := t.TempDir()
+	legacy := filepath.Join(root, "Lpx23645GwHT3qXb")
+	for _, sub := range []string{"vfs", "vfsMeta"} {
+		if err := os.MkdirAll(filepath.Join(legacy, sub, "webdav{8wSZa}"), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.MkdirAll(filepath.Join(root, sub, "webdav{Old}"), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := prepareRCloneCacheDirs(root); err != nil {
+		t.Fatal(err)
+	}
+	for _, sub := range []string{"vfs", "vfsMeta"} {
+		if st, err := os.Stat(filepath.Join(root, sub)); err != nil || !st.IsDir() {
+			t.Errorf("应创建 %s 目录: %v", sub, err)
+		}
+	}
+	if _, err := os.Stat(legacy); !os.IsNotExist(err) {
+		t.Errorf("旧随机目录应被清理: %v", err)
+	}
+}
+
+func TestRCloneRemoteName(t *testing.T) {
+	mounts := []Mount{{Key: "k1", Name: "我的网盘"}, {Key: "k2", Name: "备份盘"}}
+	if got := rcloneRemoteName(&mounts[0], mounts); got != "gately_我的网盘" {
+		t.Fatalf("remote 名 = %q", got)
+	}
+	mounts[1].Name = "我的网盘"
+	got := rcloneRemoteName(&mounts[1], mounts)
+	if got != "gately_我的网盘_k2" {
+		t.Fatalf("同名挂载 remote 名 = %q", got)
 	}
 }
 

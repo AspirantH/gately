@@ -250,6 +250,9 @@ func (m *Module) Init(env module.Env) error {
 		return err
 	}
 	m.initPasswords()
+	if err := prepareRCloneCacheDirs(m.rcloneCacheDir("")); err != nil {
+		m.logs.Add(logbuf.LevelWarn, "", fmt.Sprintf("cannot prepare rclone cache dirs: %v", err))
+	}
 	if m.migrateLegacyWebDAV() {
 		if err := m.saveConfig(); err != nil {
 			return err
