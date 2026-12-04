@@ -120,7 +120,7 @@ type Spec struct {
 	// OnStart 在进程每次成功启动后调用，可为 nil
 	OnStart func()
 	// StopGrace 为停止进程时发送终止信号后等待其自行退出的时间，超时强制结束；为 0 时使用默认的 5 秒。
-	// rclone 等需要在退出前写完缓存的程序可以设得更长
+	// 需要在退出前写完缓存或清理状态的程序可以设得更长
 	StopGrace time.Duration
 	// Before 在进程每次启动前（包括异常退出后的自动重启）调用，用于清理上一次运行遗留的状态，例如残留的挂载点；
 	// 只由 Supervisor 调用，可为 nil
