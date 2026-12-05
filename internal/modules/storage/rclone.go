@@ -15,6 +15,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode"
 
@@ -111,6 +112,23 @@ type rcloneRuntime struct {
 	err string
 	// mountPoint 记录启动时实际使用的挂载点，配置改路径后仍能卸载旧挂载
 	mountPoint string
+	// cleanupMountPoint 是 Supervisor 每次重启前允许清理的挂载点。改路径后的首次
+	// 启动不能清理新路径（可能属于别的挂载），进程真正启动后才允许后续重启清理。
+	cleanupMu         sync.Mutex
+	cleanupMountPoint string
+}
+
+func (rt *rcloneRuntime) setCleanupMountPoint(p string) {
+	rt.cleanupMu.Lock()
+	rt.cleanupMountPoint = p
+	rt.cleanupMu.Unlock()
+}
+
+func (rt *rcloneRuntime) cleanupBeforeStart(log *logbuf.Logger) {
+	rt.cleanupMu.Lock()
+	p := rt.cleanupMountPoint
+	rt.cleanupMu.Unlock()
+	rcloneCleanupMount(p, log)
 }
 
 // rcloneView 是列表接口中附加的 rclone 运行状态。
@@ -127,6 +145,15 @@ type rcloneView struct {
 	AppliedGeneration uint64 `json:"appliedGeneration,omitempty"`
 }
 
+// rcloneVisibleLastExit 只展示属于当前失败状态的原因。进程已经在跑时，LastExit
+// 来自上一次尝试，展示出来会让人误以为当前挂载失败。
+func rcloneVisibleLastExit(st proc.State, mounted bool) string {
+	if mounted || st.Running || st.LastExit == "" || st.LastExit == "正常退出" {
+		return ""
+	}
+	return st.LastExit
+}
+
 // rcloneReadinessError 返回挂载点未就绪的具体原因；进程启动后立即退出时
 // Error 为空而原因记录在 LastExit，直接返回通用提示会掩盖真实错误。
 func rcloneReadinessError(st proc.State) string {
@@ -137,6 +164,27 @@ func rcloneReadinessError(st proc.State) string {
 		return st.LastExit
 	}
 	return ""
+}
+
+const (
+	rcloneUnmountWait = 2 * time.Second
+	rcloneUnmountPoll = 50 * time.Millisecond
+)
+
+// rcloneCleanupMount 在重启前释放旧的 FUSE 挂载。umount -l 后内核清理是异步的，
+// 固定 sleep 不足以消除 "transport endpoint is not connected"，这里轮询挂载表。
+func rcloneCleanupMount(mountPoint string, log *logbuf.Logger) {
+	if mountPoint == "" {
+		return
+	}
+	rcloneUnmount(mountPoint)
+	deadline := time.Now().Add(rcloneUnmountWait)
+	for rcloneMountTableHas(mountPoint) && time.Now().Before(deadline) {
+		time.Sleep(rcloneUnmountPoll)
+	}
+	if rcloneMountTableHas(mountPoint) && log != nil {
+		log.Warnf("挂载点 %s 尚未释放，rclone 启动可能失败", mountPoint)
+	}
 }
 
 // legacyWebDAVMountPoint 为旧版内置 WebDAV 挂载点生成独立的本地挂载目录。
@@ -805,16 +853,17 @@ func (m *Module) syncRClone(key string) {
 			rt.sup.Stop()
 		}
 		// 只卸载本实例实际启动过的挂载点；新配置的路径可能已被别的挂载占用，不能碰
-		rcloneUnmount(oldMountPoint)
+		rcloneCleanupMount(oldMountPoint, nil)
 		return
 	}
+	logSource := storageLogSource(mt.Name)
 	var spec proc.Spec
 	var err error
 	if err = prepareRCloneCacheDirs(m.rcloneCacheDir(key)); err == nil {
 		spec, err = m.rcloneSpecLocked(key, mt)
 	}
 	if rt == nil {
-		rt = &rcloneRuntime{sup: proc.New(m.logs.Logger(storageLogSource(mt.Name)))}
+		rt = &rcloneRuntime{sup: proc.New(m.logs.Logger(logSource))}
 		m.rclone[key] = rt
 	}
 	rt.mountPoint = mountPoint
@@ -822,20 +871,28 @@ func (m *Module) syncRClone(key string) {
 	if err != nil {
 		rt.err = err.Error()
 	}
+	// 同路径编辑属于本实例重挂，允许 Supervisor 每次启动前清理；改到新路径时
+	// 首次启动不能碰新路径，避免卸掉别人的挂载。
+	sameMountPoint := oldMountPoint != "" && mountPoint != "" &&
+		filepath.Clean(oldMountPoint) == filepath.Clean(mountPoint)
+	if sameMountPoint {
+		rt.setCleanupMountPoint(mountPoint)
+	} else {
+		rt.setCleanupMountPoint("")
+	}
 	m.mu.Unlock()
 
+	logger := m.logs.Logger(logSource)
 	rt.sup.Stop()
-	// 只卸载本实例记录过的旧挂载点。此前还会无条件卸载新配置路径，改路径到另一个
-	// 挂载点正在使用的目录时会把对方的 FUSE 挂载卸掉，其进程仍在运行，浏览该目录
-	// 就报 "transport endpoint is not connected"；新路径上的残留应由用户自行清理。
-	rcloneUnmount(oldMountPoint)
-	// FUSE 卸载后内核清理是异步的，立刻重挂到同一路径会继承断开的状态
-	time.Sleep(100 * time.Millisecond)
 	if err != nil {
-		m.logs.Logger(storageLogSource(mt.Name)).Errorf("无法启动 rclone: %v", err)
+		rcloneCleanupMount(oldMountPoint, logger)
+		logger.Errorf("无法启动 rclone: %v", err)
 		return
 	}
+	spec.Before = func() { rt.cleanupBeforeStart(logger) }
 	rt.sup.Start(spec)
+	// 进程已接管该挂载点，之后的异常重启可以安全清理它。
+	rt.setCleanupMountPoint(mountPoint)
 }
 
 // stopAllRClone 停止全部 rclone 挂载进程并卸载挂载点。
@@ -855,7 +912,7 @@ func (m *Module) stopAllRClone() {
 	m.mu.Unlock()
 	for _, rt := range runtimes {
 		rt.sup.Stop()
-		rcloneUnmount(rt.mountPoint)
+		rcloneCleanupMount(rt.mountPoint, nil)
 	}
 }
 
@@ -880,7 +937,7 @@ func (m *Module) viewLocked(mt *Mount) any {
 		st := rt.sup.State()
 		out.RClone = &rcloneView{
 			Running: st.Running || mounted, PID: st.PID, Restarts: st.Restarts,
-			LastExit:   st.LastExit,
+			LastExit:   rcloneVisibleLastExit(st, mounted),
 			Generation: gen, AppliedGeneration: appliedGen,
 		}
 		if mounted {

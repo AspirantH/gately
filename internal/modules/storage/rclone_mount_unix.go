@@ -3,8 +3,10 @@
 package storage
 
 import (
+	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"syscall"
 )
 
@@ -47,6 +49,35 @@ func rcloneUnmount(mountPoint string) {
 		return
 	}
 	_ = exec.Command("umount", "-l", mountPoint).Run()
+}
+
+var mountInfoUnescaper = strings.NewReplacer(`\040`, " ", `\011`, "\t", `\012`, "\n", `\134`, "\\")
+
+// rcloneMountTableHas 从内核挂载表判断路径是否仍然挂载。stat 在 FUSE 断开时
+// 会直接返回 ENOTCONN，看起来像“没挂载”，因此卸载等待必须看挂载表。
+func rcloneMountTableHas(mountPoint string) bool {
+	if mountPoint == "" {
+		return false
+	}
+	data, err := os.ReadFile("/proc/self/mountinfo")
+	if err != nil {
+		return false
+	}
+	return rcloneMountInfoHas(data, mountPoint)
+}
+
+func rcloneMountInfoHas(data []byte, mountPoint string) bool {
+	mountPoint = filepath.Clean(mountPoint)
+	for _, line := range strings.Split(string(data), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) < 5 {
+			continue
+		}
+		if filepath.Clean(mountInfoUnescaper.Replace(fields[4])) == mountPoint {
+			return true
+		}
+	}
+	return false
 }
 
 // rclonePreflight 在非 Windows 平台无需额外依赖。

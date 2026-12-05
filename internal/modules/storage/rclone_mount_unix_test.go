@@ -29,3 +29,14 @@ func TestRCloneMountedMissingPath(t *testing.T) {
 		t.Fatal("不存在的路径不应被识别为挂载点")
 	}
 }
+
+func TestRCloneMountInfoHas(t *testing.T) {
+	data := []byte("25 1 0:24 / / rw,relatime - overlay overlay rw\n" +
+		"30 25 0:40 / /mnt/gately\\040drive rw,nosuid - fuse.rclone rclone rw\n")
+	if !rcloneMountInfoHas(data, "/mnt/gately drive") {
+		t.Fatal("转义后的挂载路径应能匹配")
+	}
+	if rcloneMountInfoHas(data, "/mnt/other") {
+		t.Fatal("不存在的挂载路径不应匹配")
+	}
+}

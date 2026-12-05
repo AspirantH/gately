@@ -398,6 +398,26 @@ func TestRCloneReadinessError(t *testing.T) {
 	}
 }
 
+func TestRCloneVisibleLastExit(t *testing.T) {
+	const stale = "openat .: transport endpoint is not connected"
+	cases := []struct {
+		name    string
+		state   proc.State
+		mounted bool
+		want    string
+	}{
+		{"running hides previous failure", proc.State{Running: true, LastExit: stale}, false, ""},
+		{"mounted hides previous failure", proc.State{LastExit: stale}, true, ""},
+		{"stopped keeps failure", proc.State{LastExit: stale}, false, stale},
+		{"normal exit hidden", proc.State{LastExit: "正常退出"}, false, ""},
+	}
+	for _, c := range cases {
+		if got := rcloneVisibleLastExit(c.state, c.mounted); got != c.want {
+			t.Errorf("%s: rcloneVisibleLastExit() = %q, want %q", c.name, got, c.want)
+		}
+	}
+}
+
 func TestRCloneGenerationView(t *testing.T) {
 	m := New()
 	mt := &Mount{Key: "k", Name: "n", Type: TypeRClone, MountPoint: filepath.Join(t.TempDir(), "mnt")}

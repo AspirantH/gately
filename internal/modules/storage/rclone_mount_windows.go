@@ -14,6 +14,11 @@ func rcloneMounted(string) bool { return false }
 // rcloneUnmount 在 Windows 上由进程退出自动释放挂载盘符，无需 umount。
 func rcloneUnmount(string) {}
 
+// rcloneMountTableHas 在 Windows 上没有 /proc 挂载表，盘符释放由进程状态反映。
+func rcloneMountTableHas(string) bool { return false }
+
+func rcloneMountInfoHas([]byte, string) bool { return false }
+
 // winFspInstalled 按 cgofuse 的方式从注册表读取 WinFsp 安装信息：
 // 64 位安装在 SOFTWARE\WinFsp，32 位安装在 SOFTWARE\WOW6432Node\WinFsp。
 func winFspAvailable() bool {
