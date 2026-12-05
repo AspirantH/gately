@@ -16,6 +16,20 @@ setting() {
 	jsonfilter -i "$CONF_DIR/gately.json" -e "@.$1" 2>/dev/null
 }
 
+# 与 Gately 的规范化一致：补前导 /，去掉末尾 /
+normalize_safe_path() {
+	local path="$1"
+
+	[ -z "$path" ] && return 0
+	case "$path" in
+	/*) ;;
+	*) path="/$path" ;;
+	esac
+	path="${path%/}"
+	[ "$path" = "/" ] && path=""
+	echo "$path"
+}
+
 # 程序版本号。执行一次 gately version 需要启动整个程序，按二进制的修改时间与大小缓存结果，页面轮询时不重复执行
 program_version() {
 	local stamp cached ver
@@ -41,7 +55,7 @@ service_pid() {
 }
 
 status() {
-	local pid rss port
+	local pid rss port safe_path gately_safe_path
 
 	json_init
 	if [ -x "$PROG" ] && [ -x "$INIT" ]; then
@@ -72,7 +86,12 @@ status() {
 	# 全局设置中的管理界面地址；首次启动前 gately.json 尚未生成，此时为空，页面按默认端口 16680 处理
 	json_add_string listen "$(setting listen)"
 	json_add_string https_listen "$(setting httpsListen)"
-	json_add_string safe_path "$(setting safePath)"
+	gately_safe_path=$(normalize_safe_path "$(setting safePath)")
+	# LuCI 中设置了安全入口时覆盖 Gately 全局设置，未设置时展示后台当前值
+	safe_path=$(normalize_safe_path "$(uci -q get gately.main.safe_path)")
+	[ -n "$safe_path" ] || safe_path="$gately_safe_path"
+	json_add_string gately_safe_path "$gately_safe_path"
+	json_add_string safe_path "$safe_path"
 	if [ "$(setting lanOnly)" = true ]; then
 		json_add_boolean lan_only 1
 	else

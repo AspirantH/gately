@@ -83,3 +83,14 @@ msgstr "Esta porta já é usada pelo endereço de escuta HTTPS das configuraçõ
 
 msgid "Version"
 msgstr "Versão"
+msgid "Security entrance"
+msgstr "Entrada de seguran莽a"
+
+msgid "Not set"
+msgstr "N茫o definido"
+
+msgid "Leave empty to use the safe path in the Gately global settings (currently %s). When set, Gately uses this entrance and the value is synced back to Gately."
+msgstr "Deixe vazio para usar a entrada de seguran莽a das configura莽玫es globais do Gately (atualmente %s). Quando preenchido, o Gately usa essa entrada e sincroniza o valor de volta para o Gately."
+
+msgid "Security entrance must start with /, be at least 4 characters including /, not start with /api or /assets, and contain no spaces, ? or #"
+msgstr "A entrada de seguran莽a deve come莽ar com /, ter pelo menos 4 caracteres incluindo a /, n茫o come莽ar com /api ou /assets e n茫o conter espa莽os, ? ou #"

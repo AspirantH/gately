@@ -83,3 +83,14 @@ msgstr "Этот порт уже используется адресом про�
 
 msgid "Version"
 msgstr "Версия"
+msgid "Security entrance"
+msgstr "袟邪褖懈褖褢薪薪褘泄 胁褏芯写"
+
+msgid "Not set"
+msgstr "袧械 蟹邪写邪薪芯"
+
+msgid "Leave empty to use the safe path in the Gately global settings (currently %s). When set, Gately uses this entrance and the value is synced back to Gately."
+msgstr "袨褋褌邪胁褜褌械 锌褍褋褌褘屑, 褔褌芯斜褘 懈褋锌芯谢褜蟹芯胁邪褌褜 蟹邪褖懈褖褢薪薪褘泄 胁褏芯写 懈蟹 谐谢芯斜邪谢褜薪褘褏 薪邪褋褌褉芯械泻 Gately (褋械泄褔邪褋 %s). 袝褋谢懈 褍泻邪蟹邪褌褜 蟹薪邪褔械薪懈械, Gately 斜褍写械褌 懈褋锌芯谢褜蟹芯胁邪褌褜 械谐芯 懈 褋懈薪褏褉芯薪懈蟹懈褉褍械褌 褝褌芯 蟹薪邪褔械薪懈械 芯斜褉邪褌薪芯 胁 Gately."
+
+msgid "Security entrance must start with /, be at least 4 characters including /, not start with /api or /assets, and contain no spaces, ? or #"
+msgstr "袟邪褖懈褖褢薪薪褘泄 胁褏芯写 写芯谢卸械薪 薪邪褔懈薪邪褌褜褋褟 褋 /, 褋芯写械褉卸邪褌褜 薪械 屑械薪械械 4 褋懈屑胁芯谢芯胁 胁泻谢褞褔邪褟 /, 薪械 薪邪褔懈薪邪褌褜褋褟 褋 /api 懈谢懈 /assets 懈 薪械 褋芯写械褉卸邪褌褜 锌褉芯斜械谢褘, ? 懈谢懈 #"

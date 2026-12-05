@@ -83,3 +83,14 @@ msgstr "该端口已被 Gately 全局设置中的 HTTPS 监听地址使用"
 
 msgid "Version"
 msgstr "版本"
+msgid "Security entrance"
+msgstr "瀹夊叏鍏ュ彛"
+
+msgid "Not set"
+msgstr "鏈缃?
+
+msgid "Leave empty to use the safe path in the Gately global settings (currently %s). When set, Gately uses this entrance and the value is synced back to Gately."
+msgstr "鐣欑┖鍒欎娇鐢?Gately 鍏ㄥ眬璁剧疆涓殑瀹夊叏鍏ュ彛锛堝綋鍓嶄负 %s锛夈€傚～鍐欏悗 Gately 浣跨敤璇ュ叆鍙ｏ紝骞朵細鎶婃鍊煎悓姝ュ洖 Gately銆?
+
+msgid "Security entrance must start with /, be at least 4 characters including /, not start with /api or /assets, and contain no spaces, ? or #"
+msgstr "瀹夊叏鍏ュ彛蹇呴』浠?/ 寮€澶淬€佸惈 / 鑷冲皯 4 涓瓧绗︺€佷笉鑳戒互 /api 鎴?/assets 寮€澶达紝涓斾笉鑳藉寘鍚┖鏍笺€? 鎴?#"

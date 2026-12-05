@@ -6,8 +6,9 @@
 'require rpc';
 'require ui';
 
-// LuCI「服务 → Gately」页面：显示运行状态，提供启停、开机自启与打开管理界面，并可在此覆盖管理界面端口。
-// 状态与操作来自 rpcd 插件 /usr/libexec/rpcd/luci.gately，端口保存在 /etc/config/gately，由启动脚本传给 gately -listen。
+// LuCI「服务 → Gately」页面：显示运行状态，提供启停、开机自启与打开管理界面，并可在此覆盖管理界面端口与安全入口。
+// 状态与操作来自 rpcd 插件 /usr/libexec/rpcd/luci.gately，端口与安全入口保存在 /etc/config/gately，由启动脚本传给 gately；
+// 在 Gately 后台修改安全入口时会同步回 UCI，两侧保持一致。
 
 var DEFAULT_PORT = '16680';
 
@@ -66,6 +67,16 @@ function adminURL(scheme, listen, safePath) {
 
 function validPort(v) {
 	return /^\d+$/.test(v || '') && +v >= 1 && +v <= 65535;
+}
+
+// 与 Gately 全局设置的校验保持一致：至少 4 个字符（含前导 /），不能以 /api、/assets 开头，不能含空格、? 或 #
+function validSafePath(v) {
+	var path = normalizeSafePath(v);
+
+	if (!path) {
+		return true;
+	}
+	return path.length >= 4 && path.indexOf('/api') !== 0 && path.indexOf('/assets') !== 0 && !/[ ?#]/.test(path);
 }
 
 // 实际生效的 HTTP 监听地址：gately.json 的 listen，LuCI 中设置了端口时只替换端口、主机部分不变（与启动脚本一致），
@@ -141,7 +152,9 @@ return view.extend({
 			rows.push(this.statusRow(_('Memory'), formatMemory(st.rss_kb)));
 		}
 		rows.push(this.statusRow(_('Start on boot'), st.enabled ? _('Enabled') : _('Disabled')));
+		rows.push(this.statusRow(_('Security entrance'), [ st.safe_path || _('Not set') ]));
 		rows.push(this.statusRow(_('Admin interface'), this.renderAddresses(st)));
+
 		rows.push(this.statusRow(_('Configuration directory'), [ st.conf_dir ]));
 
 		return E('table', { 'class': 'table' }, rows);
@@ -243,6 +256,18 @@ return view.extend({
 
 			if (value && https && https.port === String(value).trim()) {
 				return _('This port is already used by the HTTPS listen address in the Gately global settings');
+			}
+			return true;
+		};
+
+		o = s.option(form.Value, 'safe_path', _('Security entrance'),
+			_('Leave empty to use the safe path in the Gately global settings (currently %s). When set, Gately uses this entrance and the value is synced back to Gately.')
+				.format(st.gately_safe_path || _('Not set')));
+		o.placeholder = st.gately_safe_path || '';
+		o.rmempty = true;
+		o.validate = function(section_id, value) {
+			if (!validSafePath(value)) {
+				return _('Security entrance must start with /, be at least 4 characters including /, not start with /api or /assets, and contain no spaces, ? or #');
 			}
 			return true;
 		};

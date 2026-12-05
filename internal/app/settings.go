@@ -442,10 +442,16 @@ func (a *App) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 	// 服务器名称只由 PUT /api/system/server-name 修改：设置页提交的是打开页面时读到的旧值，
 	// 期间在概览页改过名的话会被改回去
 	next.ServerName = old.ServerName
+	// 安全入口在后台改了才回写 UCI，LuCI 未改动时保持自己的覆盖值
+	safePathChanged := old.SafePath != next.SafePath
 	// 命令行 -listen 覆盖时（如 OpenWrt 的 LuCI 中设置了端口）：没改监听地址就保留配置文件中的原地址；
 	// 在界面上改了则写入配置文件，运行中仍以覆盖值为准，去掉覆盖后生效
 	if a.opts.Listen != "" && next.Listen == old.Listen {
 		next.Listen = a.fileListen
+	}
+	// -safe-path 覆盖时同理，但安全入口无需重启：后台修改后立即覆盖 LuCI 的值
+	if a.opts.SafePath != "" && !safePathChanged {
+		next.SafePath = a.fileSafePath
 	}
 	if err := a.store.Save(settingsName, next); err != nil {
 		a.settingsMu.Unlock()
@@ -456,8 +462,21 @@ func (a *App) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		a.fileListen = next.Listen
 		next.Listen = old.Listen
 	}
+	if a.opts.SafePath != "" {
+		if safePathChanged {
+			a.fileSafePath = next.SafePath
+			a.opts.SafePath = next.SafePath
+		} else {
+			// 没改安全入口时只回写配置文件，运行中继续使用 LuCI 的覆盖值
+			next.SafePath = old.SafePath
+		}
+	}
 	a.settings = next
 	a.settingsMu.Unlock()
+	if safePathChanged {
+		// UCI commit 会触发 OpenWrt 重新加载服务，异步执行避免打断当前设置保存请求
+		go syncUCISafePath(next.SafePath)
+	}
 	if restartRequired(old, next) {
 		a.restartPending.Store(true)
 	}

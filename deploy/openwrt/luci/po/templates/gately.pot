@@ -81,3 +81,14 @@ msgstr ""
 
 msgid "Version"
 msgstr ""
+msgid "Security entrance"
+msgstr ""
+
+msgid "Not set"
+msgstr ""
+
+msgid "Leave empty to use the safe path in the Gately global settings (currently %s). When set, Gately uses this entrance and the value is synced back to Gately."
+msgstr ""
+
+msgid "Security entrance must start with /, be at least 4 characters including /, not start with /api or /assets, and contain no spaces, ? or #"
+msgstr ""

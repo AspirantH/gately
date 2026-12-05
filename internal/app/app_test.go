@@ -1117,6 +1117,66 @@ func TestSettingsListenOverride(t *testing.T) {
 	}
 }
 
+// 命令行 -safe-path 覆盖（OpenWrt 的 LuCI 设置安全入口）期间：没改入口时配置文件保持原值，
+// 在 Gately 界面上改了则写入配置文件，并立即成为运行中的入口
+func TestSettingsSafePathOverride(t *testing.T) {
+	a, srv, c := loginApp(t)
+	const override = "/luci-entry"
+	a.settingsMu.Lock()
+	a.opts.SafePath = override
+	a.fileSafePath = ""
+	a.settings.SafePath = override
+	a.settingsMu.Unlock()
+	fileSafePath := func() string {
+		t.Helper()
+		b, err := os.ReadFile(filepath.Join(a.opts.ConfigDir, settingsName+".json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var s Settings
+		_ = json.Unmarshal(b, &s)
+		return s.SafePath
+	}
+
+	_, body := doJSON(t, c, "GET", srv.URL+"/api/system/settings", nil)
+	var s settingsView
+	_ = json.Unmarshal(body, &s)
+	if s.SafePath != override {
+		t.Fatalf("覆盖期间界面应显示实际安全入口: %s", s.SafePath)
+	}
+	s.SessionHours = 48
+	if code, body := doJSON(t, c, "PUT", srv.URL+"/api/system/settings", s); code != 200 {
+		t.Fatalf("保存设置失败 %d %s", code, body)
+	}
+	if got := fileSafePath(); got != "" {
+		t.Fatalf("未修改安全入口时配置文件应保持原值，实际 %s", got)
+	}
+	_, body = doJSON(t, c, "GET", srv.URL+"/api/system/settings", nil)
+	_ = json.Unmarshal(body, &s)
+	if s.SafePath != override || s.SessionHours != 48 {
+		t.Fatalf("运行中仍应以 LuCI 覆盖值为准: %s", body)
+	}
+
+	s.SafePath = "/gately-entry"
+	if code, body := doJSON(t, c, "PUT", srv.URL+"/api/system/settings", s); code != 200 {
+		t.Fatalf("保存设置失败 %d %s", code, body)
+	}
+	if got := fileSafePath(); got != "/gately-entry" {
+		t.Fatalf("界面上修改的安全入口应写入配置文件，实际 %s", got)
+	}
+	a.settingsMu.Lock()
+	currentOpt := a.opts.SafePath
+	a.settingsMu.Unlock()
+	if currentOpt != "/gately-entry" {
+		t.Fatalf("界面上修改的安全入口应立即覆盖 LuCI 的值，实际 %s", currentOpt)
+	}
+	_, body = doJSON(t, c, "GET", srv.URL+"/api/system/settings", nil)
+	_ = json.Unmarshal(body, &s)
+	if s.SafePath != "/gately-entry" {
+		t.Fatalf("运行中应使用新入口: %s", body)
+	}
+}
+
 // 登录时记录界面语言并写入设置文件；保存设置时忽略客户端提交的界面语言。
 func TestLoginRemembersUILanguage(t *testing.T) {
 	for _, k := range []string{"GATELY_LANG", "LC_ALL", "LC_MESSAGES", "LANG"} {
