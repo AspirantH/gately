@@ -2128,6 +2128,7 @@
   "挂载名称 %q 无效": "Mount-Name %q ungültig",
   "挂载名称 %s 重复": "Mount-Name %s doppelt",
   "挂载名称不能为空": "Mount-Name darf nicht leer sein",
+  "挂载点 %s 尚未释放，rclone 启动可能失败": "Der Einhängepunkt %s wurde noch nicht freigegeben; rclone startet möglicherweise nicht",
   "挂载点 %s 已从内置 WebDAV 迁移到 rclone，但配置无效（%v），已暂时停用；请检查 WebDAV 地址与挂载点": "Mount %s wurde vom integrierten WebDAV-Backend zu rclone migriert, aber die Konfiguration ist ungültig (%v) und wurde vorübergehend deaktiviert; bitte WebDAV-URL und Mountpunkt prüfen",
   "挂载点 %s 已从内置 WebDAV 迁移到 rclone，本地挂载点 %s": "Mount %s wurde vom integrierten WebDAV-Backend zu rclone migriert; lokaler Mountpunkt %s",
   "挂载点 %s 的目录 %s 与 Gately 的配置目录重叠，已停止提供访问，请改为其他目录": "Das Verzeichnis %[2]s des Mounts %[1]s überschneidet sich mit dem Konfigurationsverzeichnis von Gately und ist nicht mehr zugänglich; wählen Sie ein anderes Verzeichnis",
