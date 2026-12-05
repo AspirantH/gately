@@ -43,11 +43,8 @@ define Package/luci-app-gately
 endef
 
 define Package/luci-app-gately/description
-Open-source network gateway: port forwarding, reverse proxy, DDNS, ACME certificates,
-WAF and more. Web UI on port 16680; config in /etc/gately.
-LuCI support for Gately: service status, start / stop, start on boot, admin port and
-a shortcut to the Gately admin interface. Install luci-i18n-gately-* packages for
-translated LuCI text.
+Open-source network gateway: port forwarding, reverse proxy, DDNS, ACME certificates, WAF and more. Web UI on port 16680; config in /etc/gately.
+LuCI support for Gately: service status, start / stop, start on boot, admin port and a shortcut to the Gately admin interface.
 endef
 
 define Package/luci-app-gately/conffiles
