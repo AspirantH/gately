@@ -3,7 +3,7 @@
 # Gately 是静态链接的 Go 程序，不依赖 OpenWrt 的 libc 版本，因此按 Go 架构分别出包；
 # 版本号取自 GitHub latest release（离线时回退源码仓 git tag），校验值取自对应 release 的 checksums.txt。
 # 安装内容、init 调用、维护脚本与说明文字与发布包的 gately + luci-app-gately 保持一致。
-# 翻译拆成 luci-i18n-gately-*，基础包默认选中 zh-cn。
+# 翻译拆成 luci-i18n-gately-*，基础包使用英文源文案，语言包按需选择。
 GATELY_PKG_DIR:=$(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 GATELY_VERSION:=$(shell sh $(GATELY_PKG_DIR)/version.sh version)
 include $(TOPDIR)/rules.mk
@@ -37,7 +37,7 @@ define Package/luci-app-gately
   CATEGORY:=LuCI
   SUBMENU:=3. Applications
   TITLE:=Gately - open-source network gateway with LuCI
-  DEPENDS:=+luci-base +luci-i18n-gately-zh-cn +ca-bundle +jsonfilter
+  DEPENDS:=+luci-base +ca-bundle +jsonfilter
   CONFLICTS:=gately
   REPLACES:=gately
 endef
@@ -46,8 +46,8 @@ define Package/luci-app-gately/description
 Open-source network gateway: port forwarding, reverse proxy, DDNS, ACME certificates,
 WAF and more. Web UI on port 16680; config in /etc/gately.
 LuCI support for Gately: service status, start / stop, start on boot, admin port and
-a shortcut to the Gately admin interface. Simplified Chinese LuCI translation is
-selected by default; install other luci-i18n-gately-* packages only if needed.
+a shortcut to the Gately admin interface. Install luci-i18n-gately-* packages for
+translated LuCI text.
 endef
 
 define Package/luci-app-gately/conffiles
@@ -147,7 +147,7 @@ endef
 $(eval $(call BuildPackage,luci-app-gately))
 
 # LuCI 翻译包：每个语言一个独立 ipk，只包含对应的 gately.<lang>.lmo。
-# PKGARCH:=all，依赖 luci-base；luci-app-gately 默认选中 zh-cn。
+# PKGARCH:=all，依赖 luci-base；在 menuconfig 中按需选择语言包。
 define LuciGatelyTranslation
   define Package/luci-i18n-gately-$(1)
     SECTION:=luci
