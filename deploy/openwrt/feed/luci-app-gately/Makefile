@@ -1,13 +1,15 @@
 # Gately OpenWrt 包：一份 luci-app-gately 同时安装 Gately 二进制与 LuCI 管理页面。
 #
 # Gately 是静态链接的 Go 程序，不依赖 OpenWrt 的 libc 版本，因此按 Go 架构分别出包；
-# 二进制取自与 PKG_VERSION 对应的 release linux tar.gz，并带 SHA256 校验。
+# 版本号取自 GitHub latest release（离线时回退源码仓 git tag），校验值取自对应 release 的 checksums.txt。
 # 安装内容、init 调用、维护脚本与说明文字与发布包的 gately + luci-app-gately 保持一致。
 # 翻译拆成 luci-i18n-gately-*，基础包默认选中 zh-cn。
+GATELY_PKG_DIR:=$(abspath $(dir $(lastword $(MAKEFILE_LIST))))
+GATELY_VERSION:=$(shell sh $(GATELY_PKG_DIR)/version.sh version)
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-gately
-PKG_VERSION:=0.7.4.3
+PKG_VERSION:=$(GATELY_VERSION)
 PKG_RELEASE:=1
 PKG_MAINTAINER:=Gately <https://github.com/wangwanjie/gately>
 PKG_LICENSE:=Apache-2.0
@@ -25,23 +27,8 @@ GATELY_GOARCH:=$(shell case "$(ARCH)" in \
 	esac)
 PKG_SOURCE:=gately_v$(PKG_VERSION)_linux_$(GATELY_GOARCH).tar.gz
 PKG_SOURCE_URL:=https://github.com/AspirantH/gately/releases/download/v$(PKG_VERSION)
-# 对应 release/checksums.txt，按目标架构选择，避免下载被替换
-PKG_HASH:=2ff02df7f45d6f25d1468a709af0d3e53362f02ad4eebf7f2cd3c45fb0381102
-ifeq ($(GATELY_GOARCH),arm)
-  PKG_HASH:=d77b6a13bef22a76acc5ad781b69df94b75b616645e0e3e55c64c773576a6897
-endif
-ifeq ($(GATELY_GOARCH),arm64)
-  PKG_HASH:=f58e7779b8eedd60821f4b6e30083baefc247020665ce59a6b684ccc06b644c3
-endif
-ifeq ($(GATELY_GOARCH),mips)
-  PKG_HASH:=59b73d229f04130ca074bab42c7f000d64de7cc727b7e96c8739495827545f3e
-endif
-ifeq ($(GATELY_GOARCH),mipsle)
-  PKG_HASH:=074ebf3c2b77be7ab5233f72d96c0e01c0df1adb9ad1701a74087cfe75eae06f
-endif
-ifeq ($(GATELY_GOARCH),riscv64)
-  PKG_HASH:=0813400f54c58b833cc22e0475404683c2d61f2cb2bfa82d00ecc81a5302c85f
-endif
+# 校验值按目标架构从对应 release/checksums.txt 读取，避免下载被替换
+PKG_HASH:=$(shell sh $(GATELY_PKG_DIR)/version.sh hash $(GATELY_GOARCH))
 
 include $(INCLUDE_DIR)/package.mk
 
