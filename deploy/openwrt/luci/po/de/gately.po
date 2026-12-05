@@ -90,7 +90,7 @@ msgid "Not set"
 msgstr "Nicht festgelegt"
 
 msgid "Leave empty to use the safe path in the Gately global settings (currently %s). When set, Gately uses this entrance and the value is synced back to Gately."
-msgstr "Leer lassen, um den Sicherheitszugang aus den globalen Gately-Einstellungen zu verwenden (derzeit %s). Wenn gesetzt, verwendet Gately diesen Zugang und synchronisiert den Wert zur眉ck nach Gately."
+msgstr "Leer lassen, um den Sicherheitszugang aus den globalen Gately-Einstellungen zu verwenden (derzeit %s). Wenn gesetzt, verwendet Gately diesen Zugang und synchronisiert den Wert zurück nach Gately."
 
 msgid "Security entrance must start with /, be at least 4 characters including /, not start with /api or /assets, and contain no spaces, ? or #"
-msgstr "Der Sicherheitszugang muss mit / beginnen, mindestens 4 Zeichen einschlie脽lich / haben, nicht mit /api oder /assets beginnen und keine Leerzeichen, ? oder # enthalten"
+msgstr "Der Sicherheitszugang muss mit / beginnen, mindestens 4 Zeichen einschließlich / haben, nicht mit /api oder /assets beginnen und keine Leerzeichen, ? oder # enthalten"

@@ -84,13 +84,13 @@ msgstr "此連接埠已被 Gately 全域設定中的 HTTPS 監聽位址使用"
 msgid "Version"
 msgstr "版本"
 msgid "Security entrance"
-msgstr "瀹夊叏鍏ュ彛"
+msgstr "安全入口"
 
 msgid "Not set"
-msgstr "鏈ō瀹?
+msgstr "未設定"
 
 msgid "Leave empty to use the safe path in the Gately global settings (currently %s). When set, Gately uses this entrance and the value is synced back to Gately."
-msgstr "鐣欑┖鍓囦娇鐢?Gately 鍏ㄥ煙瑷畾涓殑瀹夊叏鍏ュ彛锛堢洰鍓嶇偤 %s锛夈€傚～瀵緦 Gately 浣跨敤姝ゅ叆鍙ｏ紝涓︽渻鎶婃鍊煎悓姝ュ洖 Gately銆?
+msgstr "留空則使用 Gately 全域設定中的安全入口（目前為 %s）。填寫後 Gately 使用此入口，並會把此值同步回 Gately。"
 
 msgid "Security entrance must start with /, be at least 4 characters including /, not start with /api or /assets, and contain no spaces, ? or #"
-msgstr "瀹夊叏鍏ュ彛蹇呴爤浠?/ 闁嬮牠銆佸惈 / 鑷冲皯 4 鍊嬪瓧鍏冦€佷笉鑳戒互 /api 鎴?/assets 闁嬮牠锛屼笖涓嶈兘鍖呭惈绌烘牸銆? 鎴?#"
+msgstr "安全入口必須以 / 開頭、含 / 至少 4 個字元、不能以 /api 或 /assets 開頭，且不能包含空格、? 或 #"

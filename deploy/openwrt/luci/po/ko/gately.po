@@ -84,13 +84,13 @@ msgstr "이 포트는 Gately 전역 설정의 HTTPS 수신 주소에서 이미 �
 msgid "Version"
 msgstr "버전"
 msgid "Security entrance"
-msgstr "氤挫晥 歆勳瀰鞝?
+msgstr "보안 진입점"
 
 msgid "Not set"
-msgstr "靹れ爼霅橃 鞎婌潓"
+msgstr "설정되지 않음"
 
 msgid "Leave empty to use the safe path in the Gately global settings (currently %s). When set, Gately uses this entrance and the value is synced back to Gately."
-msgstr "牍勳泴 霊愲┐ Gately 鞝勳棴 靹れ爼鞚?氤挫晥 歆勳瀰鞝?順勳灛 %s)鞚?靷毄頃╇媹雼? 臧掛潉 鞛呺牓頃橂┐ Gately臧€ 鞚?歆勳瀰鞝愳潉 靷毄頃橁碃 頃措嫻 臧掛潉 Gately鞐?雼れ嫓 霃欔赴頇旐暕雼堧嫟."
+msgstr "비워 두면 Gately 전역 설정의 보안 진입점(현재 %s)을 사용합니다. 값을 입력하면 Gately가 이 진입점을 사용하고 해당 값을 Gately에 다시 동기화합니다."
 
 msgid "Security entrance must start with /, be at least 4 characters including /, not start with /api or /assets, and contain no spaces, ? or #"
-msgstr "氤挫晥 歆勳瀰鞝愳潃 /搿?鞁滌瀾頃橁碃 /毳?韽暔頃?4鞛?鞚挫儊鞚挫柎鞎?頃橂┌ /api 霕愲姅 /assets搿?鞁滌瀾頃?靾?鞐嗞碃 瓿惦氨, ?, #毳?韽暔頃?靾?鞐嗢姷雼堧嫟"
+msgstr "보안 진입점은 /로 시작하고 /를 포함해 4자 이상이어야 하며 /api 또는 /assets로 시작할 수 없고 공백, ?, #를 포함할 수 없습니다"

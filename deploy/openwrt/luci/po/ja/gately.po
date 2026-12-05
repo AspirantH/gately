@@ -84,13 +84,13 @@ msgstr "このポートは Gately のグローバル設定の HTTPS 待ち受け
 msgid "Version"
 msgstr "バージョン"
 msgid "Security entrance"
-msgstr "銈汇偔銉ャ儶銉嗐偅鍏ュ彛"
+msgstr "セキュリティ入口"
 
 msgid "Not set"
-msgstr "鏈ō瀹?
+msgstr "未設定"
 
 msgid "Leave empty to use the safe path in the Gately global settings (currently %s). When set, Gately uses this entrance and the value is synced back to Gately."
-msgstr "绌烘瑒銇牬鍚堛伅 Gately 銇叏浣撹ō瀹氥伀銇傘倠銈汇偔銉ャ儶銉嗐偅鍏ュ彛锛堢従鍦?%s锛夈倰浣跨敤銇椼伨銇欍€傚叆鍔涖仚銈嬨仺 Gately 銇亾銇叆鍙ｃ倰浣跨敤銇椼€佸€ゃ倰 Gately 銇悓鏈熴仐銇俱仚銆?
+msgstr "空欄の場合は Gately の全体設定にあるセキュリティ入口（現在 %s）を使用します。入力すると Gately はこの入口を使用し、値を Gately に同期します。"
 
 msgid "Security entrance must start with /, be at least 4 characters including /, not start with /api or /assets, and contain no spaces, ? or #"
-msgstr "銈汇偔銉ャ儶銉嗐偅鍏ュ彛銇?/ 銇у銇俱倞銆? 銈掑惈銈併仸 4 鏂囧瓧浠ヤ笂銇с€?api 銈?/assets 銇у銇俱倝銇氥€佺┖鐧姐€?銆? 銈掑惈銇俱仾銇勩仹銇忋仩銇曘亜"
+msgstr "セキュリティ入口は / で始まり、/ を含めて 4 文字以上で、/api や /assets で始まらず、空白、?、# を含まないでください"
