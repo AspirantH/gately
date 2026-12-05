@@ -3,6 +3,8 @@
 #   ./scripts/feeds update gately
 #   ./scripts/feeds install luci-app-gately
 #   ./scripts/feeds install luci-i18n-gately-ja     # 其它语言按需选择
+# 该 feed 包仅为方便把 Gately 集成到自编译 OpenWrt 固件；安装内容、init 调用、维护脚本与
+# 说明文字尽量与发布包的 gately + luci-app-gately 保持一致。
 # luci-app-gately 安装 LuCI 页面、/usr/bin/gately、init 脚本与默认 UCI 配置；
 # 翻译拆成 luci-i18n-gately-*，基础包默认依赖简体中文包，无需额外选择。
 # 注意：这些包只控制 LuCI 页面翻译；Gately 二进制内嵌的 Web 界面语言由二进制构建档位决定。
@@ -51,17 +53,18 @@ define Package/luci-app-gately
   SECTION:=luci
   CATEGORY:=LuCI
   SUBMENU:=3. Applications
-  TITLE:=LuCI support for Gately with bundled Gately binary
+  TITLE:=Gately - open-source network gateway with LuCI
   DEPENDS:=+luci-base +luci-i18n-gately-zh-cn +ca-bundle +jsonfilter
   CONFLICTS:=gately
   REPLACES:=gately
 endef
 
 define Package/luci-app-gately/description
-LuCI service page for Gately plus the Gately binary. Installing this single package
-provides both /usr/bin/gately and the LuCI "Services -> Gately" page. Simplified
-Chinese LuCI translations are selected by default; install other luci-i18n-gately-*
-packages only if additional languages are needed.
+Open-source network gateway: port forwarding, reverse proxy, DDNS, ACME certificates,
+WAF and more. Web UI on port 16680; config in /etc/gately.
+LuCI support for Gately: service status, start / stop, start on boot, admin port and
+a shortcut to the Gately admin interface. Simplified Chinese LuCI translation is
+selected by default; install other luci-i18n-gately-* packages only if needed.
 endef
 
 define Package/luci-app-gately/conffiles
@@ -99,6 +102,11 @@ endef
 
 define Package/luci-app-gately/postinst
 #!/bin/sh
+# UCI 配置 /etc/config/gately 只在缺失时创建，升级时不会覆盖用户在 LuCI 中的设置
+if [ ! -f "$$IPKG_INSTROOT/etc/config/gately" ]; then
+	mkdir -p "$$IPKG_INSTROOT/etc/config"
+	printf "\nconfig gately 'main'\n" >"$$IPKG_INSTROOT/etc/config/gately"
+fi
 # 打进固件（设置了 IPKG_INSTROOT）时只建立开机自启链接，不在构建机启动服务
 if [ -n "$$IPKG_INSTROOT" ]; then
 	mkdir -p "$$IPKG_INSTROOT/etc/rc.d"
@@ -110,12 +118,24 @@ fi
 rm -f /tmp/luci-indexcache /tmp/luci-indexcache.*
 rm -rf /tmp/luci-modulecache/
 killall -HUP rpcd 2>/dev/null
-/etc/init.d/gately enable
-if /etc/init.d/gately running; then
-	/etc/init.d/gately restart
-else
-	/etc/init.d/gately start
+# 正在运行（升级或覆盖手动部署的程序）时重启以换上新程序，否则直接启动
+start_or_restart() {
+	if /etc/init.d/gately running; then
+		/etc/init.d/gately restart
+	else
+		/etc/init.d/gately start
+	fi
+}
+# 升级时（opkg 设置 PKG_UPGRADE=1）保留用户的开机自启选择：已停用且未运行的服务不重新启用、不启动
+if [ "$$PKG_UPGRADE" = 1 ]; then
+	if /etc/init.d/gately running || /etc/init.d/gately enabled; then
+		start_or_restart
+	fi
+	exit 0
 fi
+/etc/init.d/gately enable
+start_or_restart
+echo "gately: 已启动，管理界面 http://<路由器地址>:16680，默认账号 admin，默认密码 gately.cn；可在 LuCI「服务 → Gately」中管理"
 exit 0
 endef
 
@@ -127,7 +147,8 @@ if [ -n "$$IPKG_INSTROOT" ]; then
 	exit 0
 fi
 /etc/init.d/gately running && /etc/init.d/gately stop
-/etc/init.d/gately disable
+# 升级时不取消开机自启；卸载时一并取消。配置目录 /etc/gately 保留，需要时手动删除
+[ "$$PKG_UPGRADE" = 1 ] || /etc/init.d/gately disable
 exit 0
 endef
 
@@ -155,7 +176,8 @@ define LuciGatelyTranslation
   endef
 
   define Package/luci-i18n-gately-$(1)/description
-Gately LuCI translation for $(2).
+LuCI support for Gately: service status, start / stop, start on boot, admin port and
+a shortcut to the Gately admin interface. $(2) translation.
   endef
 
   define Package/luci-i18n-gately-$(1)/install
