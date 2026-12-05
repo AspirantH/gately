@@ -15,6 +15,7 @@ import (
 	"path"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"github.com/wangwanjie/gately/internal/binstall"
 	"github.com/wangwanjie/gately/internal/config"
@@ -170,6 +171,8 @@ type cachedBackend struct {
 
 // Module 是存储模块。
 type Module struct {
+	// enabled 由管理后台的功能模块开关注入；关闭后其它模块不能再经导出接口使用存储挂载
+	enabled  atomic.Bool
 	mu       sync.Mutex
 	store    *config.Store
 	logs     *logbuf.Buffer
@@ -197,14 +200,22 @@ type Module struct {
 
 // New 创建模块。
 func New() *Module {
-	return &Module{
+	m := &Module{
 		backends:      map[string]*cachedBackend{},
 		rclone:        map[string]*rcloneRuntime{},
 		rcloneWant:    map[string]uint64{},
 		rcloneApplied: map[string]uint64{},
 		httpClient:    defaultHTTPClient,
 	}
+	m.enabled.Store(true)
+	return m
 }
+
+// SetEnabled 由管理后台按功能模块开关设置；存储模块被关闭后导出接口不再提供挂载点。
+func (m *Module) SetEnabled(on bool) { m.enabled.Store(on) }
+
+// Enabled 返回存储挂载模块是否启用。
+func (m *Module) Enabled() bool { return m.enabled.Load() }
 
 // storageLogSource 是挂载点操作日志的来源标签，与 rclone 进程日志保持一致。
 func storageLogSource(name string) string {
@@ -388,6 +399,9 @@ func (m *Module) Summary() []module.SummaryItem {
 // open 返回挂载点对应的后端（惰性创建并缓存），write 为 true 时要求挂载可写。
 // 调用方必须在操作结束后调用返回的 release，否则配置变更时无法安全关闭旧后端。
 func (m *Module) open(key string, write bool) (backend, func(), error) {
+	if !m.Enabled() {
+		return nil, nil, errors.New("存储挂载不可用")
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	mt := m.coll.Find(key)

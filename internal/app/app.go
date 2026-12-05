@@ -376,6 +376,7 @@ func New(opts Options) (_ *App, err error) {
 		}
 		a.modules = append(a.modules, entry)
 	}
+	a.applyModuleEnabled()
 	a.resolveEnabledModules()
 	// 已关闭的文件服务不参与共享用户的保存检查
 	fileusers.Default.SetActive(a.moduleEnabled)

@@ -17,6 +17,9 @@ type MountInfo struct {
 
 // MountList 返回全部挂载点。
 func (m *Module) MountList() []MountInfo {
+	if !m.Enabled() {
+		return []MountInfo{}
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	out := make([]MountInfo, 0, len(m.cfg.Mounts))

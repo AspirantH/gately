@@ -846,6 +846,7 @@ func (m *Module) syncRClone(key string) {
 	m.rcloneGenMu.Unlock()
 	defer m.markRCloneApplied(key, gen)
 
+	moduleEnabled := m.Enabled()
 	m.mu.Lock()
 	mt := m.coll.Find(key)
 	rt := m.rclone[key]
@@ -861,7 +862,7 @@ func (m *Module) syncRClone(key string) {
 		}
 	}
 	cacheRoot := m.rcloneCacheDir("")
-	if mt == nil || mt.Type != TypeRClone || !mt.Enable {
+	if !moduleEnabled || mt == nil || mt.Type != TypeRClone || !mt.Enable {
 		m.dropBackend(key)
 		delete(m.rclone, key)
 		if remoteName == "" {
@@ -873,8 +874,10 @@ func (m *Module) syncRClone(key string) {
 		}
 		// 只卸载本实例实际启动过的挂载点；新配置的路径可能已被别的挂载占用，不能碰
 		rcloneCleanupMount(oldMountPoint, nil)
-		// 卡片停用或删除后释放该挂载点专属的 VFS 缓存，进程退出后才删除。
-		removeRCloneCache(cacheRoot, remoteName)
+		// 卡片停用或删除后释放缓存；仅关闭整个功能模块时保留缓存，重新开启后可继续使用。
+		if moduleEnabled {
+			removeRCloneCache(cacheRoot, remoteName)
+		}
 		return
 	}
 	logSource := storageLogSource(mt.Name)

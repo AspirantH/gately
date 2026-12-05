@@ -48,7 +48,7 @@ func TestDefaultBuildHasAllModules(t *testing.T) {
 		t.Fatalf("默认构建应包含全部模块且顺序与 Catalog 一致: %v", ids)
 	}
 	req := Requires()
-	if !slices.Equal(req["webservice"], []string{"ssl", "waf"}) || !slices.Equal(req["backup"], []string{"storage"}) {
+	if !slices.Equal(req["webservice"], []string{"ssl", "waf"}) || len(req["backup"]) != 0 {
 		t.Fatalf("依赖关系不对: %v", req)
 	}
 	if _, ok := Subcommand("docker-self-upgrade"); !ok {

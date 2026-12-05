@@ -17,6 +17,28 @@ import (
 	"github.com/wangwanjie/gately/internal/modules/wol"
 )
 
+type enablerModule struct {
+	module.Module
+	on bool
+}
+
+func (e *enablerModule) SetEnabled(on bool) { e.on = on }
+
+// 功能模块关闭时把运行态注入实现 runtimeEnabler 的模块，供其它模块的导出接口据此拒绝调用。
+func TestApplyModuleEnabled(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, settingsName+".json"), []byte(`{"disabledModules":["portforward"]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	m := &enablerModule{Module: portforward.New(), on: true}
+	if _, err := New(Options{ConfigDir: dir, Modules: []module.Module{m}, InitialPassword: "test-password"}); err != nil {
+		t.Fatal(err)
+	}
+	if m.on {
+		t.Fatal("已关闭的模块应收到 SetEnabled(false)")
+	}
+}
+
 // startModulesApp 在 dir 上启动带端口转发与网络唤醒模块的实例并登录；测试中假定网络唤醒依赖端口转发。
 // 同一 dir 再次调用相当于重启，用于验证开关在重启后生效。
 func startModulesApp(t *testing.T, dir string) (*App, *httptest.Server, *http.Client) {

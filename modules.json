@@ -548,9 +548,7 @@
         "zh-TW": "依排程把全部設定備份到本機或儲存掛載",
         "en": "Back up all configuration to local disk or mounted storage on a schedule"
       },
-      "requires": [
-        "storage"
-      ],
+      "requires": [],
       "sizeKB": 128
     }
   ],

@@ -129,6 +129,25 @@ func (a *App) validateDisabledModules(s Settings) error {
 	return nil
 }
 
+// runtimeEnabler 由需要在模块关闭时拒绝跨模块调用的模块实现（目前是存储挂载）。
+type runtimeEnabler interface {
+	SetEnabled(on bool)
+}
+
+// applyModuleEnabled 把功能模块的运行时开关注入模块。存储挂载虽然不能被配置备份在设置页锁住，
+// 关闭后仍要拒绝备份等模块经导出接口写入挂载点；服务本身仍按 disabledModules 不注册路由、不启动。
+func (a *App) applyModuleEnabled() {
+	off := map[string]bool{}
+	for _, id := range a.settings.DisabledModules {
+		off[id] = true
+	}
+	for _, e := range a.modules {
+		if en, ok := e.mod.(runtimeEnabler); ok {
+			en.SetEnabled(!off[e.mod.ID()])
+		}
+	}
+}
+
 // disabledModuleIDs 返回本次启动中已关闭的模块 ID，始终为非 nil 切片，便于前端直接使用。
 func (a *App) disabledModuleIDs() []string {
 	out := []string{}

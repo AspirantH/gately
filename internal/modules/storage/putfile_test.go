@@ -9,6 +9,25 @@ import (
 	"github.com/wangwanjie/gately/internal/fsperm/fspermtest"
 )
 
+// 存储挂载模块在设置中关闭后，备份等模块不能再经导出接口列出或写入挂载点。
+func TestExportDisabledModule(t *testing.T) {
+	l := fspermtest.New(t)
+	if err := l.Store.Save(ID, fileConfig{Mounts: []Mount{{Key: "m", Name: "共享", Type: TypeLocal, Enable: true, Path: l.Media}}}); err != nil {
+		t.Fatal(err)
+	}
+	m, _, _ := newStorage(t, l)
+	if !m.Enabled() {
+		t.Fatal("默认应启用")
+	}
+	m.SetEnabled(false)
+	if got := m.MountList(); len(got) != 0 {
+		t.Fatalf("关闭后不应提供挂载点: %v", got)
+	}
+	if err := m.PutFile("m", "certs", "site.pem", []byte("x"), 0o600); err == nil {
+		t.Fatal("关闭后写入挂载点应失败")
+	}
+}
+
 // 其他模块经 PutFile 写入本地目录挂载点：按指定权限写入（私钥、备份为 0600），覆盖已有文件时权限也随之收紧，
 // 写入经临时文件改名完成，不留下临时文件。
 func TestPutFileLocalMode(t *testing.T) {
