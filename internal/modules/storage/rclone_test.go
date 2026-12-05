@@ -503,6 +503,38 @@ func TestPrepareRCloneCacheDirs(t *testing.T) {
 	}
 }
 
+func TestRemoveRCloneCache(t *testing.T) {
+	root := t.TempDir()
+	for _, sub := range []string{"vfs", "vfsMeta"} {
+		for _, remote := range []string{"gately_xlist", "gately_other"} {
+			dir := filepath.Join(root, sub, remote)
+			if err := os.MkdirAll(dir, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(dir, "blob"), []byte("x"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	outside := filepath.Join(root, "outside")
+	if err := os.MkdirAll(outside, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	removeRCloneCache(root, "../outside")
+	if _, err := os.Stat(outside); err != nil {
+		t.Fatalf("非法 remote 名不应删除目录: %v", err)
+	}
+	removeRCloneCache(root, "gately_xlist")
+	for _, sub := range []string{"vfs", "vfsMeta"} {
+		if _, err := os.Stat(filepath.Join(root, sub, "gately_xlist")); !os.IsNotExist(err) {
+			t.Errorf("缓存目录应被清理: %v", err)
+		}
+		if _, err := os.Stat(filepath.Join(root, sub, "gately_other")); err != nil {
+			t.Errorf("其它挂载的缓存不应被清理: %v", err)
+		}
+	}
+}
+
 func TestRCloneRemoteName(t *testing.T) {
 	mounts := []Mount{{Key: "k1", Name: "我的网盘"}, {Key: "k2", Name: "备份盘"}}
 	if got := rcloneRemoteName(&mounts[0], mounts); got != "gately_我的网盘" {

@@ -112,6 +112,8 @@ type rcloneRuntime struct {
 	err string
 	// mountPoint 记录启动时实际使用的挂载点，配置改路径后仍能卸载旧挂载
 	mountPoint string
+	// remoteName 记录 rclone 实际使用的配置段名，停止或改名后可定位 VFS 缓存目录
+	remoteName string
 	// cleanupMountPoint 是 Supervisor 每次重启前允许清理的挂载点。改路径后的首次
 	// 启动不能清理新路径（可能属于别的挂载），进程真正启动后才允许后续重启清理。
 	cleanupMu         sync.Mutex
@@ -379,6 +381,17 @@ func prepareRCloneCacheDirs(root string) error {
 		}
 	}
 	return nil
+}
+
+// removeRCloneCache 删除某个命名 remote 对应的 VFS 缓存。只在进程停止并卸载后调用，
+// 避免清理仍被 rclone 使用的缓存文件。remote 已经过清洗，这里再校验一次防止误删。
+func removeRCloneCache(cacheRoot, remote string) {
+	if cacheRoot == "" || remote == "" || remote == "." || remote == ".." || filepath.Base(remote) != remote {
+		return
+	}
+	for _, name := range []string{"vfs", "vfsMeta"} {
+		_ = os.RemoveAll(filepath.Join(cacheRoot, name, remote))
+	}
 }
 
 // safeRCloneName 把挂载名称清洗成可作为 rclone 配置段名的稳定标识。
@@ -766,7 +779,7 @@ func rcloneEnv(mt *Mount, confPath string) ([]string, error) {
 }
 
 // rcloneSpecLocked 构造进程规格，调用方需持有 m.mu。
-func (m *Module) rcloneSpecLocked(key string, mt *Mount) (proc.Spec, error) {
+func (m *Module) rcloneSpecLocked(key string, mt *Mount, remoteName string) (proc.Spec, error) {
 	if err := rclonePreflight(); err != nil {
 		return proc.Spec{}, err
 	}
@@ -782,7 +795,6 @@ func (m *Module) rcloneSpecLocked(key string, mt *Mount) (proc.Spec, error) {
 			return proc.Spec{}, fmt.Errorf("查找 rclone 失败: %w", err)
 		}
 	}
-	remoteName := rcloneRemoteName(mt, m.cfg.Mounts)
 	confPath := rcloneConfigPath(m.store.Dir(), key)
 	if err := writeRCloneConfig(confPath, remoteName, mt); err != nil {
 		return proc.Spec{}, err
@@ -837,36 +849,46 @@ func (m *Module) syncRClone(key string) {
 	m.mu.Lock()
 	mt := m.coll.Find(key)
 	rt := m.rclone[key]
-	oldMountPoint := ""
+	oldMountPoint, oldRemoteName := "", ""
 	if rt != nil {
-		oldMountPoint = rt.mountPoint
+		oldMountPoint, oldRemoteName = rt.mountPoint, rt.remoteName
 	}
-	mountPoint := ""
+	mountPoint, remoteName := "", ""
 	if mt != nil {
 		mountPoint = mt.MountPoint
+		if mt.Type == TypeRClone {
+			remoteName = rcloneRemoteName(mt, m.cfg.Mounts)
+		}
 	}
+	cacheRoot := m.rcloneCacheDir("")
 	if mt == nil || mt.Type != TypeRClone || !mt.Enable {
 		m.dropBackend(key)
 		delete(m.rclone, key)
+		if remoteName == "" {
+			remoteName = oldRemoteName
+		}
 		m.mu.Unlock()
 		if rt != nil {
 			rt.sup.Stop()
 		}
 		// 只卸载本实例实际启动过的挂载点；新配置的路径可能已被别的挂载占用，不能碰
 		rcloneCleanupMount(oldMountPoint, nil)
+		// 卡片停用或删除后释放该挂载点专属的 VFS 缓存，进程退出后才删除。
+		removeRCloneCache(cacheRoot, remoteName)
 		return
 	}
 	logSource := storageLogSource(mt.Name)
 	var spec proc.Spec
 	var err error
-	if err = prepareRCloneCacheDirs(m.rcloneCacheDir(key)); err == nil {
-		spec, err = m.rcloneSpecLocked(key, mt)
+	if err = prepareRCloneCacheDirs(cacheRoot); err == nil {
+		spec, err = m.rcloneSpecLocked(key, mt, remoteName)
 	}
 	if rt == nil {
 		rt = &rcloneRuntime{sup: proc.New(m.logs.Logger(logSource))}
 		m.rclone[key] = rt
 	}
 	rt.mountPoint = mountPoint
+	rt.remoteName = remoteName
 	rt.err = ""
 	if err != nil {
 		rt.err = err.Error()
@@ -886,8 +908,18 @@ func (m *Module) syncRClone(key string) {
 	rt.sup.Stop()
 	if err != nil {
 		rcloneCleanupMount(oldMountPoint, logger)
+		if oldRemoteName != "" && oldRemoteName != remoteName {
+			removeRCloneCache(cacheRoot, oldRemoteName)
+		}
 		logger.Errorf("无法启动 rclone: %v", err)
 		return
+	}
+	if !sameMountPoint {
+		rcloneCleanupMount(oldMountPoint, logger)
+	}
+	if oldRemoteName != "" && oldRemoteName != remoteName {
+		// 卡片改名后旧 remote 的缓存不再使用，新缓存由 rclone 启动时重建。
+		removeRCloneCache(cacheRoot, oldRemoteName)
 	}
 	spec.Before = func() { rt.cleanupBeforeStart(logger) }
 	rt.sup.Start(spec)
