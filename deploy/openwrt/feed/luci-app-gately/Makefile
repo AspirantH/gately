@@ -2,9 +2,9 @@
 #   echo 'src-link gately <本仓库>/deploy/openwrt/feed' >> feeds.conf.default
 #   ./scripts/feeds update gately
 #   ./scripts/feeds install luci-app-gately
-#   ./scripts/feeds install luci-i18n-gately-zh-cn   # 按需选择语言包
+#   ./scripts/feeds install luci-i18n-gately-ja     # 其它语言按需选择
 # luci-app-gately 安装 LuCI 页面、/usr/bin/gately、init 脚本与默认 UCI 配置；
-# 翻译拆成 luci-i18n-gately-*，不选时界面显示英文源文案。
+# 翻译拆成 luci-i18n-gately-*，基础包默认依赖简体中文包，无需额外选择。
 # 注意：这些包只控制 LuCI 页面翻译；Gately 二进制内嵌的 Web 界面语言由二进制构建档位决定。
 include $(TOPDIR)/rules.mk
 
@@ -52,15 +52,16 @@ define Package/luci-app-gately
   CATEGORY:=LuCI
   SUBMENU:=3. Applications
   TITLE:=LuCI support for Gately with bundled Gately binary
-  DEPENDS:=+luci-base +ca-bundle +jsonfilter
+  DEPENDS:=+luci-base +luci-i18n-gately-zh-cn +ca-bundle +jsonfilter
   CONFLICTS:=gately
   REPLACES:=gately
 endef
 
 define Package/luci-app-gately/description
 LuCI service page for Gately plus the Gately binary. Installing this single package
-provides both /usr/bin/gately and the LuCI "Services -> Gately" page. Install one of
-the luci-i18n-gately-* packages for a translated LuCI interface.
+provides both /usr/bin/gately and the LuCI "Services -> Gately" page. Simplified
+Chinese LuCI translations are selected by default; install other luci-i18n-gately-*
+packages only if additional languages are needed.
 endef
 
 define Package/luci-app-gately/conffiles
@@ -142,14 +143,14 @@ endef
 $(eval $(call BuildPackage,luci-app-gately))
 
 # LuCI 翻译包：每个语言一个独立 ipk，只包含对应的 gately.<lang>.lmo。
-# PKGARCH:=all，依赖 luci-app-gately；只选中需要的语言即可，不选时 LuCI 显示英文源文案。
+# PKGARCH:=all，依赖 luci-base；luci-app-gately 默认选中 zh-cn，其它语言按需追加。
 define LuciGatelyTranslation
   define Package/luci-i18n-gately-$(1)
     SECTION:=luci
     CATEGORY:=LuCI
     SUBMENU:=3. Applications
     TITLE:=Gately LuCI translation ($(2))
-    DEPENDS:=+luci-app-gately
+    DEPENDS:=+luci-base
     PKGARCH:=all
   endef
 
