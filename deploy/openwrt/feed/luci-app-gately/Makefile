@@ -2,7 +2,10 @@
 #   echo 'src-link gately <本仓库>/deploy/openwrt/feed' >> feeds.conf.default
 #   ./scripts/feeds update gately
 #   ./scripts/feeds install luci-app-gately
-# 选中后一份 luci-app-gately 包同时安装 LuCI 页面、/usr/bin/gately、init 脚本与默认 UCI 配置。
+#   ./scripts/feeds install luci-i18n-gately-zh-cn   # 按需选择语言包
+# luci-app-gately 安装 LuCI 页面、/usr/bin/gately、init 脚本与默认 UCI 配置；
+# 翻译拆成 luci-i18n-gately-*，不选时界面显示英文源文案。
+# 注意：这些包只控制 LuCI 页面翻译；Gately 二进制内嵌的 Web 界面语言由二进制构建档位决定。
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-gately
@@ -56,7 +59,8 @@ endef
 
 define Package/luci-app-gately/description
 LuCI service page for Gately plus the Gately binary. Installing this single package
-provides both /usr/bin/gately and the LuCI "Services -> Gately" page.
+provides both /usr/bin/gately and the LuCI "Services -> Gately" page. Install one of
+the luci-i18n-gately-* packages for a translated LuCI interface.
 endef
 
 define Package/luci-app-gately/conffiles
@@ -73,9 +77,17 @@ define Build/Compile
 endef
 
 define Package/luci-app-gately/install
-	$(INSTALL_DIR) $(1)/usr/bin
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/etc/init.d $(1)/etc/config
+	$(INSTALL_DIR) $(1)/lib/upgrade/keep.d $(1)/usr/libexec/rpcd
+	$(INSTALL_DIR) $(1)/usr/share/luci/menu.d $(1)/usr/share/rpcd/acl.d
+	$(INSTALL_DIR) $(1)/www/luci-static/resources/view/gately
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/gately $(1)/usr/bin/gately
-	$(CP) ./files/* $(1)/
+	# 不复制 files/usr/lib/lua/luci/i18n，翻译由 luci-i18n-gately-* 单独安装
+	$(CP) ./files/etc/. $(1)/etc/
+	$(CP) ./files/lib/. $(1)/lib/
+	$(CP) ./files/usr/libexec/. $(1)/usr/libexec/
+	$(CP) ./files/usr/share/. $(1)/usr/share/
+	$(CP) ./files/www/. $(1)/www/
 endef
 
 define Package/luci-app-gately/preinst
@@ -128,3 +140,55 @@ exit 0
 endef
 
 $(eval $(call BuildPackage,luci-app-gately))
+
+# LuCI 翻译包：每个语言一个独立 ipk，只包含对应的 gately.<lang>.lmo。
+# PKGARCH:=all，依赖 luci-app-gately；只选中需要的语言即可，不选时 LuCI 显示英文源文案。
+define LuciGatelyTranslation
+  define Package/luci-i18n-gately-$(1)
+    SECTION:=luci
+    CATEGORY:=LuCI
+    SUBMENU:=3. Applications
+    TITLE:=Gately LuCI translation ($(2))
+    DEPENDS:=+luci-app-gately
+    PKGARCH:=all
+  endef
+
+  define Package/luci-i18n-gately-$(1)/description
+Gately LuCI translation for $(2).
+  endef
+
+  define Package/luci-i18n-gately-$(1)/install
+	$$(INSTALL_DIR) $$(1)/usr/lib/lua/luci/i18n
+	$$(INSTALL_DATA) ./files/usr/lib/lua/luci/i18n/gately.$(1).lmo $$(1)/usr/lib/lua/luci/i18n/gately.$(1).lmo
+  endef
+
+  define Package/luci-i18n-gately-$(1)/postinst
+#!/bin/sh
+[ -n "$$$$IPKG_INSTROOT" ] && exit 0
+rm -f /tmp/luci-indexcache /tmp/luci-indexcache.*
+rm -rf /tmp/luci-modulecache/
+killall -HUP rpcd 2>/dev/null
+exit 0
+  endef
+
+  define Package/luci-i18n-gately-$(1)/postrm
+#!/bin/sh
+[ -n "$$$$IPKG_INSTROOT" ] && exit 0
+rm -f /tmp/luci-indexcache /tmp/luci-indexcache.*
+rm -rf /tmp/luci-modulecache/
+killall -HUP rpcd 2>/dev/null
+exit 0
+  endef
+
+  $$(eval $$(call BuildPackage,luci-i18n-gately-$(1)))
+endef
+
+$(eval $(call LuciGatelyTranslation,zh-cn,Simplified Chinese))
+$(eval $(call LuciGatelyTranslation,zh-tw,Traditional Chinese))
+$(eval $(call LuciGatelyTranslation,ja,Japanese))
+$(eval $(call LuciGatelyTranslation,ko,Korean))
+$(eval $(call LuciGatelyTranslation,de,German))
+$(eval $(call LuciGatelyTranslation,es,Spanish))
+$(eval $(call LuciGatelyTranslation,fr,French))
+$(eval $(call LuciGatelyTranslation,ru,Russian))
+$(eval $(call LuciGatelyTranslation,pt-br,Portuguese Brazil))
