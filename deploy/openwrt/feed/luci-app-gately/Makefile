@@ -1,13 +1,9 @@
-# OpenWrt 第三方 feed 用法：
-#   echo 'src-link gately <本仓库>/deploy/openwrt/feed' >> feeds.conf.default
-#   ./scripts/feeds update gately
-#   ./scripts/feeds install luci-app-gately
-#   ./scripts/feeds install luci-i18n-gately-ja     # 其它语言按需选择
-# 该 feed 包仅为方便把 Gately 集成到自编译 OpenWrt 固件；安装内容、init 调用、维护脚本与
-# 说明文字尽量与发布包的 gately + luci-app-gately 保持一致。
-# luci-app-gately 安装 LuCI 页面、/usr/bin/gately、init 脚本与默认 UCI 配置；
-# 翻译拆成 luci-i18n-gately-*，基础包默认依赖简体中文包，无需额外选择。
-# 注意：这些包只控制 LuCI 页面翻译；Gately 二进制内嵌的 Web 界面语言由二进制构建档位决定。
+# Gately OpenWrt 包：一份 luci-app-gately 同时安装 Gately 二进制与 LuCI 管理页面。
+#
+# Gately 是静态链接的 Go 程序，不依赖 OpenWrt 的 libc 版本，因此按 Go 架构分别出包；
+# 二进制取自与 PKG_VERSION 对应的 release linux tar.gz，并带 SHA256 校验。
+# 安装内容、init 调用、维护脚本与说明文字与发布包的 gately + luci-app-gately 保持一致。
+# 翻译拆成 luci-i18n-gately-*，基础包默认选中 zh-cn。
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-gately
@@ -164,7 +160,7 @@ endef
 $(eval $(call BuildPackage,luci-app-gately))
 
 # LuCI 翻译包：每个语言一个独立 ipk，只包含对应的 gately.<lang>.lmo。
-# PKGARCH:=all，依赖 luci-base；luci-app-gately 默认选中 zh-cn，其它语言按需追加。
+# PKGARCH:=all，依赖 luci-base；luci-app-gately 默认选中 zh-cn。
 define LuciGatelyTranslation
   define Package/luci-i18n-gately-$(1)
     SECTION:=luci
