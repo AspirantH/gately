@@ -16,15 +16,7 @@ PKG_LICENSE:=Apache-2.0
 
 # 一份包同时提供 LuCI 页面与 gately 二进制，二进制来自同版本 release 的 linux tar.gz，
 # 避免 OpenWrt 构建环境额外安装 Go 工具链。PKG_SOURCE 按目标架构选择，因此本包不是 all/noarch。
-GATELY_GOARCH:=$(shell case "$(ARCH)" in \
-	x86_64) echo amd64 ;; \
-	aarch64_*) echo arm64 ;; \
-	arm_cortex-a*_* ) echo arm ;; \
-	mipsel_*) echo mipsle ;; \
-	mips_*) echo mips ;; \
-	riscv64*) echo riscv64 ;; \
-	*) echo unsupported ;; \
-	esac)
+GATELY_GOARCH:=$(if $(filter x86_64,$(ARCH)),amd64,$(if $(filter aarch64_%,$(ARCH)),arm64,$(if $(filter arm_cortex-a%,$(ARCH)),$(if $(findstring _,$(patsubst arm_cortex-a%,%,$(ARCH))),arm,unsupported),$(if $(filter mipsel_%,$(ARCH)),mipsle,$(if $(filter mips_%,$(ARCH)),mips,$(if $(filter riscv64%,$(ARCH)),riscv64,unsupported))))))
 PKG_SOURCE:=gately_v$(PKG_VERSION)_linux_$(GATELY_GOARCH).tar.gz
 PKG_SOURCE_URL:=https://github.com/AspirantH/gately/releases/download/v$(PKG_VERSION)
 # 校验值按目标架构从对应 release/checksums.txt 读取，避免下载被替换
