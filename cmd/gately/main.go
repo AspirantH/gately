@@ -72,7 +72,6 @@ func serve(ctx context.Context) {
 	log.SetOutput(i18n.NewWriter(echo))
 	configDir := flag.String("c", defaultConfigDir(), "configuration directory / 配置目录")
 	listen := flag.String("listen", "", "admin UI listen address, overrides the config file, e.g. :16680 / 管理界面监听地址，覆盖配置文件")
-	safePath := flag.String("safe-path", "", "admin UI security entrance, overrides the config file")
 	showVersion := flag.Bool("version", false, "print version info and exit / 输出版本信息")
 	safePath := flag.String("safe-path", "", "admin UI security entry path, overrides the config file, e.g. /entry / 管理界面安全入口，覆盖配置文件")
 	apiDocs := flag.String("api-docs", "", "export API docs (openapi.json and API.md) to the given directory and exit / 导出 API 文档到指定目录后退出")
