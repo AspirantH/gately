@@ -156,7 +156,7 @@ Várias instâncias de frpc e frps lado a lado, junto com o Tailscale e os túne
 <details>
 <summary><b>Lista completa de recursos</b></summary>
 
-Vários módulos compartilham os mesmos blocos de construção. A travessia STUN, o redirecionamento de portas e o roteamento por protocolo aceitam uma lista de permissão / bloqueio por IP de origem e uma lista de bloqueio prioritário (que podem referenciar listas de IP assinadas) e liberam automaticamente suas portas no firewall local. Tailscale, NetBird, EasyTier, frp, Cloudflare Tunnel, File Browser, ntfy executa programas externos que o Gately instala, atualiza, reverte e desinstala online, e todos eles têm uma ação de «restaurar as configurações padrão».
+Vários módulos compartilham os mesmos blocos de construção. A travessia STUN, o redirecionamento de portas e o roteamento por protocolo aceitam uma lista de permissão / bloqueio por IP de origem e uma lista de bloqueio prioritário (que podem referenciar listas de IP assinadas) e liberam automaticamente suas portas no firewall local. Tailscale, NetBird, EasyTier, frp, Cloudflare Tunnel, File Browser, ntfy e rclone executam programas externos que o Gately instala, atualiza, reverte e desinstala online, e todos eles têm uma ação de «restaurar as configurações padrão».
 
 | Módulo | Recursos |
 | --- | --- |
@@ -193,6 +193,7 @@ Vários módulos compartilham os mesmos blocos de construção. A travessia STUN
 | File Browser | Hospeda o gerenciador de arquivos web FileBrowser Quantum: várias instâncias, vários diretórios compartilhados com somente leitura, autenticação por senha ou proxy reverso |
 | ntfy | Hospeda um servidor push ntfy próprio: instalação online, endereço de escuta e URL externa, conta de administrador e token de acesso, logs; um clique o adiciona como canal da Central de notificações |
 | Montagens de armazenamento | Diretórios locais, montagens WebDAV remotas e compartilhamentos SMB, gerenciamento de arquivos online |
+| Montagens rclone | Hospeda o rclone para montar unidades WebDAV remotas como discos ou diretórios locais (FUSE no Linux, OpenWrt e Docker, NFS no macOS, WinFsp no Windows): instalação online, predefinições de parâmetros comuns, montagem ao iniciar e desmontagem ao parar |
 | Tarefas agendadas | Expressões cron, comandos ou requisições HTTP, histórico de execuções |
 | Gestão de listas | Regras, instâncias, certificados, registros DNS, conexões de terminal, tokens de API e outras listas têm grupos, ordenação manual (arrastar ou setas, com seleção múltipla) e busca, com ativação, desativação e exclusão em lote; os sites dos Serviços Web também permitem adicionar, remover ou substituir domínios, alterar opções em lote e ser movidos para outro listener (ao editar, em lote ou arrastando); a maioria alterna entre visão em cartões e compacta; reordenar ou agrupar não reinicia nenhum serviço e funciona no celular; a maioria dos itens pode ser duplicada como ponto de partida, reaproveitando os segredos salvos |
 | Login de administração | Login com passkey (WebAuthn), autenticação em dois fatores (TOTP), contas somente leitura, limitação de falhas de login (bloqueio progressivo), orçamento de falhas de endereços desconhecidos (contra força bruta distribuída), detecção de senhas fracas e troca obrigatória de senha, desativação do login por senha (apenas passkey), pontuação de segurança |
@@ -229,6 +230,17 @@ Os detalhes de cada recurso estão na [documentação dos Serviços Web](https:/
 ## Instalação
 
 O Docker é o caminho mais rápido (veja [Experimente](#experimente)). As outras formas:
+
+<details>
+<summary><b>Debian / Ubuntu (apt)</b></summary>
+
+```bash
+curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
+```
+
+O script adiciona o repositório apt do Gately (chave de assinatura em `/etc/apt/keyrings/gately.gpg`) e instala o Gately, para amd64, arm64, armhf e riscv64. Depois disso, o Gately roda como o serviço systemd `gately` e inicia junto com o sistema; o programa fica em `/usr/bin/gately` e o diretório de configuração é `/etc/gately`. Atualize com `sudo apt update && sudo apt upgrade` ou online pela página Sobre. Os passos para adicionar o repositório manualmente estão no [guia de instalação](https://gately.cn/pt-BR/docs/guide/install#apt).
+
+</details>
 
 <details>
 <summary><b>Binário</b></summary>

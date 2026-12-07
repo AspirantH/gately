@@ -734,6 +734,10 @@ func (h *siteHandler) newProxy(s Site, p *pool, strip string) http.Handler {
 				if pr.In.TLS == nil && requestIsHTTPS(pr.In) {
 					pr.Out.Header.Set("X-Forwarded-Proto", "https")
 				}
+				// 多层反向代理：上层是可信代理时，向后端写访客最初访问的域名，而非上层转来的后端 Host
+				if fh := trustedForwardedHost(pr.In); fh != "" {
+					pr.Out.Header.Set("X-Forwarded-Host", fh)
+				}
 				pr.Out.Header.Set("X-Real-Ip", clientAddr(pr.In).Addr().String())
 				if port := localPort(pr.In); port != "" {
 					pr.Out.Header.Set("X-Forwarded-Port", port)
@@ -1192,7 +1196,7 @@ func (h *siteHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if f := h.markerHook(r, ar); f != nil {
 		rec.beforeHeaders = f
 	}
-	var wafBlocked *atomic.Bool
+	var wafBlocked *httpx.WAFFlag
 	if h.site.WAF != "" {
 		if admin != "" || trusted {
 			pipeline = h.inner
@@ -1201,8 +1205,12 @@ func (h *siteHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	pipeline.ServeHTTP(rec, r)
-	if wafBlocked != nil && wafBlocked.Load() && !ar.killed.Load() {
+	if wafBlocked != nil && wafBlocked.Blocked() && !ar.killed.Load() {
 		h.block(rec, blockWAF)
+		// drop 等动作下 WAF 没有写出响应：按站点的拒绝方式返回 403 或断开连接
+		if wafBlocked.Dropped() {
+			h.deny(rec)
+		}
 	}
 }
 

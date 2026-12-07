@@ -156,7 +156,7 @@ Cloudflare、阿里雲、DNSPod、Route 53 等都能用。支援 IPv4 與 IPv6�
 <details>
 <summary><b>完整功能清單</b></summary>
 
-幾個模組共用同樣的基礎能力：STUN 穿透、連接埠轉發、協定分流支援來源 IP 白名單／黑名單與優先拒絕名單（可引用訂閱 IP 清單），並自動在本機防火牆放行各自的連接埠。Tailscale、NetBird、EasyTier、frp、Cloudflare 通道、File Browser、ntfy 執行外部程式，由 Gately 線上安裝、更新、回滾與解除安裝，並且都附「恢復預設設定」。
+幾個模組共用同樣的基礎能力：STUN 穿透、連接埠轉發、協定分流支援來源 IP 白名單／黑名單與優先拒絕名單（可引用訂閱 IP 清單），並自動在本機防火牆放行各自的連接埠。Tailscale、NetBird、EasyTier、frp、Cloudflare 通道、File Browser、ntfy 與 rclone 執行外部程式，由 Gately 線上安裝、更新、回滾與解除安裝，並且都附「恢復預設設定」。
 
 | 模組 | 功能 |
 | --- | --- |
@@ -193,6 +193,7 @@ Cloudflare、阿里雲、DNSPod、Route 53 等都能用。支援 IPv4 與 IPv6�
 | File Browser | 託管 FileBrowser Quantum 網頁檔案管理器：多實例、多個共享目錄與唯讀、帳號密碼或反向代理驗證 |
 | ntfy | 託管自建 ntfy 推送伺服器：線上安裝、監聽位址與外部位址、管理員帳號與存取權杖、日誌；一鍵新增為通知中心通道 |
 | 儲存掛載 | 本機目錄、遠端 WebDAV 與 SMB 共用掛載，線上檔案管理 |
+| rclone 掛載 | 託管 rclone，把遠端 WebDAV 雲端硬碟掛載為本機磁碟或目錄（Linux、OpenWrt、Docker 經 FUSE，macOS 經 NFS，Windows 經 WinFsp）：線上安裝、常用參數預設、啟停即掛載與卸載 |
 | 排程工作 | cron 運算式，指令或 HTTP 請求，執行記錄 |
 | 清單管理 | 規則、執行個體、憑證、解析記錄、終端連線與 API 權杖等清單統一支援分組、手動排序（拖曳或箭頭，可多選批次移動）與搜尋，多選後可批次啟用、停用、刪除；Web 服務站台還能批次增刪或取代網域、批次修改選項，並可透過編輯、批次或拖曳移到其他監聽；多數清單可切換卡片／精簡檢視；調整順序與分組不會重新啟動服務，手機上也能操作；多數項目可複製為副本再修改，密碼等金鑰沿用原項目 |
 | 管理員登入 | Passkey（WebAuthn）登入、兩步驟驗證（TOTP）、唯讀帳號、登入失敗限流（遞增鎖定）、陌生位址失敗額度（抵禦分散式暴力破解）、弱密碼偵測與強制修改密碼、關閉密碼登入（只用 Passkey）、安全評分 |
@@ -229,6 +230,17 @@ Cloudflare、阿里雲、DNSPod、Route 53 等都能用。支援 IPv4 與 IPv6�
 ## 安裝
 
 Docker 最快（見[一分鐘跑起來](#一分鐘跑起來)），其他方式如下：
+
+<details>
+<summary><b>Debian / Ubuntu（apt）</b></summary>
+
+```bash
+curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
+```
+
+腳本會新增 Gately 的 apt 套件庫（簽章公鑰在 `/etc/apt/keyrings/gately.gpg`）並安裝，支援 amd64、arm64、armhf、riscv64。裝好後以 systemd 服務 `gately` 執行並開機自啟，程式在 `/usr/bin/gately`，設定目錄 `/etc/gately`。之後用 `sudo apt update && sudo apt upgrade` 升級，也可以在「關於」頁線上升級。手動新增套件庫的步驟請見[安裝文件](https://gately.cn/zh-TW/docs/guide/install#apt)。
+
+</details>
 
 <details>
 <summary><b>二進位檔</b></summary>

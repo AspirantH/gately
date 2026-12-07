@@ -6,6 +6,7 @@
 | --- | --- |
 | `-c` | Directorio de configuración; también se puede definir con la variable de entorno `GATELY_CONFIG_DIR` |
 | `-listen` | Sobrescribe la dirección de escucha de la interfaz de administración, p. ej. `:16680` |
+| `-safe-path` | Sobrescribe la entrada de seguridad de la interfaz de administración, p. ej. `-safe-path /x7k2`. Tiene prioridad sobre el valor del archivo de configuración; al guardar otros ajustes se conserva el valor del archivo, y una entrada cambiada en la interfaz se aplica cuando se quita el parámetro. Un valor no válido se ignora con un aviso en el registro del sistema. El complemento LuCI de OpenWrt lo usa para fijar la entrada de seguridad |
 | `-apply` | Directorio de configuración declarativa; también se puede definir con la variable de entorno `GATELY_APPLY_DIR`. Consulta más abajo |
 | `-gateway-socket` | Sirve también la interfaz de administración en este socket Unix, por ejemplo para la pasarela unificada de fnOS |
 | `-gateway-prefix` | Prefijo de ruta que se usa al acceder a través de la pasarela, por ejemplo `/app/gately` |
@@ -30,7 +31,7 @@ Toda la configuración vive en el directorio de configuración, con un archivo d
 `ssl.json` contiene claves privadas de certificados. Antes de subirlo al control de versiones, asegúrate de que el repositorio sea privado o añade el archivo a tu lista de ignorados.
 :::
 
-**Ajustes → General → Uso de almacenamiento** muestra la capacidad de la partición que contiene el directorio de configuración, el tamaño total del directorio de configuración y el uso por finalidad: registros de ejecución, auditoría de visitantes, registro de auditoría de operaciones, historial de configuración, copias de configuración, datos de protección, cola de reenvío de notificaciones (`notify/`), datos de red superpuesta, listas de IP, certificados, base de datos GeoIP, programas gestionados (`bin/`), datos de File Browser (`filebrowser/`), archivos de configuración (incluidos los proyectos de Docker Compose en `compose/`) y otros, para saber qué está llenando el disco. Solo se cuentan tamaños y no se siguen enlaces simbólicos; un **Directorio de registros** fuera del directorio de configuración se lista aparte y no cuenta en su tamaño. Se cuenta al abrir la pestaña; pulse **Actualizar** para volver a contar.
+**Ajustes → General → Uso de almacenamiento** muestra la capacidad de la partición que contiene el directorio de configuración, el tamaño total del directorio de configuración y el uso por finalidad: registros de ejecución, auditoría de visitantes, registro de auditoría de operaciones, historial de configuración, copias de configuración, datos de protección, cola de reenvío de notificaciones (`notify/`), datos de red superpuesta, listas de IP, certificados, base de datos GeoIP, programas gestionados (`bin/`), datos de File Browser (`filebrowser/`), datos y caché de los montajes de rclone (`rclone/`), archivos de configuración (incluidos los proyectos de Docker Compose en `compose/`) y otros, para saber qué está llenando el disco. Solo se cuentan tamaños y no se siguen enlaces simbólicos; un **Directorio de registros** fuera del directorio de configuración se lista aparte y no cuenta en su tamaño. Se cuenta al abrir la pestaña; pulse **Actualizar** para volver a contar.
 
 ## Configuración declarativa
 
@@ -42,7 +43,7 @@ Con `-apply <directorio>`, en cada arranque los archivos `<nombre>.json` de ese 
 
 ## Directorio de programas externos
 
-Tailscale, frp, cloudflared y File Browser supervisan los programas oficiales externos. Gately busca cada ejecutable en este orden:
+Tailscale, frp, cloudflared, File Browser y rclone supervisan los programas oficiales externos. Gately busca cada ejecutable en este orden:
 
 1. La ruta definida en los ajustes del módulo;
 2. El subdirectorio `bin/` del directorio de configuración;

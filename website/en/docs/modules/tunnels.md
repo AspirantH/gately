@@ -4,7 +4,7 @@ These five modules integrate the official programs as managed processes: automat
 
 ## Online install, update and rollback {#install}
 
-The frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier and [File Browser](/en/docs/modules/tools#filebrowser) pages each have an "online install" card at the bottom:
+The frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, [File Browser](/en/docs/modules/tools#filebrowser) and [rclone Mounts](/en/docs/modules/tools#rclone) pages each have an "online install" card at the bottom:
 
 - **Download and install / Update to latest**: downloads the latest stable release from upstream, verifies it against the SHA-256 recorded upstream, checks that it runs on this machine, installs it into `bin/` under the configuration directory and then restarts the processes that use the program. Nothing is downloaded again when the latest version is already installed;
 - **Check for updates**: only queries the latest stable upstream release without downloading; a "New version" tag appears next to the card title when one exists. With [automatic update checks](/en/docs/guide/install#update-check) on, Gately checks installed programs every 12 hours and publishes a `program.update` notification for a new version;
@@ -36,6 +36,7 @@ Tailscale has no ready-to-run packages for macOS and Windows; use the official i
 | NetBird | All instances and program settings, and the login state and keys in the default state directories; a running Gately-managed daemon that uses the default state directory logs out first, which removes this machine from the network. Custom state directories and an existing system NetBird service are left alone |
 | EasyTier | All instances and program settings, including network secrets; EasyTier keeps no other state in the config directory |
 | File Browser | All instances and program settings, plus each instance's users, share links and caches; files in the shared directories stay untouched |
+| rclone Mounts | Unmounts all mount points first, then clears mount points, program settings and caches; files on the drive stay untouched |
 
 The old settings are kept in the [config history](/en/docs/guide/audit), so you can restore them after a mistake. To remove a module completely, uninstall the program first, then restore defaults. The API endpoints are `DELETE /api/{module}/install` (uninstall) and `POST /api/{module}/reset` (restore defaults).
 
@@ -131,11 +132,32 @@ On networks where UDP hole punching is difficult (a strict NAT type, or high UDP
 - **Import existing config**: "Import config" in the page header supports legacy `frpc.ini` / `frps.ini` (including the `[common]` section) and frp 0.52+ `toml`. You can choose a file or paste the content, and import into an existing instance or a new one. Preview the parsed result and the ignored fields first, then confirm the import. When importing into an existing frpc instance you can append (proxies with the same name stay unchanged) or replace all proxies of that instance. Importing into an existing instance keeps its enabled state, and new instances are created disabled. It can also be called through the API at `POST /api/frp/import`. When migrating from Lucky, every frpc / frps instance in Lucky is imported as a Gately instance.
 - **Encryption and compression**: each frpc proxy has "Encrypt traffic" and "Compress traffic" switches, written as `transport.useEncryption` / `transport.useCompression` in the generated frpc config; importing frpc `toml` (`transport.*`) and legacy INI (`use_encryption` / `use_compression`) reads them. Encryption needs no matching setting on frps; compression trades CPU for bandwidth.
 
+### Extra config {#frp-extra}
+
+The form offers the common parameters only. **Extra config** in the frpc and frps instance edit dialogs accepts the remaining parameters, pasted in the TOML format of the frp config file, for example connection pool and heartbeat settings that improve connection stability:
+
+```toml
+transport.poolCount = 5
+transport.tcpMux = true
+transport.tcpMuxKeepaliveInterval = 20
+transport.heartbeatInterval = 20
+transport.heartbeatTimeout = 90
+transport.dialServerTimeout = 15
+transport.dialServerKeepalive = 30
+```
+
+- Both the dotted form and a `[transport]` section work; see [frpc configuration](https://gofrp.org/en/docs/reference/client-configures/) and [frps configuration](https://gofrp.org/en/docs/reference/server-configures/) for parameter names and values. A single table cannot use both forms at once (frp rejects that as well).
+- On save, the extra config is merged layer by layer into the config Gately generates, and a parameter with the same name takes the value from the extra config (for example `loginFailExit`). When the frpc / frps program is present on the machine, the merged config is also checked with `frpc verify` / `frps verify`, so a misspelled parameter name is reported on save; running tunnels are unaffected.
+- Parameters that already exist in the form cannot go in the extra config; save lists the conflicting names, and you set them in the form: for frpc, the server address and port, user name, token, transport protocol and QUIC tuning; for frps, the listen address and ports, proxy bind address, subdomain host, token, port allowlist, QUIC tuning and the dashboard address, port, user name and password. `proxies` (generated from the proxy list), `includes` / `start` / `visitors` (they read other files or start only some proxies) and frps `httpPlugins` (Gately uses it for source-IP access control) cannot be written either. Without a token, you can use another authentication method such as `auth.method = "oidc"` in the extra config.
+- When importing frp 0.52+ `toml`, fields without a form counterpart go into the extra config automatically, and the import preview lists them.
+- Extra config may contain secrets; read-only accounts and read-only tokens cannot see its content.
+
 ## Cloudflare Tunnel
 
 - Token tunnels and temporary trycloudflare tunnels;
 - Multiple tunnels with automatic restart;
-- Shows the public address.
+- Shows the public address;
+- Extra arguments: **Extra arguments** in the tunnel edit dialog are appended after `cloudflared tunnel` and before `run` (`--url` for a temporary tunnel), for example `--retries 10 --grace-period 60s --edge-bind-address 192.168.1.2`; quotes are supported, and the available parameters are in the [cloudflared run parameters](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/run-parameters/). The token, local service address, `--config` and credentials file, protocol, edge IP version, log level and auto-update are managed by Gately and cannot be written here; read-only accounts and read-only tokens cannot see the extra arguments.
 
 ### Routes {#cloudflared-ingress}
 

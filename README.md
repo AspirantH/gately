@@ -59,7 +59,7 @@ docker run -d --name gately --network host --cap-add NET_ADMIN \
 
 Open `http://<device-ip>:16680`, sign in as `admin` / `gately.cn`, and set your own password when prompted. Host networking lets Gately listen on the ports you configure; `NET_ADMIN` lets bans reach the host firewall (without it, bans still apply to Gately's own services). Add `-v /var/run/docker.sock:/var/run/docker.sock` if you want the Docker module. Images exist for amd64, arm64 and arm/v7 on GHCR and on Docker Hub as `vanjayak/gately` (same image; use it if GHCR is hard to reach).
 
-Other ways to install: [binary and system service](#install) · [OpenWrt](#install) · [fnOS](#install) · [Docker Compose](deploy/docker-compose.yml) · [all options](https://gately.cn/en/docs/guide/install)
+Other ways to install: [Debian / Ubuntu (apt)](#install) · [binary and system service](#install) · [Homebrew](#install) · [OpenWrt](#install) · [fnOS](#install) · [Docker Compose](deploy/docker-compose.yml) · [all options](https://gately.cn/en/docs/guide/install)
 
 Forgot the password or lost the authenticator? Run `gately reset-password` or `gately reset-totp` on the server (`docker exec -it gately gately reset-password` in Docker); see [Reset password and two-factor authentication](https://gately.cn/en/docs/guide/install#reset). Short on storage, for example on a router? [build.gately.cn](https://build.gately.cn) builds a binary, OpenWrt or fnOS package, or a multi-arch Docker image with only the modules and UI languages you pick.
 
@@ -163,7 +163,7 @@ Run several frpc and frps instances side by side, next to Tailscale and cloudfla
 <details>
 <summary><b>Full feature list</b></summary>
 
-Several modules share the same building blocks. STUN traversal, port forwarding and protocol routing accept a source IP allowlist / blocklist and an always-deny list (which can reference subscribed IP lists) and open their ports in the local firewall automatically. Tailscale, NetBird, EasyTier, frp, Cloudflare Tunnel, File Browser and ntfy run external programs that Gately installs, updates, rolls back and uninstalls online, and every one of them has a "restore default settings" action.
+Several modules share the same building blocks. STUN traversal, port forwarding and protocol routing accept a source IP allowlist / blocklist and an always-deny list (which can reference subscribed IP lists) and open their ports in the local firewall automatically. Tailscale, NetBird, EasyTier, frp, Cloudflare Tunnel, File Browser, ntfy and rclone run external programs that Gately installs, updates, rolls back and uninstalls online, and every one of them has a "restore default settings" action.
 
 | Module | Capabilities |
 | --- | --- |
@@ -200,6 +200,7 @@ Several modules share the same building blocks. STUN traversal, port forwarding 
 | File Browser | Hosts the FileBrowser Quantum web file manager: multiple instances, several shared directories with read-only mode, password or reverse proxy auth |
 | ntfy | Hosts a self-run ntfy push server: online install, listen address and external URL, admin account and access token, logs; one click adds it as a Notification Center channel |
 | Storage mounts | Local directories, remote WebDAV mounts and SMB shares, online file manager |
+| rclone Mounts | Hosts rclone to mount remote WebDAV drives as local disks or directories (FUSE on Linux, OpenWrt and Docker, NFS on macOS, WinFsp on Windows): online install, common parameter presets, mounted on start and unmounted on stop |
 | Scheduled tasks | Cron expressions, commands or HTTP requests, run history |
 | List management | Rules, instances, certificates, DNS records, terminal connections, API tokens and other lists share grouping, manual sorting (drag or arrows, with multi-select) and search, with bulk enable, disable and delete; Web service sites also support bulk adding, removing or replacing domains, bulk option changes and moving to another listener (by editing, in bulk or by dragging); most lists switch between card and compact views; reordering or regrouping never restarts a service, and it all works on phones; most entries can be duplicated as a starting point, reusing their saved secrets |
 | Admin sign-in | Passkey (WebAuthn) sign-in, two-factor authentication (TOTP), read-only accounts, login rate limiting (escalating lockout), unfamiliar-address failure budget (against brute force spread across many addresses), weak password detection with forced password change, password login can be turned off (Passkey only), security score |
@@ -238,6 +239,17 @@ Per-feature details are in the [Web services documentation](https://gately.cn/en
 Docker is the quickest way (see [Try it](#try-it)). The other ways:
 
 <details>
+<summary><b>Debian / Ubuntu (apt)</b></summary>
+
+```bash
+curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
+```
+
+The script adds Gately's apt repository (signing key in `/etc/apt/keyrings/gately.gpg`) and installs it, for amd64, arm64, armhf and riscv64. Afterwards Gately runs as the systemd service `gately` and starts at boot; the binary is `/usr/bin/gately` and the config directory is `/etc/gately`. Upgrade with `sudo apt update && sudo apt upgrade`, or online from the About page. For adding the repository by hand, see the [install guide](https://gately.cn/en/docs/guide/install#apt).
+
+</details>
+
+<details>
 <summary><b>Binary</b></summary>
 
 Download the archive for your platform from [Releases](https://github.com/wangwanjie/gately/releases) (Linux amd64/arm64/arm/mips/mipsle/riscv64, macOS, Windows, FreeBSD), extract it, and run:
@@ -251,6 +263,18 @@ Flags: `-c` sets the config directory (the `GATELY_CONFIG_DIR` environment varia
 Start at boot: after extracting, run `sudo ./gately service install` (Windows: `.\gately.exe service install` in an administrator terminal). It registers a systemd unit on Linux, a launchd daemon on macOS (add `-user` for a login item without sudo) and a Windows service, starts Gately and brings it back after a crash; the config directory defaults to `/etc/gately`, `/usr/local/etc/gately` or `%ProgramData%\Gately` and `-c` and `-listen` override it. Keep the binary at its final location first, because the service points at that path. Use `gately service uninstall|start|stop|restart|status` to manage it afterwards; the config directory is kept when uninstalling.
 
 Service templates: [systemd](deploy/systemd/gately.service) and [OpenWrt procd](deploy/openwrt/gately.init). To verify downloaded archives and images (cosign signatures, build provenance, SBOM), see [Verifying release artifacts](docs/en/VERIFY.md).
+
+</details>
+
+<details>
+<summary><b>Homebrew (macOS / Linux)</b></summary>
+
+```bash
+brew install vanjayak/tap/gately
+brew services start gately
+```
+
+`brew services` runs Gately as your user and starts it at login; the admin UI is at `http://localhost:16680` (`admin` / `gately.cn`). Config lives in `$(brew --prefix)/var/gately` and the log in `$(brew --prefix)/var/log/gately.log`. Upgrade with `brew upgrade gately` and `brew services restart gately`; the About page's online upgrade points you there. The formula installs the same signed and notarized binary as the release page. See the [install guide](https://gately.cn/en/docs/guide/install#homebrew) for low ports on Linux and running as root.
 
 </details>
 

@@ -120,7 +120,7 @@ type Spec struct {
 	// OnStart 在进程每次成功启动后调用，可为 nil
 	OnStart func()
 	// StopGrace 为停止进程时发送终止信号后等待其自行退出的时间，超时强制结束；为 0 时使用默认的 5 秒。
-	// 需要在退出前写完缓存或清理状态的程序可以设得更长
+	// rclone 等需要在退出前写完缓存的程序可以设得更长
 	StopGrace time.Duration
 	// Before 在进程每次启动前（包括异常退出后的自动重启）调用，用于清理上一次运行遗留的状态，例如残留的挂载点；
 	// 只由 Supervisor 调用，可为 nil
@@ -365,8 +365,9 @@ func execOnce(ctx context.Context, spec Spec, log *logbuf.Logger, onStarted func
 	if spec.StopGrace > 0 {
 		cmd.WaitDelay = spec.StopGrace
 	}
-	var w *lineWriter
-	w = &lineWriter{handle: func(line string) {
+	// 保留 fork 的退出原因尾部输出：handle 里引用 w，需在 w 声明后再赋值
+	w := &lineWriter{}
+	w.handle = func(line string) {
 		logged := line
 		if spec.LogLine != nil {
 			logged = spec.LogLine(line)
@@ -384,7 +385,7 @@ func execOnce(ctx context.Context, spec Spec, log *logbuf.Logger, onStarted func
 		if spec.OnLine != nil {
 			spec.OnLine(line)
 		}
-	}}
+	}
 	cmd.Stdout, cmd.Stderr = w, w
 	// 启动回调完成前先扣住输出：进程一启动就打印的行（如创建 TUN 网卡失败）若先于 OnStart 被处理，
 	// OnStart 里“清除上次运行状态”的逻辑会把刚记录的内容抹掉。输出暂存在管道里，回调结束后按原顺序处理

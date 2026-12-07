@@ -144,6 +144,31 @@ const (
 	maxLogDirLen = 1024
 )
 
+// validateSafePath 校验已规范化的安全入口，空值表示不启用
+func validateSafePath(p string) error {
+	if p == "" {
+		return nil
+	}
+	if p == "/api" || strings.HasPrefix(p, "/api/") || strings.HasPrefix(p, "/assets") || strings.ContainsAny(p, " ?#") {
+		return errors.New("安全入口不能以 /api、/assets 开头，且不能包含空格、? 或 #")
+	}
+	if len(p) < 4 {
+		return errors.New("安全入口至少 3 个字符")
+	}
+	return nil
+}
+
+// forFile 返回写入配置文件的设置：被命令行覆盖的字段换回配置文件中的值
+func (a *App) forFile(s Settings) Settings {
+	if a.opts.Listen != "" {
+		s.Listen = a.fileListen
+	}
+	if a.opts.SafePath != "" {
+		s.SafePath = a.fileSafePath
+	}
+	return s
+}
+
 func (s *Settings) normalize() {
 	if s.Listen == "" {
 		s.Listen = DefaultListen
@@ -222,13 +247,8 @@ func (s *Settings) Validate() error {
 	if s.ForceHTTPS && s.HTTPSListen == "" {
 		return errors.New("强制 HTTPS 需要先设置 HTTPS 监听地址")
 	}
-	if s.SafePath != "" {
-		if s.SafePath == "/api" || strings.HasPrefix(s.SafePath, "/api/") || strings.HasPrefix(s.SafePath, "/assets") || strings.ContainsAny(s.SafePath, " ?#") {
-			return errors.New("安全入口不能以 /api、/assets 开头，且不能包含空格、? 或 #")
-		}
-		if len(s.SafePath) < 4 {
-			return errors.New("安全入口至少 3 个字符")
-		}
+	if err := validateSafePath(s.SafePath); err != nil {
+		return err
 	}
 	if err := validateDeny(s); err != nil {
 		return err
@@ -644,11 +664,7 @@ func (a *App) setUILanguage(lang string) error {
 	}
 	next := a.settings
 	next.UILanguage = lang
-	// 命令行 -listen 覆盖时写回配置文件中的原地址
-	if a.opts.Listen != "" {
-		next.Listen = a.fileListen
-	}
-	if err := a.store.Save(settingsName, next); err != nil {
+	if err := a.store.Save(settingsName, a.forFile(next)); err != nil {
 		return err
 	}
 	a.settings.UILanguage = lang
@@ -711,11 +727,7 @@ func (a *App) setServerName(name string) error {
 	}
 	next := a.settings
 	next.ServerName = name
-	// 命令行 -listen 覆盖时写回配置文件中的原地址
-	if a.opts.Listen != "" {
-		next.Listen = a.fileListen
-	}
-	if err := a.store.Save(settingsName, next); err != nil {
+	if err := a.store.Save(settingsName, a.forFile(next)); err != nil {
 		return err
 	}
 	a.settings.ServerName = name

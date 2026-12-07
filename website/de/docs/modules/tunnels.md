@@ -4,7 +4,7 @@ Diese fünf Module binden die offiziellen Programme als verwaltete Prozesse ein:
 
 ## Online installieren, aktualisieren und zurücksetzen {#install}
 
-Die Seiten frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier und [File Browser](/de/docs/modules/tools#filebrowser) haben unten jeweils eine Karte „Online installieren“:
+Die Seiten frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, [File Browser](/de/docs/modules/tools#filebrowser) und [rclone-Mounts](/de/docs/modules/tools#rclone) haben unten jeweils eine Karte „Online installieren“:
 
 - **Herunterladen und installieren / Auf neueste Version aktualisieren**: lädt die neueste stabile Version vom Upstream-Projekt, prüft sie anhand der dort erfassten SHA-256-Prüfsumme, stellt sicher, dass sie auf diesem Rechner läuft, installiert sie nach `bin/` im Konfigurationsverzeichnis und startet danach die Prozesse neu, die das Programm nutzen. Ist bereits die neueste Version installiert, wird nichts erneut heruntergeladen;
 - **Nach Updates suchen**: fragt nur die neueste stabile Upstream-Version ab, ohne herunterzuladen; gibt es eine, erscheint neben dem Kartentitel „Neue Version“. Mit aktivierter [automatischer Update-Prüfung](/de/docs/guide/install#update-check) prüft Gately installierte Programme alle 12 Stunden und veröffentlicht bei einer neuen Version eine `program.update`-Benachrichtigung;
@@ -36,6 +36,7 @@ Für Tailscale gibt es unter macOS und Windows keine direkt lauffähigen Pakete.
 | NetBird | Alle Instanzen und Programmeinstellungen, Anmeldestatus und Schlüssel in den Standard-Statusverzeichnissen; läuft ein von Gately verwalteter Daemon mit dem Standard-Statusverzeichnis, meldet er sich vorher ab, wodurch dieser Rechner aus dem Netzwerk entfernt wird. Eigene Statusverzeichnisse und ein vorhandener System-NetBird-Dienst bleiben unverändert |
 | EasyTier | Alle Instanzen und Programmeinstellungen, einschließlich der Netzwerkschlüssel; EasyTier speichert keinen weiteren Zustand im Konfigurationsverzeichnis |
 | File Browser | Alle Instanzen und Programmeinstellungen, Benutzer, Freigabelinks und Caches jeder Instanz; Dateien in den freigegebenen Verzeichnissen bleiben unverändert |
+| rclone-Mounts | Zuerst werden alle Mountpunkte ausgehängt, dann Mountpunkte, Programmeinstellungen und Caches gelöscht; Dateien im Cloudspeicher bleiben unverändert |
 
 Die alte Konfiguration bleibt im [Konfigurationsverlauf](/de/docs/guide/audit) und lässt sich nach einem Versehen wiederherstellen. Für eine vollständige Entfernung deinstallieren Sie zuerst das Programm und stellen dann die Standardeinstellungen wieder her. Die API-Endpunkte sind `DELETE /api/{module}/install` (Deinstallieren) und `POST /api/{module}/reset` (Standardeinstellungen wiederherstellen).
 
@@ -131,11 +132,32 @@ In Netzwerken, in denen UDP-Hole-Punching schwierig ist (strenger NAT-Typ, hoher
 - **Bestehende Konfiguration importieren**: „Konfiguration importieren“ in der Seitenkopfzeile unterstützt alte `frpc.ini` / `frps.ini` (mit `[common]`-Abschnitt) und `toml` ab frp 0.52. Sie können eine Datei wählen oder den Inhalt einfügen und in eine vorhandene oder eine neue Instanz importieren. Zuerst werden das Ergebnis und die ignorierten Felder angezeigt, dann bestätigen Sie den Import. Beim Import in eine vorhandene frpc-Instanz können Sie anhängen (gleichnamige Proxys bleiben unverändert) oder alle Proxys dieser Instanz ersetzen. Vorhandene Instanzen behalten ihren Status, neue Instanzen werden deaktiviert angelegt. Der Import ist auch über die API `POST /api/frp/import` möglich. Bei der Migration von Lucky wird jede frpc-/frps-Instanz aus Lucky als eigene Gately-Instanz importiert.
 - **Verschlüsselung und Kompression**: Jeder frpc-Proxy hat die Schalter „Verkehr verschlüsseln“ und „Verkehr komprimieren“, in der erzeugten frpc-Konfiguration als `transport.useEncryption` / `transport.useCompression` geschrieben; beim Import von frpc-`toml` (`transport.*`) und altem INI (`use_encryption` / `use_compression`) werden sie ebenfalls gelesen. Die Verschlüsselung braucht keine passende Einstellung auf frps; die Kompression tauscht CPU-Last gegen Bandbreite.
 
+### Zusätzliche Konfiguration {#frp-extra}
+
+Das Formular bietet nur die gängigen Parameter. Unter **Zusätzliche Konfiguration** im Bearbeitungsfenster einer frpc- oder frps-Instanz lassen sich die übrigen Parameter im TOML-Format der frp-Konfigurationsdatei einfügen, zum Beispiel Verbindungspool- und Heartbeat-Einstellungen für stabilere Verbindungen:
+
+```toml
+transport.poolCount = 5
+transport.tcpMux = true
+transport.tcpMuxKeepaliveInterval = 20
+transport.heartbeatInterval = 20
+transport.heartbeatTimeout = 90
+transport.dialServerTimeout = 15
+transport.dialServerKeepalive = 30
+```
+
+- Die Punktschreibweise und ein `[transport]`-Abschnitt funktionieren beide; Parameternamen und Werte stehen in der [frpc-Konfiguration](https://gofrp.org/en/docs/reference/client-configures/) und der [frps-Konfiguration](https://gofrp.org/en/docs/reference/server-configures/). Eine Tabelle darf nicht beide Schreibweisen gleichzeitig verwenden (frp lehnt das ebenfalls ab).
+- Beim Speichern wird die zusätzliche Konfiguration Ebene für Ebene in die von Gately erzeugte Konfiguration eingemischt; bei gleichnamigen Parametern gilt der Wert der zusätzlichen Konfiguration (zum Beispiel `loginFailExit`). Ist das Programm frpc / frps auf dem Rechner vorhanden, wird die zusammengeführte Konfiguration zusätzlich mit `frpc verify` / `frps verify` geprüft, sodass ein falsch geschriebener Parametername schon beim Speichern gemeldet wird; laufende Tunnel bleiben unberührt.
+- Parameter, die das Formular bereits enthält, gehören nicht in die zusätzliche Konfiguration; beim Speichern werden die kollidierenden Namen aufgelistet, und Sie tragen sie im Formular ein: bei frpc Serveradresse und Port, Benutzername, Token, Transportprotokoll und QUIC-Anpassung; bei frps Lauschadresse und die einzelnen Ports, Proxy-Lauschadresse, Subdomain-Stammdomäne, Token, Port-Zulassungsliste, QUIC-Anpassung sowie Adresse, Port, Benutzername und Passwort des Dashboards. Auch `proxies` (aus der Proxy-Liste erzeugt), `includes` / `start` / `visitors` (sie lesen weitere Dateien oder starten nur einen Teil der Proxys) und das frps-`httpPlugins` (Gately nutzt es für die Zugriffskontrolle nach Quell-IP) lassen sich nicht schreiben. Ohne Token können Sie in der zusätzlichen Konfiguration ein anderes Authentifizierungsverfahren wie `auth.method = "oidc"` verwenden.
+- Beim Import von `toml` ab frp 0.52 landen Felder ohne Entsprechung im Formular automatisch in der zusätzlichen Konfiguration, und die Importvorschau listet sie auf.
+- Die zusätzliche Konfiguration kann Geheimnisse enthalten; schreibgeschützte Konten und schreibgeschützte Tokens sehen ihren Inhalt nicht.
+
 ## Cloudflare Tunnel
 
 - Token-Tunnel und temporäre trycloudflare-Tunnel;
 - Mehrere Tunnel mit automatischem Neustart;
-- Zeigt die öffentliche Adresse an.
+- Zeigt die öffentliche Adresse an;
+- Zusätzliche Argumente: Die **Zusätzlichen Argumente** im Bearbeitungsfenster des Tunnels werden hinter `cloudflared tunnel` und vor `run` (bei temporären Tunneln vor `--url`) eingefügt, zum Beispiel `--retries 10 --grace-period 60s --edge-bind-address 192.168.1.2`; Anführungszeichen werden unterstützt, die verfügbaren Parameter stehen in den [Laufparametern von cloudflared](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/run-parameters/). Token, lokale Dienstadresse, `--config` und Anmeldedatei, Protokoll, IP-Version des Edge, Protokollstufe und automatische Aktualisierung verwaltet Gately, sie lassen sich hier nicht angeben; schreibgeschützte Konten und schreibgeschützte Tokens sehen die zusätzlichen Argumente nicht.
 
 ### Routen {#cloudflared-ingress}
 

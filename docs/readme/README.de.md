@@ -156,7 +156,7 @@ Mehrere frpc- und frps-Instanzen laufen parallel, neben Tailscale und cloudflare
 <details>
 <summary><b>Vollständige Funktionsliste</b></summary>
 
-Mehrere Module teilen sich dieselben Bausteine. STUN-Traversal, Portweiterleitung und Protokoll-Routing unterstützen eine Quell-IP-Zulassungs- / Sperrliste und eine vorrangige Sperrliste (die auf abonnierte IP-Listen verweisen kann) und geben ihre Ports automatisch in der lokalen Firewall frei. Tailscale, NetBird, EasyTier, frp, Cloudflare Tunnel, File Browser, ntfy betreiben externe Programme, die Gately online installiert, aktualisiert, zurücksetzt und deinstalliert; jedes davon hat die Aktion „Standardeinstellungen wiederherstellen“.
+Mehrere Module teilen sich dieselben Bausteine. STUN-Traversal, Portweiterleitung und Protokoll-Routing unterstützen eine Quell-IP-Zulassungs- / Sperrliste und eine vorrangige Sperrliste (die auf abonnierte IP-Listen verweisen kann) und geben ihre Ports automatisch in der lokalen Firewall frei. Tailscale, NetBird, EasyTier, frp, Cloudflare Tunnel, File Browser, ntfy und rclone betreiben externe Programme, die Gately online installiert, aktualisiert, zurücksetzt und deinstalliert; jedes davon hat die Aktion „Standardeinstellungen wiederherstellen“.
 
 | Modul | Funktionen |
 | --- | --- |
@@ -193,6 +193,7 @@ Mehrere Module teilen sich dieselben Bausteine. STUN-Traversal, Portweiterleitun
 | File Browser | Betreibt den Web-Dateimanager FileBrowser Quantum: mehrere Instanzen, mehrere freigegebene Verzeichnisse mit Schreibschutz, Anmeldung per Passwort oder Reverse Proxy |
 | ntfy | Betreibt einen eigenen ntfy-Push-Server: Online-Installation, Listen-Adresse und externe URL, Administratorkonto und Zugriffstoken, Logs; ein Klick fügt ihn als Kanal der Benachrichtigungszentrale hinzu |
 | Speicher-Einbindungen | Lokale Verzeichnisse, entfernte WebDAV-Mounts und SMB-Freigaben, Dateiverwaltung online |
+| rclone-Einbindungen | Betreibt rclone, um entfernte WebDAV-Laufwerke als lokale Laufwerke oder Verzeichnisse einzubinden (FUSE unter Linux, OpenWrt und Docker, NFS unter macOS, WinFsp unter Windows): Online-Installation, Voreinstellungen für gängige Parameter, Einbinden beim Start und Aushängen beim Stopp |
 | Geplante Aufgaben | cron-Ausdrücke, Befehle oder HTTP-Anfragen, Ausführungsprotokoll |
 | Listenverwaltung | Regeln, Instanzen, Zertifikate, DNS-Einträge, Terminal-Verbindungen, API-Tokens und weitere Listen unterstützen einheitlich Gruppen, manuelle Sortierung (Ziehen oder Pfeile, mit Mehrfachauswahl) und Suche, dazu Aktivieren, Deaktivieren und Löschen im Stapel; Sites der Web-Dienste können außerdem Domains im Stapel hinzufügen, entfernen oder ersetzen, Optionen gesammelt ändern und per Bearbeiten, Stapel oder Ziehen in einen anderen Listener wechseln; die meisten Listen wechseln zwischen Karten- und Kompaktansicht; Umsortieren oder Gruppieren startet keinen Dienst neu und funktioniert auch auf dem Handy; die meisten Einträge lassen sich als Vorlage duplizieren, gespeicherte Geheimnisse werden übernommen |
 | Anmeldung an der Verwaltung | Anmeldung per Passkey (WebAuthn), Zwei-Faktor-Authentifizierung (TOTP), schreibgeschützte Konten, Ratenbegrenzung bei fehlgeschlagenen Anmeldungen (steigende Sperrdauer), Fehlerbudget für unbekannte Adressen (gegen verteilten Brute-Force), Erkennung schwacher Passwörter und erzwungene Passwortänderung, Passwortanmeldung deaktivierbar (nur Passkey), Sicherheitsbewertung |
@@ -229,6 +230,17 @@ Details zu den einzelnen Funktionen stehen in der [Dokumentation der Web-Dienste
 ## Installation
 
 Docker ist der schnellste Weg (siehe [Ausprobieren](#ausprobieren)). Die anderen Wege:
+
+<details>
+<summary><b>Debian / Ubuntu (apt)</b></summary>
+
+```bash
+curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
+```
+
+Das Skript fügt das apt-Repository von Gately hinzu (Signaturschlüssel in `/etc/apt/keyrings/gately.gpg`) und installiert Gately; unterstützt werden amd64, arm64, armhf und riscv64. Danach läuft Gately als systemd-Dienst `gately` und startet beim Systemstart; das Programm liegt unter `/usr/bin/gately`, das Konfigurationsverzeichnis ist `/etc/gately`. Upgrades laufen mit `sudo apt update && sudo apt upgrade` oder online auf der Seite „Über“. Das Repository von Hand hinzuzufügen beschreibt die [Installationsanleitung](https://gately.cn/de/docs/guide/install#apt).
+
+</details>
 
 <details>
 <summary><b>Binärdatei</b></summary>

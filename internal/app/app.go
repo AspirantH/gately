@@ -59,7 +59,7 @@ type Options struct {
 	ConfigDir string
 	// Listen 非空时覆盖配置文件中的监听地址
 	Listen string
-	// SafePath 非空时覆盖配置文件中的安全入口（OpenWrt LuCI 设置）
+	// SafePath 非空时覆盖配置文件中的安全入口（OpenWrt 的 LuCI 中设置了安全入口时由启动脚本传入）
 	SafePath string
 	// Web 是嵌入的前端文件系统，可为 nil
 	Web fs.FS
@@ -269,10 +269,14 @@ func New(opts Options) (_ *App, err error) {
 	}
 	a.fileSafePath = a.settings.SafePath
 	if opts.SafePath != "" {
-		a.settings.SafePath = opts.SafePath
-		a.settings.normalize()
-		if err := a.settings.Validate(); err != nil {
-			return nil, fmt.Errorf("invalid -safe-path: %w", err)
+		ov := Settings{SafePath: opts.SafePath}
+		ov.normalize()
+		// 无效的覆盖值（如 LuCI 中填错）忽略并记录，服务仍以配置文件中的安全入口启动，避免因此起不来
+		if err := validateSafePath(ov.SafePath); err != nil {
+			a.opts.SafePath = ""
+			a.sysLogs.Add(logbuf.LevelWarn, "", fmt.Sprintf("忽略命令行 -safe-path：%v", err))
+		} else {
+			a.settings.SafePath = ov.SafePath
 		}
 	}
 
@@ -1192,6 +1196,13 @@ func parseSeq(s string) (uint64, bool) {
 	return v, err == nil
 }
 
+// pwaFiles 是 PWA 的 Service Worker 与离线页文件（见 web/pwa/sw.js），不能被浏览器长期缓存。
+var pwaFiles = map[string]bool{
+	"sw.js":        true,
+	"offline.html": true,
+	"offline.js":   true,
+}
+
 // iconCacheControl 是根目录图标文件（favicon、应用图标）的缓存头。
 const iconCacheControl = "private, max-age=86400"
 
@@ -1220,6 +1231,12 @@ func (a *App) staticHandler() http.Handler {
 					// 根目录的图标文件名不带哈希，不能长期缓存，但给一天缓存即可避免每次打开页面都重新取；
 					// 用 private 防止共享缓存把开启安全入口后才返回的图标发给未通过入口的访客
 					w.Header().Set("Cache-Control", iconCacheControl)
+				} else if pwaFiles[name] {
+					// Service Worker 与离线页每次校验：升级 Gately 后浏览器才能及时发现新版本
+					w.Header().Set("Cache-Control", "no-cache")
+					if name == "offline.html" {
+						w.Header().Set("Content-Security-Policy", uiCSP)
+					}
 				}
 				if a.servePrecompressed(w, r, name) {
 					return

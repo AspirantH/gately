@@ -54,6 +54,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `smb` | Служба SMB | `smb:read`、`smb:write` |
 | `filebrowser` | File Browser | `filebrowser:read`、`filebrowser:write` |
 | `storage` | Монтирование хранилищ | `storage:read`、`storage:write` |
+| `rclone` | Монтирование rclone | `rclone:read`、`rclone:write` |
 | `notify` | Центр уведомлений | `notify:read`、`notify:write` |
 | `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | Производительность | `perf:read`、`perf:write` |
@@ -833,6 +834,36 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/storage/files/{key}/rename` | `storage:write` | Переименовать или переместить файл хранилища |
 | DELETE | `/api/storage/files/{key}` | `storage:write` | Удалить файл хранилища |
 
+## Монтирование rclone
+
+| Метод | Путь | Необходимое право | Описание |
+| --- | --- | --- | --- |
+| GET | `/api/rclone/logs` | `rclone:read` | Просмотр журнала работы модуля |
+| GET | `/api/rclone/logs/sources` | `rclone:read` | Список всех источников журналов модуля |
+| GET | `/api/rclone/logs/export` | `rclone:read` | Экспорт журналов модуля |
+| DELETE | `/api/rclone/logs` | `rclone:write` | Очистить журнал работы модуля |
+| GET | `/api/rclone/mounts` | `rclone:read` | Список: Элемент |
+| POST | `/api/rclone/mounts` | `rclone:write` | Добавить: Элемент |
+| POST | `/api/rclone/mounts/{key}/copy` | `rclone:write` | Дублировать: Элемент |
+| PUT | `/api/rclone/mounts/{key}` | `rclone:write` | Изменить: Элемент |
+| DELETE | `/api/rclone/mounts/{key}` | `rclone:write` | Удалить: Элемент |
+| PUT | `/api/rclone/mounts/{key}/enable` | `rclone:write` | Включить или отключить: Элемент |
+| PUT | `/api/rclone/mounts-order` | `rclone:write` | Изменить порядок: Элемент |
+| PUT | `/api/rclone/mounts-enable` | `rclone:write` | Пакетно включить или отключить: Элемент |
+| POST | `/api/rclone/mounts-delete` | `rclone:write` | Пакетно удалить: Элемент |
+| PUT | `/api/rclone/mounts-group` | `rclone:write` | Задать группу сразу для нескольких: Элемент |
+| GET | `/api/rclone/mounts/{key}/secrets` | `rclone:write` | Показать секреты открытым текстом |
+| POST | `/api/rclone/mounts/{key}/restart` | `rclone:write` | Перезапустить точку монтирования rclone |
+| GET | `/api/rclone/settings` | `rclone:read` | Чтение настроек программы rclone |
+| PUT | `/api/rclone/settings` | `rclone:write` | Сохранить настройки программы rclone |
+| GET | `/api/rclone/install` | `rclone:read` | Просмотр сведений об установке и хода установки управляемой программы |
+| POST | `/api/rclone/install` | `rclone:write` | Установить или обновить управляемую программу онлайн |
+| POST | `/api/rclone/install/check` | `rclone:write` | Проверить обновления управляемой программы |
+| POST | `/api/rclone/install/rollback` | `rclone:write` | Переключиться на сохранённую предыдущую версию |
+| DELETE | `/api/rclone/install` | `rclone:write` | Удалить управляемую программу |
+| DELETE | `/api/rclone/install/backups/{id}` | `rclone:write` | Удалить сохранённую предыдущую версию |
+| POST | `/api/rclone/reset` | `rclone:write` | Сбросить настройки модуля по умолчанию |
+
 ## Центр уведомлений
 
 | Метод | Путь | Необходимое право | Описание |
@@ -1146,6 +1177,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `apiToken` | string |
 | `edgeIpVersion` | string |
 | `enable` | boolean |
+| `extraArgs` | string |
 | `group` | string |
 | `key` | string |
 | `mode` | string |
@@ -1380,6 +1412,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `baseUrl` | string |
 | `disableWebDav` | boolean |
 | `enable` | boolean |
+| `extraConfig` | string |
 | `group` | string |
 | `key` | string |
 | `listenIp` | string |
@@ -1414,6 +1447,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `access` | `frp.ClientAccess` |
 | `enable` | boolean |
+| `extraConfig` | string |
 | `group` | string |
 | `key` | string |
 | `name` | string |
@@ -1440,6 +1474,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | Поле | Тип |
 | --- | --- |
+| `extraConfig` | string |
 | `protocol` | string |
 | `quicKeepalivePeriod` | integer |
 | `quicMaxIdleTimeout` | integer |
@@ -1506,6 +1541,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `dashboardPwd` | string |
 | `dashboardUser` | string |
 | `enable` | boolean |
+| `extraConfig` | string |
 | `group` | string |
 | `ipDenyList` | Массив из string |
 | `ipDenySets` | Массив из string |
@@ -1538,6 +1574,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `dashboardPort` | integer |
 | `dashboardPwd` | string |
 | `dashboardUser` | string |
+| `extraConfig` | string |
 | `ipDenyList` | Массив из string |
 | `ipDenySets` | Массив из string |
 | `ipList` | Массив из string |
@@ -1969,6 +2006,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `cipherMode` | string |
 | `enable` | boolean |
 | `from` | string |
+| `fromName` | string |
 | `group` | string |
 | `host` | string |
 | `insecureSkipVerify` | boolean |
@@ -2044,6 +2082,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `baseUrl` | string |
 | `behindProxy` | boolean |
 | `enable` | boolean |
+| `extraConfig` | string |
 | `listenIp` | string |
 | `port` | integer |
 | `remark` | string |
@@ -2256,6 +2295,50 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `targetPorts` | string |
 | `targetWeb` | string |
 | `upstreamProxy` | string |
+
+### rclone.Mount
+
+| Поле | Тип |
+| --- | --- |
+| `enable` | boolean |
+| `extraArgs` | string |
+| `group` | string |
+| `key` | string |
+| `mountMode` | string |
+| `mountPoint` | string |
+| `name` | string |
+| `options` | `rclone.Options` |
+| `password` | string |
+| `preset` | string |
+| `readOnly` | boolean |
+| `remark` | string |
+| `rootPath` | string |
+| `skipVerify` | boolean |
+| `type` | string |
+| `url` | string |
+| `username` | string |
+| `vendor` | string |
+
+### rclone.Options
+
+| Поле | Тип |
+| --- | --- |
+| `allowNonEmpty` | boolean |
+| `allowOther` | boolean |
+| `attrTimeout` | string |
+| `bufferSize` | string |
+| `dirCacheTime` | string |
+| `gid` | string |
+| `networkMode` | boolean |
+| `noModTime` | boolean |
+| `readAhead` | string |
+| `readChunkSize` | string |
+| `uid` | string |
+| `umask` | string |
+| `vfsCacheMaxAge` | string |
+| `vfsCacheMaxSize` | string |
+| `vfsCacheMode` | string |
+| `volName` | string |
 
 ### ssl.ACMEConfig
 
@@ -3001,6 +3084,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | Поле | Тип |
 | --- | --- |
+| `authOnly` | boolean |
 | `name` | string |
 | `url` | string |
 

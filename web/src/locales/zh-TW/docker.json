@@ -34,6 +34,9 @@
       "newTitle": "新增 Compose 專案",
       "projectName": "專案名稱",
       "namePlaceholder": "小寫字母、數字、- 或 _",
+      "dir": "專案目錄",
+      "dirPlaceholder": "選填，主機上的絕對路徑",
+      "dirHint": "留空時放在 Gately 設定目錄的 compose/<專案名>/ 下。填寫後 compose.yaml 與 ./ 開頭的相對路徑掛載都在該目錄；Gately 執行在容器裡時，需把該目錄以相同路徑掛載進 Gately 容器。",
       "file": "檔案",
       "readOnly": "唯讀",
       "content": "內容",
@@ -43,6 +46,7 @@
       "applyTask": "套用 {project}",
       "createTask": "建立專案 {name}",
       "nameInvalid": "專案名稱只能包含小寫字母、數字、- 和 _，且以字母或數字開頭",
+      "dirInvalid": "專案目錄必須是絕對路徑",
       "contentRequired": "請填寫 Compose 內容"
     },
     "tab": {
@@ -87,6 +91,8 @@
       "checkFailed": "檢查失敗",
       "hasUpdate": "有新版本",
       "upToDate": "已是最新",
+      "skipped": { "local": "本機映像檔，無法檢查更新", "pinned": "固定摘要，無法檢查更新" },
+      "skippedHint": { "local": "此映像檔為本機建置，倉庫中不存在，無法檢查更新。需要更新時請重新建置映像檔。", "pinned": "映像檔引用已固定摘要（sha256），拉取只會得到同一個映像檔。要更新請修改引用中的摘要。" },
       "logs": "日誌",
       "terminal": "終端機",
       "files": "檔案",

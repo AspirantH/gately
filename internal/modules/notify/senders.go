@@ -18,6 +18,7 @@ import (
 	"mime"
 	"net"
 	"net/http"
+	"net/mail"
 	"net/smtp"
 	"net/url"
 	"strconv"
@@ -349,7 +350,11 @@ func smtpDeliver(ctx context.Context, ch Channel, subject, text string, att *mai
 	if from == "" {
 		from = ch.User
 	}
-	if err := c.Mail(from); err != nil {
+	envFrom := from
+	if a, err := mail.ParseAddress(from); err == nil {
+		envFrom = a.Address
+	}
+	if err := c.Mail(envFrom); err != nil {
 		return err
 	}
 	var rcpts []string
@@ -365,7 +370,7 @@ func smtpDeliver(ctx context.Context, ch Channel, subject, text string, att *mai
 	if err != nil {
 		return err
 	}
-	buf := buildMIME(from, rcpts, subject, text, att)
+	buf := buildMIME(headerFrom(ch.FromName, from), rcpts, subject, text, att)
 	if _, err := w.Write(buf); err != nil {
 		return err
 	}
@@ -386,6 +391,23 @@ func wrapBase64(b []byte) string {
 	}
 	sb.WriteString(enc + "\r\n")
 	return sb.String()
+}
+
+// headerFrom 生成 From 头：填了发件人名称时输出「名称 <邮箱>」（非 ASCII 名称按 RFC 2047 编码，换行等控制字符会被去掉）。
+func headerFrom(name, addr string) string {
+	name = strings.TrimSpace(strings.Map(func(r rune) rune {
+		if r < 0x20 || r == 0x7f {
+			return -1
+		}
+		return r
+	}, name))
+	if name == "" {
+		return addr
+	}
+	if a, err := mail.ParseAddress(addr); err == nil {
+		addr = a.Address
+	}
+	return (&mail.Address{Name: name, Address: addr}).String()
 }
 
 // buildMIME 组装邮件内容：无附件时为单段 text/plain，有附件时为 multipart/mixed。

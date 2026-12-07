@@ -37,6 +37,7 @@ Compose projects are aggregated from container labels such as `com.docker.compos
 
 - Start, stop, restart, pause, resume, `down` (optionally with named volumes), and view combined logs (each line prefixed with the service name);
 - Create a project: paste the compose content, and Gately writes it to `compose/<name>/compose.yaml` in the configuration directory and runs up. Such projects are marked "managed"; you can edit the Compose file, save and apply it, or delete the whole project;
+- Project directory: when creating, you can enter an absolute path on the host; `compose.yaml` and relative bind mounts starting with `./` (such as `./data:/data`) then live in that directory. When empty, the project lives in `compose/<name>/` under the configuration directory. If Gately runs in a container, mount that directory into the Gately container at the same path. Projects with a custom directory are not marked "managed" and cannot be deleted from Gately;
 - For existing projects, the first compose file can be edited online (the file must be writable), with an option to run up immediately after writing it back;
 - `up`, image pulls, builds and file reads and writes depend on the `docker compose` command line and access to the compose file path. When unavailable, the UI shows "docker compose command not found".
 
@@ -47,6 +48,7 @@ Compose projects are aggregated from container labels such as `com.docker.compos
 - **Network proxy**: with `proxy` set, Gately downloads images through the proxy when pulling, upgrading and checking for updates, then imports them into the Docker daemon, so the daemon needs no proxy setup. If the proxy fails, it falls back to a direct daemon pull, then to the mirror addresses. Only tagged references are supported, not `@sha256` digests;
 - Push, add tag, delete (optionally forced), build (inline Dockerfile or Git URL, with build arguments), and import and export tar (`docker save` format);
 - **Update check**: check a single container or use "Check all updates"; results are marked on each container; progress of the check and of batch upgrades appears in a banner above the list, and each container row shows waiting, upgrading, updated or failed; the "Upgradable" filter shows only containers with a new version, "Upgrade all" on the banner upgrades them in one click, and failures can be retried with "Retry failed";
+- **Local images and pinned digests**: a container whose image was built locally (not in any registry, no repository digest) or whose reference is pinned by an `@sha256` digest cannot be compared with a newer version. Its badge shows "local image, cannot check" or "pinned digest, cannot check" (hover for details), and the check result and task log count it as skipped, neither "up to date" nor "check failed";
 - **One-click upgrade**: pulls the new image and recreates the container with its existing configuration; a failed upgrade rolls back to the original container automatically. Multi-select for batch upgrades is supported;
 - "Clean dangling" removes all untagged, unused images in one click.
 

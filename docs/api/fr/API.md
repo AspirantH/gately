@@ -54,6 +54,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `smb` | Service SMB | `smb:read`、`smb:write` |
 | `filebrowser` | File Browser | `filebrowser:read`、`filebrowser:write` |
 | `storage` | Montages de stockage | `storage:read`、`storage:write` |
+| `rclone` | Montage rclone | `rclone:read`、`rclone:write` |
 | `notify` | Centre de notifications | `notify:read`、`notify:write` |
 | `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | Performances | `perf:read`、`perf:write` |
@@ -833,6 +834,36 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | POST | `/api/storage/files/{key}/rename` | `storage:write` | Renommer ou déplacer un fichier de stockage |
 | DELETE | `/api/storage/files/{key}` | `storage:write` | Supprimer un fichier du stockage |
 
+## Montage rclone
+
+| Méthode | Chemin | Permission requise | Description |
+| --- | --- | --- | --- |
+| GET | `/api/rclone/logs` | `rclone:read` | Consulter les journaux d'exécution d'un module |
+| GET | `/api/rclone/logs/sources` | `rclone:read` | Lister toutes les sources des journaux du module |
+| GET | `/api/rclone/logs/export` | `rclone:read` | Exporter les journaux du module |
+| DELETE | `/api/rclone/logs` | `rclone:write` | Vider les journaux d'exécution d'un module |
+| GET | `/api/rclone/mounts` | `rclone:read` | Lister Entrée |
+| POST | `/api/rclone/mounts` | `rclone:write` | Ajouter Entrée |
+| POST | `/api/rclone/mounts/{key}/copy` | `rclone:write` | Dupliquer Entrée |
+| PUT | `/api/rclone/mounts/{key}` | `rclone:write` | Modifier Entrée |
+| DELETE | `/api/rclone/mounts/{key}` | `rclone:write` | Supprimer Entrée |
+| PUT | `/api/rclone/mounts/{key}/enable` | `rclone:write` | Activer ou désactiver Entrée |
+| PUT | `/api/rclone/mounts-order` | `rclone:write` | Réordonner Entrée |
+| PUT | `/api/rclone/mounts-enable` | `rclone:write` | Activer ou désactiver en lot : Entrée |
+| POST | `/api/rclone/mounts-delete` | `rclone:write` | Supprimer en lot : Entrée |
+| PUT | `/api/rclone/mounts-group` | `rclone:write` | Définir le groupe de plusieurs éléments : Entrée |
+| GET | `/api/rclone/mounts/{key}/secrets` | `rclone:write` | Afficher les secrets en clair |
+| POST | `/api/rclone/mounts/{key}/restart` | `rclone:write` | Redémarrer un point de montage rclone |
+| GET | `/api/rclone/settings` | `rclone:read` | Lire les paramètres du programme rclone |
+| PUT | `/api/rclone/settings` | `rclone:write` | Enregistrer les paramètres du programme rclone |
+| GET | `/api/rclone/install` | `rclone:read` | Voir les informations d'installation et la progression d'un programme géré |
+| POST | `/api/rclone/install` | `rclone:write` | Installer ou mettre à jour en ligne un programme géré |
+| POST | `/api/rclone/install/check` | `rclone:write` | Vérifier les mises à jour d'un programme géré |
+| POST | `/api/rclone/install/rollback` | `rclone:write` | Revenir à une version précédente conservée |
+| DELETE | `/api/rclone/install` | `rclone:write` | Désinstaller un programme géré |
+| DELETE | `/api/rclone/install/backups/{id}` | `rclone:write` | Supprimer une version précédente conservée |
+| POST | `/api/rclone/reset` | `rclone:write` | Rétablir les paramètres par défaut du module |
+
 ## Centre de notifications
 
 | Méthode | Chemin | Permission requise | Description |
@@ -1146,6 +1177,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `apiToken` | string |
 | `edgeIpVersion` | string |
 | `enable` | boolean |
+| `extraArgs` | string |
 | `group` | string |
 | `key` | string |
 | `mode` | string |
@@ -1380,6 +1412,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `baseUrl` | string |
 | `disableWebDav` | boolean |
 | `enable` | boolean |
+| `extraConfig` | string |
 | `group` | string |
 | `key` | string |
 | `listenIp` | string |
@@ -1414,6 +1447,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | --- | --- |
 | `access` | `frp.ClientAccess` |
 | `enable` | boolean |
+| `extraConfig` | string |
 | `group` | string |
 | `key` | string |
 | `name` | string |
@@ -1440,6 +1474,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 
 | Champ | Type |
 | --- | --- |
+| `extraConfig` | string |
 | `protocol` | string |
 | `quicKeepalivePeriod` | integer |
 | `quicMaxIdleTimeout` | integer |
@@ -1506,6 +1541,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `dashboardPwd` | string |
 | `dashboardUser` | string |
 | `enable` | boolean |
+| `extraConfig` | string |
 | `group` | string |
 | `ipDenyList` | Tableau de string |
 | `ipDenySets` | Tableau de string |
@@ -1538,6 +1574,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `dashboardPort` | integer |
 | `dashboardPwd` | string |
 | `dashboardUser` | string |
+| `extraConfig` | string |
 | `ipDenyList` | Tableau de string |
 | `ipDenySets` | Tableau de string |
 | `ipList` | Tableau de string |
@@ -1969,6 +2006,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `cipherMode` | string |
 | `enable` | boolean |
 | `from` | string |
+| `fromName` | string |
 | `group` | string |
 | `host` | string |
 | `insecureSkipVerify` | boolean |
@@ -2044,6 +2082,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `baseUrl` | string |
 | `behindProxy` | boolean |
 | `enable` | boolean |
+| `extraConfig` | string |
 | `listenIp` | string |
 | `port` | integer |
 | `remark` | string |
@@ -2256,6 +2295,50 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `targetPorts` | string |
 | `targetWeb` | string |
 | `upstreamProxy` | string |
+
+### rclone.Mount
+
+| Champ | Type |
+| --- | --- |
+| `enable` | boolean |
+| `extraArgs` | string |
+| `group` | string |
+| `key` | string |
+| `mountMode` | string |
+| `mountPoint` | string |
+| `name` | string |
+| `options` | `rclone.Options` |
+| `password` | string |
+| `preset` | string |
+| `readOnly` | boolean |
+| `remark` | string |
+| `rootPath` | string |
+| `skipVerify` | boolean |
+| `type` | string |
+| `url` | string |
+| `username` | string |
+| `vendor` | string |
+
+### rclone.Options
+
+| Champ | Type |
+| --- | --- |
+| `allowNonEmpty` | boolean |
+| `allowOther` | boolean |
+| `attrTimeout` | string |
+| `bufferSize` | string |
+| `dirCacheTime` | string |
+| `gid` | string |
+| `networkMode` | boolean |
+| `noModTime` | boolean |
+| `readAhead` | string |
+| `readChunkSize` | string |
+| `uid` | string |
+| `umask` | string |
+| `vfsCacheMaxAge` | string |
+| `vfsCacheMaxSize` | string |
+| `vfsCacheMode` | string |
+| `volName` | string |
 
 ### ssl.ACMEConfig
 
@@ -3001,6 +3084,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 
 | Champ | Type |
 | --- | --- |
+| `authOnly` | boolean |
 | `name` | string |
 | `url` | string |
 

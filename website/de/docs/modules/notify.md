@@ -78,7 +78,7 @@ Zusätzliche Felder, die ein Ereignis mitführt (etwa `ip` und `container`), las
 | SSL/TLS | `tls` | 465 |
 | Keine | `none` | 25 |
 
-Bei Port 0 wird der Standardport der gewählten Verschlüsselung verwendet. Mehrere Empfänger können Sie kommagetrennt eingeben. E-Mails werden als UTF-8-Klartext gesendet. PLAIN-Authentifizierung wird verwendet, wenn der Server AUTH unterstützt und ein Benutzername gesetzt ist; ist der Absender leer, wird der Benutzername verwendet.
+Bei Port 0 wird der Standardport der gewählten Verschlüsselung verwendet. Mehrere Empfänger können Sie kommagetrennt eingeben. E-Mails werden als UTF-8-Klartext gesendet. PLAIN-Authentifizierung wird verwendet, wenn der Server AUTH unterstützt und ein Benutzername gesetzt ist; ist der Absender leer, wird der Benutzername verwendet. Zusätzlich lässt sich ein Absendername eintragen (z. B. Gately); im Posteingang erscheint dann „`Gately <Absenderadresse>`“, sodass sich Benachrichtigungen leicht erkennen lassen.
 
 Bei STARTTLS oder SSL/TLS wird das Serverzertifikat standardmäßig geprüft. Verwendet ein selbst betriebener Mailserver ein selbstsigniertes Zertifikat oder passt der Zertifikatsname nicht zur eingetragenen Serveradresse (etwa ein nur für `localhost` gültiges Zertifikat), aktivieren Sie „Zertifikatsprüfung überspringen“ (`insecureSkipVerify`). Die Verbindung kann dann von einem Man-in-the-Middle abgefangen werden; korrigieren Sie nach Möglichkeit das Zertifikat.
 
@@ -127,6 +127,15 @@ Das Programm ist nicht in Gately eingebaut. Die Karte **Online-Installation** am
 - In der Karte **Kanal im Benachrichtigungszentrum** ein Thema eingeben und **Als Benachrichtigungskanal hinzufügen** klicken: Im Benachrichtigungszentrum entsteht ein ntfy-Kanal, der auf das lokale ntfy zeigt und das obige Zugriffstoken verwendet. In der ntfy-App auf dem Handy den eigenen Server (externe URL und Admin-Konto) hinzufügen und dasselbe Thema abonnieren, um Meldungen zu erhalten.
 - Konfigurationsdatei, Benutzerdatenbank und Nachrichten-Cache liegen unter `ntfy/` im Konfigurationsverzeichnis, die Konfigurationsdatei hat Modus 0600; das Admin-Passwort wird als bcrypt-Hash geschrieben, nie im Klartext. **Auf Standard zurücksetzen** in der Kopfzeile löscht dieses Verzeichnis; siehe [Auf Standard zurücksetzen](/de/docs/modules/tunnels#reset).
 - Für den Zugriff von außen im [Web-Dienst](/de/docs/modules/web) eine Reverse-Proxy-Site auf `http://127.0.0.1:2586` anlegen, mit HTTPS schützen und **Hinter einem Reverse-Proxy** aktivieren. WebSocket und lange Abonnements von ntfy brauchen ausreichend lange Lese- und Schreib-Timeouts der Site.
+- **Zusätzliche Konfiguration**: Unter **Zusätzliche Konfiguration** lassen sich Parameter ergänzen, die das Formular nicht hat, im YAML-Format der ntfy-`server.yml`. Beim Speichern wird sie in die erzeugte Konfiguration eingemischt, bei gleichnamigen Parametern gilt der Wert der zusätzlichen Konfiguration, zum Beispiel für Besucher-Ratenbegrenzung und E-Mail-Benachrichtigungen:
+
+  ```yaml
+  visitor-request-limit-burst: 120
+  smtp-sender-addr: smtp.example.com:587
+  smtp-sender-from: ntfy@example.com
+  ```
+
+  Lauschadresse, externe Adresse, Reverse-Proxy-Einstellungen, Datenpfade, Admin-Konto (`auth-users`) und Zugriffstokens (`auth-tokens`) verwalten das Formular oder Gately, sie lassen sich hier nicht schreiben. Die verfügbaren Parameter stehen in der [ntfy-Konfigurationsdokumentation](https://docs.ntfy.sh/config/). Die zusätzliche Konfiguration kann Geheimnisse enthalten (etwa `smtp-sender-pass`); schreibgeschützte Konten und schreibgeschützte Tokens sehen ihren Inhalt nicht.
 
 ## Regeln
 

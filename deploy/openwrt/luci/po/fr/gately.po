@@ -94,3 +94,18 @@ msgstr "Laissez vide pour utiliser l’entrée de sécurité des paramètres glo
 
 msgid "Security entrance must start with /, be at least 4 characters including /, not start with /api or /assets, and contain no spaces, ? or #"
 msgstr "L’entrée de sécurité doit commencer par /, comporter au moins 4 caractères y compris /, ne pas commencer par /api ni /assets et ne contenir ni espace, ni ?, ni #"
+
+msgid "Security entry"
+msgstr "Entrée de sécurité"
+
+msgid "none"
+msgstr "aucune"
+
+msgid "Leave empty to use the security entry in the Gately global settings (currently %s). When set, it replaces that entry and visitors must open this path first to reach the login page; changes made in Gately are saved and take effect after this field is cleared."
+msgstr "Laissez vide pour utiliser l'entrée de sécurité des paramètres globaux de Gately (actuellement %s). Si elle est définie, elle remplace cette entrée et les visiteurs doivent d'abord ouvrir ce chemin pour atteindre la page de connexion ; les modifications faites dans Gately sont enregistrées et prennent effet une fois ce champ vidé."
+
+msgid "The security entry cannot start with /api or /assets and cannot contain spaces, ? or #"
+msgstr "L'entrée de sécurité ne peut pas commencer par /api ou /assets ni contenir d'espaces, de ? ou de #"
+
+msgid "The security entry needs at least 3 characters"
+msgstr "L'entrée de sécurité doit comporter au moins 3 caractères"
