@@ -100,7 +100,7 @@ jobs:
         run: |
           # 文件名与 Linux 压缩包一致（gately_<版本>_linux_<Go 架构>.deb），在线升级按此查找；发布后用 deploy/apt/publish.sh 上架 apt 仓库
           for arch in amd64 arm64 arm riscv64; do
-            deploy/debian/build.sh "$GITHUB_REF_NAME" "$arch" "$RUNNER_TEMP/linux-bin/$arch/gately" dist
+            deploy/debian/build.sh "$RELEASE_VERSION" "$arch" "$RUNNER_TEMP/linux-bin/$arch/gately" dist
           done
       - name: 生成 SBOM
         uses: anchore/sbom-action@v0
@@ -248,7 +248,7 @@ jobs:
           export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/tap_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
           git clone --depth 1 git@github.com:vanjayak/homebrew-tap.git "$RUNNER_TEMP/tap"
           mkdir -p "$RUNNER_TEMP/tap/Formula"
-          deploy/homebrew/formula.sh "$GITHUB_REF_NAME" dist/checksums.txt > "$RUNNER_TEMP/tap/Formula/gately.rb"
+          deploy/homebrew/formula.sh "$RELEASE_VERSION" dist/checksums.txt > "$RUNNER_TEMP/tap/Formula/gately.rb"
           cd "$RUNNER_TEMP/tap"
           git add Formula/gately.rb
           if git diff --cached --quiet; then
@@ -256,7 +256,7 @@ jobs:
             exit 0
           fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -m "gately ${GITHUB_REF_NAME#v}"
+            commit -m "gately ${RELEASE_VERSION#v}"
           git push origin HEAD
           rm -f ~/.ssh/tap_key
 
