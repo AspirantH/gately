@@ -92,18 +92,6 @@ msgstr "Не задано"
 msgid "Leave empty to use the safe path in the Gately global settings (currently %s). When set, Gately uses this entrance and the value is synced back to Gately."
 msgstr "Оставьте пустым, чтобы использовать защищённый вход из глобальных настроек Gately (сейчас %s). Если указать значение, Gately будет использовать его и синхронизирует это значение обратно в Gately."
 
-msgid "Security entrance must start with /, be at least 4 characters including /, not start with /api or /assets, and contain no spaces, ? or #"
-msgstr "Защищённый вход должен начинаться с /, содержать не менее 4 символов включая /, не начинаться с /api или /assets и не содержать пробелы, ? или #"
-
-msgid "Security entry"
-msgstr "Защищённый вход"
-
-msgid "none"
-msgstr "нет"
-
-msgid "Leave empty to use the security entry in the Gately global settings (currently %s). When set, it replaces that entry and visitors must open this path first to reach the login page; changes made in Gately are saved and take effect after this field is cleared."
-msgstr "Оставьте пустым, чтобы использовать защищённый вход из глобальных настроек Gately (сейчас %s). Если значение задано, оно заменяет этот вход, и посетителям нужно сначала открыть этот путь, чтобы попасть на страницу входа; изменения, сделанные в Gately, сохраняются и вступают в силу после очистки этого поля."
-
 msgid "The security entry cannot start with /api or /assets and cannot contain spaces, ? or #"
 msgstr "Защищённый вход не может начинаться с /api или /assets и не должен содержать пробелов, ? и #"
 

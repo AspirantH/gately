@@ -690,6 +690,7 @@
   "rclone 挂载尚未启动": "rclone mount has not been started",
   "rclone 挂载尚未就绪，请检查 rclone 安装与 FUSE 环境": "rclone mount is not ready; check the rclone installation and FUSE environment",
   "rclone 挂载映射错误: %+v": "rclone mount mapping error: %+v",
+  "rclone 没有提供 %s 的程序": "rclone은 %s용 프로그램을 제공하지 않습니다",
   "rclone 网盘挂载暂不支持": "rclone 클라우드 드라이브 마운트는 아직 지원되지 않음",
   "robots.txt 设置无效": "robots.txt 설정이 올바르지 않습니다",
   "satisfy any：%s 在 nginx 中不用密码即可访问，Gately 不支持按 IP 免认证，导入后这些地址同样需要登录": "satisfy any: nginx에서는 %s에서 비밀번호 없이 접근할 수 있습니다. Gately는 IP별 인증 면제를 지원하지 않으므로 가져온 뒤에는 이 주소들도 로그인해야 합니다",

@@ -693,6 +693,7 @@
   "rclone 挂载尚未启动": "rclone 掛載尚未啟動",
   "rclone 挂载尚未就绪，请检查 rclone 安装与 FUSE 环境": "rclone 掛載尚未就緒，請檢查 rclone 安裝與 FUSE 環境",
   "rclone 挂载映射错误: %+v": "rclone 掛載對應錯誤: %+v",
+  "rclone 没有提供 %s 的程序": "rclone 沒有提供 %s 的程式",
   "rclone 网盘挂载暂不支持": "rclone 雲端硬碟掛載暫不支援",
   "robots.txt 设置无效": "robots.txt 設定無效",
   "satisfy any：%s 在 nginx 中不用密码即可访问，Gately 不支持按 IP 免认证，导入后这些地址同样需要登录": "satisfy any：%s 在 nginx 中不用密碼即可存取，Gately 不支援按 IP 免認證，匯入後這些位址同樣需要登入",

@@ -92,18 +92,6 @@ msgstr "Nicht festgelegt"
 msgid "Leave empty to use the safe path in the Gately global settings (currently %s). When set, Gately uses this entrance and the value is synced back to Gately."
 msgstr "Leer lassen, um den Sicherheitszugang aus den globalen Gately-Einstellungen zu verwenden (derzeit %s). Wenn gesetzt, verwendet Gately diesen Zugang und synchronisiert den Wert zurück nach Gately."
 
-msgid "Security entrance must start with /, be at least 4 characters including /, not start with /api or /assets, and contain no spaces, ? or #"
-msgstr "Der Sicherheitszugang muss mit / beginnen, mindestens 4 Zeichen einschließlich / haben, nicht mit /api oder /assets beginnen und keine Leerzeichen, ? oder # enthalten"
-
-msgid "Security entry"
-msgstr "Sicherheitseingang"
-
-msgid "none"
-msgstr "keiner"
-
-msgid "Leave empty to use the security entry in the Gately global settings (currently %s). When set, it replaces that entry and visitors must open this path first to reach the login page; changes made in Gately are saved and take effect after this field is cleared."
-msgstr "Leer lassen, um den Sicherheitseingang aus den globalen Gately-Einstellungen zu verwenden (aktuell %s). Wenn gesetzt, ersetzt er diesen Eingang und Besucher müssen zuerst diesen Pfad öffnen, um zur Anmeldeseite zu gelangen; in Gately vorgenommene Änderungen werden gespeichert und wirken, sobald dieses Feld geleert wird."
-
 msgid "The security entry cannot start with /api or /assets and cannot contain spaces, ? or #"
 msgstr "Der Sicherheitseingang darf nicht mit /api oder /assets beginnen und keine Leerzeichen, ? oder # enthalten"
 
