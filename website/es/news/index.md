@@ -13,7 +13,7 @@ A continuación se listan los anuncios de las versiones principales. Consulta [G
 
 ## [v0.7.4](/es/news/v0.7.4)
 
-4 de diciembre de 2026 · Nuevos montajes de rclone que montan una unidad WebDAV como disco local; el servicio web incorpora SNI cifrado (ECH) y respaldo para aplicaciones de una página; el enrutamiento por protocolo puede enrutar por cabecera de solicitud y entregar las conexiones directamente a un oyente web local; el reenvío de puertos y el enrutamiento por protocolo pueden conectar a los destinos mediante un proxy; los certificados pueden obtenerse periódicamente desde una URL ascendente; cifrado de notificaciones de Bark; el inicio de sesión OIDC permite elegir el campo de identidad; corrige que el cuadro de progreso de la actualización en línea se quede bloqueado.
+4 de diciembre de 2026 · el servicio web incorpora SNI cifrado (ECH) y respaldo para aplicaciones de una página; el enrutamiento por protocolo puede enrutar por cabecera de solicitud y entregar las conexiones directamente a un oyente web local; el reenvío de puertos y el enrutamiento por protocolo pueden conectar a los destinos mediante un proxy; los certificados pueden obtenerse periódicamente desde una URL ascendente; cifrado de notificaciones de Bark; el inicio de sesión OIDC permite elegir el campo de identidad; corrige que el cuadro de progreso de la actualización en línea se quede bloqueado.
 
 ## [v0.7.2](/es/news/v0.7.2)
 

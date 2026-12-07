@@ -13,7 +13,7 @@ December 7, 2026 · New Homebrew and apt (Debian / Ubuntu) installation methods,
 
 ## [v0.7.4](/en/news/v0.7.4)
 
-December 4, 2026 · New rclone mounts that mount a WebDAV drive as a local disk; the Web service gains encrypted SNI (ECH) and single-page app fallback; protocol routing can route by request header and hand connections straight to a local Web listener; port forwarding and protocol routing can reach targets through a proxy; certificates can be fetched from an upstream URL on a schedule; Bark push encryption; OIDC sign-in can choose the identity field; fixes the online upgrade progress dialog getting stuck.
+December 4, 2026 · the Web service gains encrypted SNI (ECH) and single-page app fallback; protocol routing can route by request header and hand connections straight to a local Web listener; port forwarding and protocol routing can reach targets through a proxy; certificates can be fetched from an upstream URL on a schedule; Bark push encryption; OIDC sign-in can choose the identity field; fixes the online upgrade progress dialog getting stuck.
 
 ## [v0.7.2](/en/news/v0.7.2)
 

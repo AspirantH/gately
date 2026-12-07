@@ -13,7 +13,7 @@ Les annonces des versions majeures sont listées ci-dessous. Consultez [GitHub R
 
 ## [v0.7.4](/fr/news/v0.7.4)
 
-4 décembre 2026 · Nouveaux montages rclone qui montent un lecteur WebDAV comme disque local ; le service Web gère le SNI chiffré (ECH) et le repli pour application monopage ; le routage par protocole peut router selon un en-tête de requête et confier les connexions directement à un écouteur web local ; la redirection de ports et le routage par protocole peuvent se connecter aux cibles via un proxy ; les certificats peuvent être récupérés périodiquement depuis une URL amont ; chiffrement des notifications Bark ; la connexion OIDC permet de choisir le champ d'identité ; corrige la fenêtre de progression de la mise à niveau en ligne qui restait bloquée.
+4 décembre 2026 · le service Web gère le SNI chiffré (ECH) et le repli pour application monopage ; le routage par protocole peut router selon un en-tête de requête et confier les connexions directement à un écouteur web local ; la redirection de ports et le routage par protocole peuvent se connecter aux cibles via un proxy ; les certificats peuvent être récupérés périodiquement depuis une URL amont ; chiffrement des notifications Bark ; la connexion OIDC permet de choisir le champ d'identité ; corrige la fenêtre de progression de la mise à niveau en ligne qui restait bloquée.
 
 ## [v0.7.2](/fr/news/v0.7.2)
 

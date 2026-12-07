@@ -82,7 +82,7 @@ Gately 映像檔內建 `sh`、`bash` 與 `curl`，常見的通知指令碼可以
 - **ZeroSSL 憑證**：沿用 Lucky 中的 EAB 憑據註冊新的 ACME 帳號；若 ZeroSSL 拒絕，請在 ZeroSSL 後台重新產生 EAB。
 - **frp 實例**：每個用戶端、伺服器端實例分別匯入為獨立的 frpc、frps 實例。Gately 中已有連線同一伺服器端（位址、連接埠與使用者相同）的 frpc 時，保留其設定並只追加代理；已有相同連線連接埠的 frps 會被略過，不會被覆蓋。frps 控制台的帳號由 Lucky 管理，遷移後如需控制台請重新設定連接埠與密碼。
 - **儲存引用**：Lucky 的 FTP / WebDAV 使用者可以掛載「儲存管理」中的儲存，也可以掛載 `lucky_rclone.lkcf` 中的 rclone 遠端。匯入時請同時選擇對應設定檔（或直接匯入整站 zip），本機儲存與 rclone 遠端會解析為對應的本機目錄；WebDAV 儲存引用與阿里雲盤儲存仍會在報告中提示暫不支援或不遷移。
-- **rclone 掛載**：`lucky_rclone.lkcf` 中的 WebDAV 遠端會遷移為 rclone 掛載，沿用遠端 Key 與掛載點，並轉換 FUSE/VFS 參數、WebDAV 憑證與跳過憑證檢查；其他網盤類型、daemon 模式與代理設定不遷移，會在報告中提示。儲存管理中開啟「掛載到系統」的 WebDAV 儲存，也會同時匯入為「rclone 掛載」的掛載點，掛載點沿用 Lucky 中的系統目錄。兩類匯入預設停用，勾選「匯入後保持 Lucky 中的啟用狀態」則依 Lucky 中的狀態啟用。啟用前請先確認 rclone 與 FUSE 環境可用：可在「rclone 掛載」頁面安裝 rclone，或在「儲存掛載 → rclone 程式」指定或上傳執行檔（內嵌版首次啟動會解壓到設定目錄 bin），並依頁面提示準備 FUSE、WinFsp 等相依套件。匯入的掛載密碼預設混淆保存，如需要強加密可在「設定 → 儲存密碼保護」設定主口令。
+- **rclone 掛載**：`lucky_rclone.lkcf` 中的 WebDAV 遠端會遷移為 rclone 掛載，沿用遠端 Key 與掛載點，並轉換 FUSE/VFS 參數、WebDAV 憑證與跳過憑證檢查；其他網盤類型、daemon 模式與代理設定不遷移，會在報告中提示。儲存管理中開啟「掛載到系統」的 WebDAV 儲存，也會同時匯入為「rclone 掛載」的掛載點，掛載點沿用 Lucky 中的系統目錄。兩類匯入預設停用，勾選「匯入後保持 Lucky 中的啟用狀態」則依 Lucky 中的狀態啟用。啟用前請先確認 rclone 與 FUSE 環境可用：在「儲存掛載 → rclone 程式」指定或上傳執行檔（內嵌版首次啟動會解壓到設定目錄 bin），並依頁面提示準備 FUSE、WinFsp 等相依套件。匯入的掛載密碼預設混淆保存，如需要強加密可在「設定 → 儲存密碼保護」設定主口令。
 - **未遷移的內容**：DLNA、阿里雲盤、IP 庫（`lucky_ipdb.lkcf`）等不在遷移範圍內，匯入時會略過。
 - **Lucky 官方伺服器**：Gately 不會連線 `66666.host`、`lucky666.cn` 等位址，遷移後公網 IP 查詢使用第三方公共服務（可在 DDNS 工作中修改）。
 

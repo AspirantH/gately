@@ -16,7 +16,6 @@ Les listes comportant de nombreuses entrées peuvent être groupées, triées ma
 | frp | Instances frpc, instances frps, proxys |
 | Tunnel Cloudflare | Tunnels |
 | File Browser | Instances |
-| Montages rclone | Points de montage |
 | Montages de stockage | Montages |
 | Wake-on-LAN | Appareils |
 | Tâches planifiées | Tâches |
