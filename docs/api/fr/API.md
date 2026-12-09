@@ -2673,6 +2673,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `advertiseExitNode` | boolean |
 | `advertiseRoutes` | Tableau de string |
 | `authKey` | string |
+| `autoFirewall` | boolean |
 | `daemonEnv` | string |
 | `daemonExtraArgs` | string |
 | `enable` | boolean |

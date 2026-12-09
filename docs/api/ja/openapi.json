@@ -3867,6 +3867,9 @@
           "authKey": {
             "type": "string"
           },
+          "autoFirewall": {
+            "type": "boolean"
+          },
           "daemonEnv": {
             "type": "string"
           },
