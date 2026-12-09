@@ -849,6 +849,32 @@
         },
         "type": "object"
       },
+      "frp.ClientProxyStatus": {
+        "properties": {
+          "err": {
+            "type": "string"
+          },
+          "localAddr": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "plugin": {
+            "type": "string"
+          },
+          "remoteAddr": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "frp.ClientSettings": {
         "properties": {
           "extraConfig": {
@@ -876,6 +902,42 @@
             "type": "string"
           },
           "user": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "frp.ClientStatus": {
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "proxies": {
+            "items": {
+              "$ref": "#/components/schemas/frp.ClientProxyStatus"
+            },
+            "type": "array"
+          },
+          "running": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "frp.ConnSource": {
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "first": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "last": {
+            "format": "date-time",
             "type": "string"
           }
         },
@@ -992,6 +1054,36 @@
         },
         "type": "object"
       },
+      "frp.ProxyConnStats": {
+        "properties": {
+          "last": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastMinute": {
+            "type": "integer"
+          },
+          "minutes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "recent": {
+            "type": "integer"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/frp.ConnSource"
+            },
+            "type": "array"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "frp.Server": {
         "properties": {
           "allowPorts": {
@@ -1096,6 +1188,88 @@
         },
         "type": "object"
       },
+      "frp.ServerClientStatus": {
+        "properties": {
+          "clientId": {
+            "type": "string"
+          },
+          "clientIp": {
+            "type": "string"
+          },
+          "disconnectedAt": {
+            "type": "integer"
+          },
+          "firstConnectedAt": {
+            "type": "integer"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "lastConnectedAt": {
+            "type": "integer"
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "user": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "frp.ServerProxyStatus": {
+        "properties": {
+          "clientVersion": {
+            "type": "string"
+          },
+          "conns": {
+            "$ref": "#/components/schemas/frp.ProxyConnStats"
+          },
+          "curConns": {
+            "type": "integer"
+          },
+          "domains": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "lastCloseTime": {
+            "type": "string"
+          },
+          "lastStartTime": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "remotePort": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "todayTrafficIn": {
+            "type": "integer"
+          },
+          "todayTrafficOut": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string"
+          },
+          "user": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "frp.ServerSettings": {
         "properties": {
           "allowPorts": {
@@ -1185,6 +1359,82 @@
         },
         "type": "object"
       },
+      "frp.ServerStatus": {
+        "properties": {
+          "clientList": {
+            "items": {
+              "$ref": "#/components/schemas/frp.ServerClientStatus"
+            },
+            "type": "array"
+          },
+          "clients": {
+            "type": "integer"
+          },
+          "clientsSupported": {
+            "type": "boolean"
+          },
+          "curConns": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "proxies": {
+            "type": "integer"
+          },
+          "proxyList": {
+            "items": {
+              "$ref": "#/components/schemas/frp.ServerProxyStatus"
+            },
+            "type": "array"
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "timelineStart": {
+            "type": "integer"
+          },
+          "totalTrafficIn": {
+            "type": "integer"
+          },
+          "totalTrafficOut": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "frp.ServerSummary": {
+        "properties": {
+          "clients": {
+            "type": "integer"
+          },
+          "curConns": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "proxies": {
+            "type": "integer"
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "totalTrafficIn": {
+            "type": "integer"
+          },
+          "totalTrafficOut": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "frp.Settings": {
         "properties": {
           "frpcPath": {
@@ -1206,6 +1456,23 @@
           },
           "settings": {
             "$ref": "#/components/schemas/frp.Settings"
+          }
+        },
+        "type": "object"
+      },
+      "frp.StatusView": {
+        "properties": {
+          "clients": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/frp.ClientStatus"
+            },
+            "type": "object"
+          },
+          "servers": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/frp.ServerSummary"
+            },
+            "type": "object"
           }
         },
         "type": "object"
@@ -1512,6 +1779,43 @@
             "type": "string"
           },
           "source": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "hooktest.Result": {
+        "properties": {
+          "missingStunRules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "script": {
+            "$ref": "#/components/schemas/script.Trial"
+          },
+          "vars": {
+            "items": {
+              "$ref": "#/components/schemas/hooktest.Var"
+            },
+            "type": "array"
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/webhook.Trial"
+          }
+        },
+        "type": "object"
+      },
+      "hooktest.Var": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean"
+          },
+          "value": {
             "type": "string"
           }
         },
@@ -2312,6 +2616,17 @@
         },
         "type": "object"
       },
+      "notify.testWebhookReq": {
+        "properties": {
+          "proxy": {
+            "type": "string"
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/webhook.Config"
+          }
+        },
+        "type": "object"
+      },
       "ntfy.Server": {
         "properties": {
           "adminPassword": {
@@ -2896,6 +3211,32 @@
         },
         "type": "object"
       },
+      "script.Trial": {
+        "properties": {
+          "durationMs": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "exitCode": {
+            "type": "integer"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "output": {
+            "type": "string"
+          },
+          "timedOut": {
+            "type": "boolean"
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "ssl.ACMEConfig": {
         "properties": {
           "ca": {
@@ -3084,6 +3425,17 @@
             "type": "boolean"
           },
           "script": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ssl.testScriptReq": {
+        "properties": {
+          "mapping": {
+            "$ref": "#/components/schemas/ssl.Mapping"
+          },
+          "remark": {
             "type": "string"
           }
         },
@@ -3471,6 +3823,26 @@
           },
           "webhookOnlyOnChange": {
             "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "stun.testHookReq": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "script": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/webhook.Config"
           }
         },
         "type": "object"
@@ -3864,6 +4236,41 @@
             "type": "array"
           },
           "timeout": {
+            "type": "integer"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "webhook.Trial": {
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "durationMs": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "headers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "method": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "response": {
+            "type": "string"
+          },
+          "status": {
             "type": "integer"
           },
           "url": {
@@ -4791,6 +5198,9 @@
           "favicon": {
             "type": "string"
           },
+          "foldNet": {
+            "type": "boolean"
+          },
           "footer": {
             "type": "string"
           },
@@ -4809,7 +5219,13 @@
           "hideAppName": {
             "type": "boolean"
           },
+          "hideBrand": {
+            "type": "boolean"
+          },
           "hideFooter": {
+            "type": "boolean"
+          },
+          "hideGo": {
             "type": "boolean"
           },
           "hideLock": {
@@ -4982,6 +5398,9 @@
           },
           "lanUrl": {
             "type": "string"
+          },
+          "mdns": {
+            "type": "boolean"
           },
           "name": {
             "type": "string"
@@ -5463,6 +5882,12 @@
           },
           "knockLan": {
             "type": "boolean"
+          },
+          "knockLanCidrs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "lbPolicy": {
             "type": "string"
@@ -12577,6 +13002,73 @@
         "x-token-allowed": true
       }
     },
+    "/api/cron/test": {
+      "post": {
+        "description": "필요한 권한: `cron:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/cron.Task"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hooktest.Result"
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "(저장 전이어도 되는) 작업 설정으로 한 번 테스트 실행(기록 안 함, 재시도 없음)하고 변수 값과 요청·응답 또는 명령 출력을 반환",
+        "tags": [
+          "예약 작업"
+        ],
+        "x-required-scope": "cron:write",
+        "x-token-allowed": true
+      }
+    },
     "/api/ddns/defaults": {
       "get": {
         "description": "필요한 권한: `ddns:read`.",
@@ -14346,6 +14838,73 @@
           }
         ],
         "summary": "DDNS 작업 즉시 동기화",
+        "tags": [
+          "동적 도메인"
+        ],
+        "x-required-scope": "ddns:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ddns/test-webhook": {
+      "post": {
+        "description": "필요한 권한: `ddns:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ddns.Task"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hooktest.Result"
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "(저장 전이어도 되는) 작업 설정으로 Webhook을 한 번 테스트 호출하고 변수 값, 렌더링된 요청과 응답을 반환",
         "tags": [
           "동적 도메인"
         ],
@@ -25663,6 +26222,74 @@
         "x-token-allowed": true
       }
     },
+    "/api/frp/servers/{key}/status": {
+      "get": {
+        "description": "필요한 권한: `frp:read`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/frp.ServerStatus"
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "frps 인스턴스의 프록시, 클라이언트, 연결 출발지 읽기",
+        "tags": [
+          "frp 내부망 터널링"
+        ],
+        "x-required-scope": "frp:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/frp/settings": {
       "get": {
         "description": "필요한 권한: `frp:read`.",
@@ -25776,6 +26403,64 @@
           "frp 내부망 터널링"
         ],
         "x-required-scope": "frp:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/frp/status": {
+      "get": {
+        "description": "필요한 권한: `frp:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/frp.StatusView"
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "활성화된 모든 인스턴스의 실행 상태 읽기 (frpc 프록시 상태와 frps 요약)",
+        "tags": [
+          "frp 내부망 터널링"
+        ],
+        "x-required-scope": "frp:read",
         "x-token-allowed": true
       }
     },
@@ -33519,6 +34204,73 @@
           }
         ],
         "summary": "알림 채널 순서 변경",
+        "tags": [
+          "알림 센터"
+        ],
+        "x-required-scope": "notify:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/notify/channels/test-webhook": {
+      "post": {
+        "description": "필요한 권한: `notify:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/notify.testWebhookReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hooktest.Result"
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "(저장 전이어도 되는) Webhook 채널 설정으로 테스트 알림을 한 번 보내고 변수 값, 렌더링된 요청과 응답을 반환",
         "tags": [
           "알림 센터"
         ],
@@ -42827,6 +43579,73 @@
         "x-token-allowed": true
       }
     },
+    "/api/ssl/test-script": {
+      "post": {
+        "description": "필요한 권한: `ssl:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ssl.testScriptReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hooktest.Result"
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "(저장 전이어도 되는) 매핑 설정으로 인증서 변경 스크립트를 한 번 테스트 실행하고 변수 값, 종료 코드와 출력을 반환",
+        "tags": [
+          "SSL 인증서"
+        ],
+        "x-required-scope": "ssl:write",
+        "x-token-allowed": true
+      }
+    },
     "/api/status": {
       "get": {
         "description": "호스트 리소스, 버전, 모듈 요약을 포함합니다. `build`는 빌드 정보로, `custom`(일부 모듈이나 언어를 제외한 사용자 지정 빌드인지 여부), `modules`(컴파일되어 포함된 모듈 ID), `absent`(포함되지 않은 모듈), `languages`(포함된 UI 언어)입니다. `serverName`은 실제 적용되는 서버 이름(사용자 지정 이름이 없으면 호스트 이름), `customServerName`은 사용자 지정 이름(설정하지 않았으면 빈 값)입니다.\n\n필요한 권한: `status:read`.",
@@ -46800,6 +47619,73 @@
         "x-token-allowed": true
       }
     },
+    "/api/stun/test-hook": {
+      "post": {
+        "description": "필요한 권한: `stun:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/stun.testHookReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hooktest.Result"
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "(저장 전이어도 되는) 설정으로 Webhook을 한 번 호출하거나 스크립트를 한 번 실행하고 변수 값과 요청·응답 또는 스크립트 출력을 반환",
+        "tags": [
+          "STUN 터널링"
+        ],
+        "x-required-scope": "stun:write",
+        "x-token-allowed": true
+      }
+    },
     "/api/system/access-path": {
       "get": {
         "description": "로그인 세션만 사용할 수 있습니다. 이 요청이 거친 Gately 포워딩을 바깥쪽부터 `hops`에 나열합니다: `kind`는 `client`(방문자, `addr`는 주소), `local`(이 기기의 브라우저 또는 frp, Cloudflare 터널 등 프로그램), `gateway`(fnOS 통합 게이트웨이), `portforward`, `protoroute`, `webservice`(`rule`/`name`은 규칙 또는 수신, `route`는 프로토콜 라우팅에서 일치한 라우트, `site`/`siteName`은 웹 서비스 사이트, `listen`은 이 홉이 연결을 받은 로컬 주소, `missing`은 설정에서 더 이상 찾을 수 없음), `admin`(관리 화면, `listen`은 수신 주소, `https`는 HTTPS 경유)입니다. 포트 포워딩과 프로토콜 라우팅은 대상이 이 기기일 때만 기록하며, 웹 서비스는 관리자 로그인 쿠키를 가지고 이 인스턴스의 관리 화면으로 프록시할 때만 서명된 경로 정보를 붙입니다. 외부 위조는 무효입니다.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
@@ -47898,7 +48784,7 @@
     },
     "/api/system/security": {
       "get": {
-        "description": "현재 설정을 기준으로 0~100의 보안 점수와 항목별 점검 결과를 반환합니다. `score`는 점수, `level`은 `good`, `warn` 또는 `risk`, `exposed`는 관리 화면이 공용 인터넷에 노출되어 있을 수 있음을 나타내며, `passwordIssue`는 `default`(여전히 기본 비밀번호), `weak`(강도 부족) 또는 빈 값, `items`는 각 점검 항목(`id`, `status`, `points` 차감된 점수, `max` 만점)으로 `password`, `twoFactor`, `entry`, `lockout`, `https`, `globalLimit`, `username`이 있습니다. 관리 화면은 이를 바탕으로 보안 강화 알림을 표시합니다.\n\n필요한 권한: `system:read`.",
+        "description": "현재 설정을 기준으로 0~100의 보안 점수와 항목별 점검 결과를 반환합니다. `score`는 점수, `level`은 `good`, `warn` 또는 `risk`, `exposed`는 관리 화면이 공용 인터넷에 노출되어 있을 수 있음을 나타내며, `passwordIssue`는 `default`(여전히 기본 비밀번호), `weak`(강도 부족) 또는 빈 값, `items`는 각 점검 항목(`id`, `status`, `points` 차감된 점수, `max` 만점)으로 `password`, `twoFactor`, `entry`, `lockout`, `https`, `globalLimit`, `username`이 있습니다. 관리 화면은 이를 바탕으로 보안 강화 알림을 표시합니다. `ackItems`는 관리자가 수락하여 더 이상 알리지 않는 점검 항목이며, `acknowledged`는 수준이 `warn`이고 미충족 항목이 모두 그 안에 있을 때 true이고, 이때 관리 화면은 보안 강화 알림을 표시하지 않습니다.\n\n필요한 권한: `system:read`.",
         "responses": {
           "200": {
             "description": "성공"
@@ -47945,6 +48831,52 @@
         ],
         "x-required-scope": "system:read",
         "x-token-allowed": true
+      }
+    },
+    "/api/system/security/ack": {
+      "put": {
+        "description": "요청 본문 `{\"acknowledged\": true}`로 현재 미충족 항목을 수락하고 알림을 멈춥니다(예: 관리 화면이 LAN에서만 접근 가능한 경우). 전역 설정에 저장되므로 모든 브라우저와 기기에서 적용됩니다. `warn` 수준만 무시할 수 있으며 `risk`는 400을 반환합니다. 새로운 미충족 항목이 생기면 알림이 다시 나타나고, 수락한 항목 중 하나를 해결해도 알림은 다시 나타나지 않습니다. `{\"acknowledged\": false}`는 수락을 철회하고 알림을 복원합니다. 갱신된 보안 점수(`GET /api/system/security`와 동일)를 반환합니다. 읽기 전용 계정과 API 토큰은 호출할 수 없습니다.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
+        "responses": {
+          "200": {
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "summary": "보안 강화 알림 무시 또는 복원",
+        "tags": [
+          "시스템"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/selfcheck": {

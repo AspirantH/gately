@@ -198,6 +198,7 @@
                   <div class="link-name">
                     <span class="ellipsis">{{ editing.links[i].name }}</span>
                     <el-tag v-if="editing.links[i].hide" size="small" type="info">{{ t('panels.hiddenTag') }}</el-tag>
+                    <el-tag v-if="editing.links[i].mdns" size="small" data-test="mdns-tag">{{ t('panels.mdnsTag') }}</el-tag>
                     <el-tag v-if="editing.links[i].authOnly && !isAuthGroup(editing.links[i].group)" size="small" type="warning" data-test="auth-tag"><Lock :size="11" /> {{ t('panels.authOnlyTag') }}</el-tag>
                     <el-tag v-if="editing.links[i].size" size="small" type="info" data-test="size-tag">{{ sizeLabel(sizeChoice(editing.links[i].size, editing.cardStyle)) }}</el-tag>
                     <el-tag v-if="editing.links[i].sameTab" size="small" type="info">{{ t('panels.sameTabTag') }}</el-tag>
@@ -398,6 +399,14 @@
               <el-switch v-model="editing.showLang" data-test="panel-lang-switch" />
               <div class="form-help">{{ t('panels.langSwitchHelp') }}</div>
             </el-form-item>
+            <el-form-item :label="t('panels.header')">
+              <div class="panel-header-opts">
+                <el-checkbox v-model="editing.hideBrand" data-test="panel-hide-brand">{{ t('panels.hideBrand') }}</el-checkbox>
+                <el-checkbox v-model="editing.hideGo" data-test="panel-hide-go">{{ t('panels.hideGo') }}</el-checkbox>
+                <el-checkbox v-model="editing.foldNet" data-test="panel-fold-net">{{ t('panels.foldNet') }}</el-checkbox>
+              </div>
+              <div class="form-help">{{ t('panels.headerHelp') }}</div>
+            </el-form-item>
             <el-form-item :label="t('panels.background')">
               <PanelBackgroundInput v-model="editing.background" @uploaded="onBgUploaded" />
             </el-form-item>
@@ -511,6 +520,10 @@
           <el-checkbox v-else v-model="link.authOnly" data-test="link-auth-only">{{ t('panels.authOnly') }}</el-checkbox>
           <div v-if="isAuthGroup(link.group)" class="form-help auth-help" data-test="link-auth-group-help">{{ t('panels.authOnlyByGroup', { name: link.group.trim() || t('panels.ungrouped') }) }}</div>
           <div v-if="link.authOnly || isAuthGroup(link.group)" class="form-help auth-help">{{ t('panels.authOnlyHelp') }}</div>
+          <el-checkbox v-model="link.mdns" data-test="link-mdns">{{ t('panels.mdns') }}</el-checkbox>
+          <div v-if="link.mdns" class="form-help auth-help" data-test="link-mdns-help">
+            {{ link.authOnly || isAuthGroup(link.group) ? t('panels.mdnsAuthOnly') : t('panels.mdnsHelp') }}
+          </div>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -1288,6 +1301,15 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.panel-header-opts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+  width: 100%;
+}
+.panel-header-opts .el-checkbox {
+  margin-right: 0;
+}
 .skin-select {
   width: 240px;
   max-width: 100%;

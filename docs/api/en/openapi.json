@@ -849,6 +849,32 @@
         },
         "type": "object"
       },
+      "frp.ClientProxyStatus": {
+        "properties": {
+          "err": {
+            "type": "string"
+          },
+          "localAddr": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "plugin": {
+            "type": "string"
+          },
+          "remoteAddr": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "frp.ClientSettings": {
         "properties": {
           "extraConfig": {
@@ -876,6 +902,42 @@
             "type": "string"
           },
           "user": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "frp.ClientStatus": {
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "proxies": {
+            "items": {
+              "$ref": "#/components/schemas/frp.ClientProxyStatus"
+            },
+            "type": "array"
+          },
+          "running": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "frp.ConnSource": {
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "first": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "last": {
+            "format": "date-time",
             "type": "string"
           }
         },
@@ -992,6 +1054,36 @@
         },
         "type": "object"
       },
+      "frp.ProxyConnStats": {
+        "properties": {
+          "last": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastMinute": {
+            "type": "integer"
+          },
+          "minutes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "recent": {
+            "type": "integer"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/frp.ConnSource"
+            },
+            "type": "array"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "frp.Server": {
         "properties": {
           "allowPorts": {
@@ -1096,6 +1188,88 @@
         },
         "type": "object"
       },
+      "frp.ServerClientStatus": {
+        "properties": {
+          "clientId": {
+            "type": "string"
+          },
+          "clientIp": {
+            "type": "string"
+          },
+          "disconnectedAt": {
+            "type": "integer"
+          },
+          "firstConnectedAt": {
+            "type": "integer"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "lastConnectedAt": {
+            "type": "integer"
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "user": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "frp.ServerProxyStatus": {
+        "properties": {
+          "clientVersion": {
+            "type": "string"
+          },
+          "conns": {
+            "$ref": "#/components/schemas/frp.ProxyConnStats"
+          },
+          "curConns": {
+            "type": "integer"
+          },
+          "domains": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "lastCloseTime": {
+            "type": "string"
+          },
+          "lastStartTime": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "remotePort": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "todayTrafficIn": {
+            "type": "integer"
+          },
+          "todayTrafficOut": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string"
+          },
+          "user": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "frp.ServerSettings": {
         "properties": {
           "allowPorts": {
@@ -1185,6 +1359,82 @@
         },
         "type": "object"
       },
+      "frp.ServerStatus": {
+        "properties": {
+          "clientList": {
+            "items": {
+              "$ref": "#/components/schemas/frp.ServerClientStatus"
+            },
+            "type": "array"
+          },
+          "clients": {
+            "type": "integer"
+          },
+          "clientsSupported": {
+            "type": "boolean"
+          },
+          "curConns": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "proxies": {
+            "type": "integer"
+          },
+          "proxyList": {
+            "items": {
+              "$ref": "#/components/schemas/frp.ServerProxyStatus"
+            },
+            "type": "array"
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "timelineStart": {
+            "type": "integer"
+          },
+          "totalTrafficIn": {
+            "type": "integer"
+          },
+          "totalTrafficOut": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "frp.ServerSummary": {
+        "properties": {
+          "clients": {
+            "type": "integer"
+          },
+          "curConns": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "proxies": {
+            "type": "integer"
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "totalTrafficIn": {
+            "type": "integer"
+          },
+          "totalTrafficOut": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "frp.Settings": {
         "properties": {
           "frpcPath": {
@@ -1206,6 +1456,23 @@
           },
           "settings": {
             "$ref": "#/components/schemas/frp.Settings"
+          }
+        },
+        "type": "object"
+      },
+      "frp.StatusView": {
+        "properties": {
+          "clients": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/frp.ClientStatus"
+            },
+            "type": "object"
+          },
+          "servers": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/frp.ServerSummary"
+            },
+            "type": "object"
           }
         },
         "type": "object"
@@ -1512,6 +1779,43 @@
             "type": "string"
           },
           "source": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "hooktest.Result": {
+        "properties": {
+          "missingStunRules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "script": {
+            "$ref": "#/components/schemas/script.Trial"
+          },
+          "vars": {
+            "items": {
+              "$ref": "#/components/schemas/hooktest.Var"
+            },
+            "type": "array"
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/webhook.Trial"
+          }
+        },
+        "type": "object"
+      },
+      "hooktest.Var": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean"
+          },
+          "value": {
             "type": "string"
           }
         },
@@ -2312,6 +2616,17 @@
         },
         "type": "object"
       },
+      "notify.testWebhookReq": {
+        "properties": {
+          "proxy": {
+            "type": "string"
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/webhook.Config"
+          }
+        },
+        "type": "object"
+      },
       "ntfy.Server": {
         "properties": {
           "adminPassword": {
@@ -2896,6 +3211,32 @@
         },
         "type": "object"
       },
+      "script.Trial": {
+        "properties": {
+          "durationMs": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "exitCode": {
+            "type": "integer"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "output": {
+            "type": "string"
+          },
+          "timedOut": {
+            "type": "boolean"
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "ssl.ACMEConfig": {
         "properties": {
           "ca": {
@@ -3084,6 +3425,17 @@
             "type": "boolean"
           },
           "script": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ssl.testScriptReq": {
+        "properties": {
+          "mapping": {
+            "$ref": "#/components/schemas/ssl.Mapping"
+          },
+          "remark": {
             "type": "string"
           }
         },
@@ -3471,6 +3823,26 @@
           },
           "webhookOnlyOnChange": {
             "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "stun.testHookReq": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "script": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/webhook.Config"
           }
         },
         "type": "object"
@@ -3864,6 +4236,41 @@
             "type": "array"
           },
           "timeout": {
+            "type": "integer"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "webhook.Trial": {
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "durationMs": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "headers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "method": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "response": {
+            "type": "string"
+          },
+          "status": {
             "type": "integer"
           },
           "url": {
@@ -4791,6 +5198,9 @@
           "favicon": {
             "type": "string"
           },
+          "foldNet": {
+            "type": "boolean"
+          },
           "footer": {
             "type": "string"
           },
@@ -4809,7 +5219,13 @@
           "hideAppName": {
             "type": "boolean"
           },
+          "hideBrand": {
+            "type": "boolean"
+          },
           "hideFooter": {
+            "type": "boolean"
+          },
+          "hideGo": {
             "type": "boolean"
           },
           "hideLock": {
@@ -4982,6 +5398,9 @@
           },
           "lanUrl": {
             "type": "string"
+          },
+          "mdns": {
+            "type": "boolean"
           },
           "name": {
             "type": "string"
@@ -5463,6 +5882,12 @@
           },
           "knockLan": {
             "type": "boolean"
+          },
+          "knockLanCidrs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "lbPolicy": {
             "type": "string"
@@ -12577,6 +13002,73 @@
         "x-token-allowed": true
       }
     },
+    "/api/cron/test": {
+      "post": {
+        "description": "Required permission: `cron:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/cron.Task"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hooktest.Result"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Run a (possibly unsaved) task once as a test (not recorded in history, no retries); returns the variable values and the request and response or the command output",
+        "tags": [
+          "Scheduled task"
+        ],
+        "x-required-scope": "cron:write",
+        "x-token-allowed": true
+      }
+    },
     "/api/ddns/defaults": {
       "get": {
         "description": "Required permission: `ddns:read`.",
@@ -14346,6 +14838,73 @@
           }
         ],
         "summary": "Sync a DDNS task immediately",
+        "tags": [
+          "Dynamic DNS"
+        ],
+        "x-required-scope": "ddns:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ddns/test-webhook": {
+      "post": {
+        "description": "Required permission: `ddns:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ddns.Task"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hooktest.Result"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Call the webhook once with a (possibly unsaved) task configuration; returns the variable values, the rendered request and the response",
         "tags": [
           "Dynamic DNS"
         ],
@@ -25663,6 +26222,74 @@
         "x-token-allowed": true
       }
     },
+    "/api/frp/servers/{key}/status": {
+      "get": {
+        "description": "Required permission: `frp:read`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/frp.ServerStatus"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read the proxies, clients and connection sources of an frps instance",
+        "tags": [
+          "frp tunneling"
+        ],
+        "x-required-scope": "frp:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/frp/settings": {
       "get": {
         "description": "Required permission: `frp:read`.",
@@ -25776,6 +26403,64 @@
           "frp tunneling"
         ],
         "x-required-scope": "frp:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/frp/status": {
+      "get": {
+        "description": "Required permission: `frp:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/frp.StatusView"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read the status of all enabled instances (frpc proxy status and frps summary)",
+        "tags": [
+          "frp tunneling"
+        ],
+        "x-required-scope": "frp:read",
         "x-token-allowed": true
       }
     },
@@ -33519,6 +34204,73 @@
           }
         ],
         "summary": "Reorder Notification channel",
+        "tags": [
+          "Notification center"
+        ],
+        "x-required-scope": "notify:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/notify/channels/test-webhook": {
+      "post": {
+        "description": "Required permission: `notify:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/notify.testWebhookReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hooktest.Result"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Send a test notification with a (possibly unsaved) webhook channel configuration; returns the variable values, the rendered request and the response",
         "tags": [
           "Notification center"
         ],
@@ -42827,6 +43579,73 @@
         "x-token-allowed": true
       }
     },
+    "/api/ssl/test-script": {
+      "post": {
+        "description": "Required permission: `ssl:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ssl.testScriptReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hooktest.Result"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Run the certificate change script once with (possibly unsaved) mapping settings; returns the variable values, exit code and output",
+        "tags": [
+          "SSL certificate"
+        ],
+        "x-required-scope": "ssl:write",
+        "x-token-allowed": true
+      }
+    },
     "/api/status": {
       "get": {
         "description": "Contains host resources, version and a module summary. `build` is the build information: `custom` (whether this is a custom build with some modules or languages removed), `modules` (module IDs compiled in), `absent` (modules not compiled in) and `languages` (UI languages compiled in). `serverName` is the effective server name (the hostname when no custom name is set), and `customServerName` is the custom name (empty when not set).\n\nRequired permission: `status:read`.",
@@ -46800,6 +47619,73 @@
         "x-token-allowed": true
       }
     },
+    "/api/stun/test-hook": {
+      "post": {
+        "description": "Required permission: `stun:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/stun.testHookReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hooktest.Result"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Call the webhook or run the script once with a (possibly unsaved) configuration; returns the variable values and the request and response or the script output",
+        "tags": [
+          "STUN traversal"
+        ],
+        "x-required-scope": "stun:write",
+        "x-token-allowed": true
+      }
+    },
     "/api/system/access-path": {
       "get": {
         "description": "Login sessions only. Identifies the Gately forwarding this request went through, listed from outside in under `hops`: `kind` is `client` (visitor, `addr` is the address), `local` (a browser or a program such as frp or Cloudflare Tunnel on this machine), `gateway` (fnOS gateway), `portforward`, `protoroute`, `webservice` (`rule`/`name` are the rule or listener, `route` is the matched protocol routing route, `site`/`siteName` the web service site, `listen` the local address the hop accepted on, `missing` means it can no longer be found in the config) and `admin` (the admin UI, `listen` is its listen address, `https` means over HTTPS). Port forwarding and protocol routing only record hops whose target is this machine; the web service only adds signed path information when it proxies to this instance's admin UI with the admin login cookie, and forged values are rejected.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
@@ -47898,7 +48784,7 @@
     },
     "/api/system/security": {
       "get": {
-        "description": "Returns a 0-100 security score with per-item results: `score` is the score, `level` is `good`, `warn` or `risk`, `exposed` means the console may be exposed to the internet, `passwordIssue` is `default` (still the default password), `weak` (too weak) or empty, and `items` are the checks (`id`, `status`, `points` deducted, `max` full score): `password`, `twoFactor`, `entry`, `lockout`, `https`, `globalLimit`, `username`. The console uses this to show hardening reminders.\n\nRequired permission: `system:read`.",
+        "description": "Returns a 0-100 security score with per-item results: `score` is the score, `level` is `good`, `warn` or `risk`, `exposed` means the console may be exposed to the internet, `passwordIssue` is `default` (still the default password), `weak` (too weak) or empty, and `items` are the checks (`id`, `status`, `points` deducted, `max` full score): `password`, `twoFactor`, `entry`, `lockout`, `https`, `globalLimit`, `username`. The console uses this to show hardening reminders. `ackItems` are the checks the administrator accepted without further reminders; `acknowledged` is true when the level is `warn` and every failing check is among them, and the console then hides the hardening reminder.\n\nRequired permission: `system:read`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -47945,6 +48831,52 @@
         ],
         "x-required-scope": "system:read",
         "x-token-allowed": true
+      }
+    },
+    "/api/system/security/ack": {
+      "put": {
+        "description": "Body `{\"acknowledged\": true}` accepts the current failing checks and stops reminding (for example when the console is only reachable from the LAN). It is stored in the global settings, so it applies in every browser and on every device. Only a `warn` level can be ignored; `risk` returns 400. A new failing check brings the reminder back; fixing one of the accepted checks does not. `{\"acknowledged\": false}` withdraws the acceptance and restores the reminder. Returns the updated security score (same as `GET /api/system/security`). Read-only accounts and API tokens cannot call it.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "summary": "Ignore or restore hardening reminders",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/selfcheck": {

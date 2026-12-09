@@ -135,6 +135,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/ddns/providers` | `ddns:read` | Unterstützte DNS-Anbieter und ihre erforderlichen Parameter auflisten |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | Netzwerkschnittstellen und Adressen dieses Rechners auflisten |
 | POST | `/api/ddns/iptest` | `ddns:write` | Ermittlung der öffentlichen IP testen |
+| POST | `/api/ddns/test-webhook` | `ddns:write` | Ruft den Webhook einmal mit der (ggf. noch nicht gespeicherten) Aufgabenkonfiguration auf; liefert Variablenwerte, die erzeugte Anfrage und die Antwort |
 | GET | `/api/ddns/defaults` | `ddns:read` | DDNS-Standardwerte lesen |
 | GET | `/api/ddns/settings` | `ddns:read` | Globale DDNS-Einstellungen lesen |
 | PUT | `/api/ddns/settings` | `ddns:write` | Globale DDNS-Einstellungen speichern |
@@ -161,6 +162,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/stun/netinterfaces` | `stun:read` | Netzwerkschnittstellen und Adressen dieses Rechners auflisten |
 | GET | `/api/stun/settings` | `stun:read` | Globale STUN-Einstellungen lesen |
 | PUT | `/api/stun/settings` | `stun:write` | Globale STUN-Einstellungen speichern |
+| POST | `/api/stun/test-hook` | `stun:write` | Ruft den Webhook einmal auf oder führt das Skript einmal aus, mit einer (ggf. noch nicht gespeicherten) Konfiguration; liefert Variablenwerte und Anfrage und Antwort bzw. die Skriptausgabe |
 
 ## Tailscale-Netzwerk
 
@@ -302,6 +304,8 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | PUT | `/api/frp/proxies-group` | `frp:write` | Gruppe mehrerer Einträge festlegen: frp-Proxys |
 | GET | `/api/frp/proxies/{key}/secrets` | `frp:write` | Geheimnisse im Klartext anzeigen |
 | POST | `/api/frp/import` | `frp:write` | Vorhandene frpc-/frps-Konfiguration importieren (unterstützt altes ini und neues toml); bei apply false nur Vorschau |
+| GET | `/api/frp/status` | `frp:read` | Status aller aktivierten Instanzen abrufen (Proxy-Status von frpc und Übersicht von frps) |
+| GET | `/api/frp/servers/{key}/status` | `frp:read` | Proxys, Clients und Verbindungsquellen einer frps-Instanz abrufen |
 | GET | `/api/frp/install` | `frp:read` | Installationsinfo und Fortschritt eines verwalteten Programms anzeigen |
 | POST | `/api/frp/install` | `frp:write` | Verwaltetes Programm online installieren oder aktualisieren |
 | POST | `/api/frp/install/check` | `frp:write` | Verwaltetes Programm auf Updates prüfen |
@@ -368,6 +372,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | POST | `/api/ssl/certs/{key}/renew` | `ssl:write` | Zertifikat sofort ausstellen oder erneuern |
 | GET | `/api/ssl/certs/{key}/download` | `ssl:write` | Zertifikat und privaten Schlüssel herunterladen |
 | POST | `/api/ssl/certs/{key}/deploy` | `ssl:write` | Zertifikat jetzt bereitstellen |
+| POST | `/api/ssl/test-script` | `ssl:write` | Führt das Zertifikatsänderungs-Skript einmal mit den (ggf. noch nicht gespeicherten) Ablage-Einstellungen aus; liefert Variablenwerte, Exit-Code und Ausgabe |
 | GET | `/api/ssl/deploy-targets` | `ssl:read` | Verfügbare Bereitstellungsziele auflisten |
 | GET | `/api/ssl/fnos-certs` | `ssl:read` | fnOS-Systemzertifikate auflisten |
 | GET | `/api/ssl/providers` | `ssl:read` | Unterstützte DNS-Validierungsanbieter auflisten |
@@ -659,6 +664,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | POST | `/api/cron/tasks-delete` | `cron:write` | Im Stapel löschen: Geplante Aufgaben |
 | PUT | `/api/cron/tasks-group` | `cron:write` | Gruppe mehrerer Einträge festlegen: Geplante Aufgaben |
 | POST | `/api/cron/tasks/{key}/run` | `cron:write` | Eine geplante Aufgabe sofort ausführen |
+| POST | `/api/cron/test` | `cron:write` | Führt eine (ggf. noch nicht gespeicherte) Aufgabe einmal testweise aus (ohne Verlaufseintrag und Wiederholung); liefert Variablenwerte und Anfrage und Antwort bzw. die Befehlsausgabe |
 | POST | `/api/cron/parse` | `cron:write` | Cron-Ausdruck parsen und Vorschau anzeigen |
 
 ## Docker-Verwaltung
@@ -886,6 +892,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/notify/event-types` | `notify:read` | Abonnierbare Ereignistypen |
 | GET | `/api/notify/history` | `notify:read` | Letzte Zustellungsprotokolle |
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | Testbenachrichtigung an einen Kanal senden |
+| POST | `/api/notify/channels/test-webhook` | `notify:write` | Sendet eine Testbenachrichtigung mit der (ggf. noch nicht gespeicherten) Webhook-Kanalkonfiguration; liefert Variablenwerte, die erzeugte Anfrage und die Antwort |
 | GET | `/api/notify/pending` | `notify:read` | Ausstehende Benachrichtigungen |
 | DELETE | `/api/notify/pending` | `notify:write` | Ausstehende Benachrichtigungen löschen |
 
@@ -994,6 +1001,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/status` | `status:read` | System- und Modulstatus anzeigen |
 | PUT | `/api/system/server-name` | Nur Anmeldesitzung | Servernamen festlegen |
 | GET | `/api/system/security` | `system:read` | Sicherheitsbewertung der Verwaltung abrufen |
+| PUT | `/api/system/security/ack` | Nur Anmeldesitzung | Härtungserinnerungen ignorieren oder wiederherstellen |
 | GET | `/api/logs` | `logs:read` | Systemprotokolle anzeigen |
 | GET | `/api/logs/sources` | `logs:read` | Alle Quellen der Systemprotokolle auflisten |
 | GET | `/api/logs/export` | `logs:read` | Systemprotokolle exportieren |
@@ -1459,6 +1467,18 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `httpsPort` | integer |
 | `subdomainHost` | string |
 
+### frp.ClientProxyStatus
+
+| Feld | Typ |
+| --- | --- |
+| `err` | string |
+| `localAddr` | string |
+| `name` | string |
+| `plugin` | string |
+| `remoteAddr` | string |
+| `status` | string |
+| `type` | string |
+
 ### frp.ClientSettings
 
 | Feld | Typ |
@@ -1472,6 +1492,23 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `serverPort` | integer |
 | `token` | string |
 | `user` | string |
+
+### frp.ClientStatus
+
+| Feld | Typ |
+| --- | --- |
+| `error` | string |
+| `proxies` | Array von `frp.ClientProxyStatus` |
+| `running` | boolean |
+
+### frp.ConnSource
+
+| Feld | Typ |
+| --- | --- |
+| `count` | integer |
+| `first` | Zeit (RFC 3339) |
+| `ip` | string |
+| `last` | Zeit (RFC 3339) |
 
 ### frp.ImportRequest
 
@@ -1517,6 +1554,17 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `useCompression` | boolean |
 | `useEncryption` | boolean |
 
+### frp.ProxyConnStats
+
+| Feld | Typ |
+| --- | --- |
+| `last` | Zeit (RFC 3339) |
+| `lastMinute` | integer |
+| `minutes` | Array von integer |
+| `recent` | integer |
+| `sources` | Array von `frp.ConnSource` |
+| `total` | integer |
+
 ### frp.Server
 
 | Feld | Typ |
@@ -1551,6 +1599,39 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerClientStatus
+
+| Feld | Typ |
+| --- | --- |
+| `clientId` | string |
+| `clientIp` | string |
+| `disconnectedAt` | integer |
+| `firstConnectedAt` | integer |
+| `hostname` | string |
+| `lastConnectedAt` | integer |
+| `online` | boolean |
+| `runId` | string |
+| `user` | string |
+| `version` | string |
+
+### frp.ServerProxyStatus
+
+| Feld | Typ |
+| --- | --- |
+| `clientVersion` | string |
+| `conns` | `frp.ProxyConnStats` |
+| `curConns` | integer |
+| `domains` | Array von string |
+| `lastCloseTime` | string |
+| `lastStartTime` | string |
+| `name` | string |
+| `remotePort` | integer |
+| `status` | string |
+| `todayTrafficIn` | integer |
+| `todayTrafficOut` | integer |
+| `type` | string |
+| `user` | string |
+
 ### frp.ServerSettings
 
 | Feld | Typ |
@@ -1580,6 +1661,36 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerStatus
+
+| Feld | Typ |
+| --- | --- |
+| `clientList` | Array von `frp.ServerClientStatus` |
+| `clients` | integer |
+| `clientsSupported` | boolean |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `proxyList` | Array von `frp.ServerProxyStatus` |
+| `running` | boolean |
+| `timelineStart` | integer |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
+### frp.ServerSummary
+
+| Feld | Typ |
+| --- | --- |
+| `clients` | integer |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `running` | boolean |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
 ### frp.Settings
 
 | Feld | Typ |
@@ -1594,6 +1705,13 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `frpc` | `frp.BinaryView` |
 | `frps` | `frp.BinaryView` |
 | `settings` | `frp.Settings` |
+
+### frp.StatusView
+
+| Feld | Typ |
+| --- | --- |
+| `clients` | Map von `frp.ClientStatus` |
+| `servers` | Map von `frp.ServerSummary` |
 
 ### geoip.Info
 
@@ -1730,6 +1848,23 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `ignore` | string |
 | `lines` | string |
 | `source` | string |
+
+### hooktest.Result
+
+| Feld | Typ |
+| --- | --- |
+| `missingStunRules` | Array von string |
+| `script` | `script.Trial` |
+| `vars` | Array von `hooktest.Var` |
+| `webhook` | `webhook.Trial` |
+
+### hooktest.Var
+
+| Feld | Typ |
+| --- | --- |
+| `name` | string |
+| `sample` | boolean |
+| `value` | string |
 
 ### ipsource.Source
 
@@ -2062,6 +2197,13 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `title` | string |
 | `type` | string |
 
+### notify.testWebhookReq
+
+| Feld | Typ |
+| --- | --- |
+| `proxy` | string |
+| `webhook` | `webhook.Config` |
+
 ### ntfy.Server
 
 | Feld | Typ |
@@ -2285,6 +2427,18 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `targetWeb` | string |
 | `upstreamProxy` | string |
 
+### script.Trial
+
+| Feld | Typ |
+| --- | --- |
+| `durationMs` | integer |
+| `error` | string |
+| `exitCode` | integer |
+| `ok` | boolean |
+| `output` | string |
+| `timedOut` | boolean |
+| `truncated` | boolean |
+
 ### ssl.ACMEConfig
 
 | Feld | Typ |
@@ -2357,6 +2511,13 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `dir` | string |
 | `enable` | boolean |
 | `script` | string |
+
+### ssl.testScriptReq
+
+| Feld | Typ |
+| --- | --- |
+| `mapping` | `ssl.Mapping` |
+| `remark` | string |
 
 ### storage.Mount
 
@@ -2492,6 +2653,16 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `useGlobalWebhook` | boolean |
 | `webhook` | `webhook.Config` |
 | `webhookOnlyOnChange` | boolean |
+
+### stun.testHookReq
+
+| Feld | Typ |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+| `script` | string |
+| `target` | string |
+| `webhook` | `webhook.Config` |
 
 ### tailscale.Instance
 
@@ -2651,6 +2822,20 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `proxy` | string |
 | `successContent` | Array von string |
 | `timeout` | integer |
+| `url` | string |
+
+### webhook.Trial
+
+| Feld | Typ |
+| --- | --- |
+| `body` | string |
+| `durationMs` | integer |
+| `error` | string |
+| `headers` | Array von string |
+| `method` | string |
+| `ok` | boolean |
+| `response` | string |
+| `status` | integer |
 | `url` | string |
 
 ### webpage.CheckReport
@@ -3045,13 +3230,16 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `enable` | boolean |
 | `engines` | Array von `webservice.PanelEngine` |
 | `favicon` | string |
+| `foldNet` | boolean |
 | `footer` | string |
 | `footerUrl` | string |
 | `gap` | integer |
 | `group` | string |
 | `groupCount` | boolean |
 | `hideAppName` | boolean |
+| `hideBrand` | boolean |
 | `hideFooter` | boolean |
+| `hideGo` | boolean |
 | `hideLock` | boolean |
 | `hideSkin` | boolean |
 | `homeIcon` | string |
@@ -3125,6 +3313,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `hideName` | boolean |
 | `icon` | string |
 | `lanUrl` | string |
+| `mdns` | boolean |
 | `name` | string |
 | `sameTab` | boolean |
 | `size` | string |
@@ -3319,6 +3508,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `knock` | string |
 | `knockGrant` | `webservice.KnockGrant` |
 | `knockLan` | boolean |
+| `knockLanCidrs` | Array von string |
 | `lbPolicy` | string |
 | `listDir` | boolean |
 | `locations` | Array von `webservice.Location` |

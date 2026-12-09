@@ -178,6 +178,11 @@
   "skinSwitchHelp": "Show the theme button at the top right so visitors can pick colors and light or dark mode. When off, the page always uses the theme and mode set above, and choices visitors saved earlier no longer apply.",
   "langSwitch": "Language switch",
   "langSwitchHelp": "Show a language menu at the top right. When off (the default), the page follows the visitor's browser language.",
+  "header": "Header",
+  "hideBrand": "Hide title and icon",
+  "hideGo": "Hide search button",
+  "foldNet": "Collapse network switch",
+  "headerHelp": "Default look of the page header: with the title and icon hidden the search box moves to the left; with the search button hidden, press Enter in the search box to search; the collapsed network switch shows only the current network and expands on hover or click. Visitors can change these in the page's Page settings; their choice is kept only in their own browser.",
   "bgPreview": "Preview",
   "bgPreviewHelp": "Blur and overlay update as you drag the sliders; see the Preview tab for the full page.",
   "iconFetch": "Fetch icon",
@@ -206,5 +211,9 @@
   "confirmDeleteSelected": "Delete the {n} selected links?",
   "dragHandle": "Drag to reorder",
   "dragCount": "{n} links",
-  "searchPlaceholder": "Search name, title, group or note"
+  "searchPlaceholder": "Search name, title, group or note",
+  "mdns": "Announce on the local network",
+  "mdnsTag": "LAN discovery",
+  "mdnsHelp": "Announce this link on the local network (mDNS / Bonjour) with the link name as the service name, so supporting devices and apps can find it. Uses the LAN address, or the address when there is none; it must be a fixed address without variables. Common browsers do not show these announcements.",
+  "mdnsAuthOnly": "Links visible only after login are not announced: any device on the local network can see the announcements."
 }

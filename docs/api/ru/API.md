@@ -135,6 +135,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/ddns/providers` | `ddns:read` | Список поддерживаемых DNS-провайдеров и необходимых им параметров |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | Список сетевых адаптеров и адресов этой машины |
 | POST | `/api/ddns/iptest` | `ddns:write` | Проверить получение публичного IP |
+| POST | `/api/ddns/test-webhook` | `ddns:write` | Однократно вызывает Webhook по (возможно, ещё не сохранённой) настройке задачи; возвращает значения переменных, сформированный запрос и ответ |
 | GET | `/api/ddns/defaults` | `ddns:read` | Чтение значений DDNS по умолчанию |
 | GET | `/api/ddns/settings` | `ddns:read` | Чтение глобальных настроек DDNS |
 | PUT | `/api/ddns/settings` | `ddns:write` | Сохранить глобальные настройки DDNS |
@@ -161,6 +162,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/stun/netinterfaces` | `stun:read` | Список сетевых адаптеров и адресов этой машины |
 | GET | `/api/stun/settings` | `stun:read` | Чтение глобальных настроек STUN |
 | PUT | `/api/stun/settings` | `stun:write` | Сохранить глобальные настройки STUN |
+| POST | `/api/stun/test-hook` | `stun:write` | Однократно вызывает Webhook или выполняет скрипт по (возможно, ещё не сохранённой) настройке; возвращает значения переменных и запрос с ответом или вывод скрипта |
 
 ## Сеть Tailscale
 
@@ -302,6 +304,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/frp/proxies-group` | `frp:write` | Задать группу сразу для нескольких: прокси frp |
 | GET | `/api/frp/proxies/{key}/secrets` | `frp:write` | Показать секреты открытым текстом |
 | POST | `/api/frp/import` | `frp:write` | Импорт существующей конфигурации frpc / frps (поддерживаются старый ini и новый toml); если apply равен false, выполняется только предпросмотр |
+| GET | `/api/frp/status` | `frp:read` | Прочитать состояние всех включённых экземпляров (состояние прокси frpc и сводка frps) |
+| GET | `/api/frp/servers/{key}/status` | `frp:read` | Прочитать прокси, клиентов и источники соединений экземпляра frps |
 | GET | `/api/frp/install` | `frp:read` | Просмотр сведений об установке и хода установки управляемой программы |
 | POST | `/api/frp/install` | `frp:write` | Установить или обновить управляемую программу онлайн |
 | POST | `/api/frp/install/check` | `frp:write` | Проверить обновления управляемой программы |
@@ -368,6 +372,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/ssl/certs/{key}/renew` | `ssl:write` | Немедленно выпустить или продлить сертификат |
 | GET | `/api/ssl/certs/{key}/download` | `ssl:write` | Скачать сертификат и закрытый ключ |
 | POST | `/api/ssl/certs/{key}/deploy` | `ssl:write` | Развернуть сертификат сейчас |
+| POST | `/api/ssl/test-script` | `ssl:write` | Однократно выполняет скрипт смены сертификата по (возможно, ещё не сохранённым) настройкам выгрузки; возвращает значения переменных, код выхода и вывод |
 | GET | `/api/ssl/deploy-targets` | `ssl:read` | Список доступных целей развёртывания |
 | GET | `/api/ssl/fnos-certs` | `ssl:read` | Список системных сертификатов fnOS |
 | GET | `/api/ssl/providers` | `ssl:read` | Список поддерживаемых провайдеров DNS-проверки |
@@ -659,6 +664,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/cron/tasks-delete` | `cron:write` | Пакетно удалить: Запланированная задача |
 | PUT | `/api/cron/tasks-group` | `cron:write` | Задать группу сразу для нескольких: Запланированная задача |
 | POST | `/api/cron/tasks/{key}/run` | `cron:write` | Немедленно выполнить запланированную задачу |
+| POST | `/api/cron/test` | `cron:write` | Однократно выполняет (возможно, ещё не сохранённое) задание в тестовом режиме (без записи в историю и повторов); возвращает значения переменных и запрос с ответом или вывод команды |
 | POST | `/api/cron/parse` | `cron:write` | Разобрать выражение Cron и показать предпросмотр |
 
 ## Управление Docker
@@ -886,6 +892,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/notify/event-types` | `notify:read` | Типы событий, на которые можно подписаться |
 | GET | `/api/notify/history` | `notify:read` | Последние записи доставки |
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | Отправить тестовое уведомление в канал |
+| POST | `/api/notify/channels/test-webhook` | `notify:write` | Отправляет тестовое уведомление по (возможно, ещё не сохранённой) настройке канала Webhook; возвращает значения переменных, сформированный запрос и ответ |
 | GET | `/api/notify/pending` | `notify:read` | Ожидающие уведомления |
 | DELETE | `/api/notify/pending` | `notify:write` | Очистить ожидающие уведомления |
 
@@ -994,6 +1001,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/status` | `status:read` | Просмотр состояния системы и модулей |
 | PUT | `/api/system/server-name` | Только сессия входа | Задать имя сервера |
 | GET | `/api/system/security` | `system:read` | Просмотреть оценку безопасности консоли управления |
+| PUT | `/api/system/security/ack` | Только сессия входа | Игнорировать или вернуть напоминания об усилении защиты |
 | GET | `/api/logs` | `logs:read` | Просмотр системного журнала |
 | GET | `/api/logs/sources` | `logs:read` | Список всех источников системных журналов |
 | GET | `/api/logs/export` | `logs:read` | Экспорт системных журналов |
@@ -1459,6 +1467,18 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `httpsPort` | integer |
 | `subdomainHost` | string |
 
+### frp.ClientProxyStatus
+
+| Поле | Тип |
+| --- | --- |
+| `err` | string |
+| `localAddr` | string |
+| `name` | string |
+| `plugin` | string |
+| `remoteAddr` | string |
+| `status` | string |
+| `type` | string |
+
 ### frp.ClientSettings
 
 | Поле | Тип |
@@ -1472,6 +1492,23 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `serverPort` | integer |
 | `token` | string |
 | `user` | string |
+
+### frp.ClientStatus
+
+| Поле | Тип |
+| --- | --- |
+| `error` | string |
+| `proxies` | Массив из `frp.ClientProxyStatus` |
+| `running` | boolean |
+
+### frp.ConnSource
+
+| Поле | Тип |
+| --- | --- |
+| `count` | integer |
+| `first` | Время (RFC 3339) |
+| `ip` | string |
+| `last` | Время (RFC 3339) |
 
 ### frp.ImportRequest
 
@@ -1517,6 +1554,17 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `useCompression` | boolean |
 | `useEncryption` | boolean |
 
+### frp.ProxyConnStats
+
+| Поле | Тип |
+| --- | --- |
+| `last` | Время (RFC 3339) |
+| `lastMinute` | integer |
+| `minutes` | Массив из integer |
+| `recent` | integer |
+| `sources` | Массив из `frp.ConnSource` |
+| `total` | integer |
+
 ### frp.Server
 
 | Поле | Тип |
@@ -1551,6 +1599,39 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerClientStatus
+
+| Поле | Тип |
+| --- | --- |
+| `clientId` | string |
+| `clientIp` | string |
+| `disconnectedAt` | integer |
+| `firstConnectedAt` | integer |
+| `hostname` | string |
+| `lastConnectedAt` | integer |
+| `online` | boolean |
+| `runId` | string |
+| `user` | string |
+| `version` | string |
+
+### frp.ServerProxyStatus
+
+| Поле | Тип |
+| --- | --- |
+| `clientVersion` | string |
+| `conns` | `frp.ProxyConnStats` |
+| `curConns` | integer |
+| `domains` | Массив из string |
+| `lastCloseTime` | string |
+| `lastStartTime` | string |
+| `name` | string |
+| `remotePort` | integer |
+| `status` | string |
+| `todayTrafficIn` | integer |
+| `todayTrafficOut` | integer |
+| `type` | string |
+| `user` | string |
+
 ### frp.ServerSettings
 
 | Поле | Тип |
@@ -1580,6 +1661,36 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerStatus
+
+| Поле | Тип |
+| --- | --- |
+| `clientList` | Массив из `frp.ServerClientStatus` |
+| `clients` | integer |
+| `clientsSupported` | boolean |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `proxyList` | Массив из `frp.ServerProxyStatus` |
+| `running` | boolean |
+| `timelineStart` | integer |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
+### frp.ServerSummary
+
+| Поле | Тип |
+| --- | --- |
+| `clients` | integer |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `running` | boolean |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
 ### frp.Settings
 
 | Поле | Тип |
@@ -1594,6 +1705,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `frpc` | `frp.BinaryView` |
 | `frps` | `frp.BinaryView` |
 | `settings` | `frp.Settings` |
+
+### frp.StatusView
+
+| Поле | Тип |
+| --- | --- |
+| `clients` | Словарь из `frp.ClientStatus` |
+| `servers` | Словарь из `frp.ServerSummary` |
 
 ### geoip.Info
 
@@ -1730,6 +1848,23 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `ignore` | string |
 | `lines` | string |
 | `source` | string |
+
+### hooktest.Result
+
+| Поле | Тип |
+| --- | --- |
+| `missingStunRules` | Массив из string |
+| `script` | `script.Trial` |
+| `vars` | Массив из `hooktest.Var` |
+| `webhook` | `webhook.Trial` |
+
+### hooktest.Var
+
+| Поле | Тип |
+| --- | --- |
+| `name` | string |
+| `sample` | boolean |
+| `value` | string |
 
 ### ipsource.Source
 
@@ -2062,6 +2197,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `title` | string |
 | `type` | string |
 
+### notify.testWebhookReq
+
+| Поле | Тип |
+| --- | --- |
+| `proxy` | string |
+| `webhook` | `webhook.Config` |
+
 ### ntfy.Server
 
 | Поле | Тип |
@@ -2285,6 +2427,18 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `targetWeb` | string |
 | `upstreamProxy` | string |
 
+### script.Trial
+
+| Поле | Тип |
+| --- | --- |
+| `durationMs` | integer |
+| `error` | string |
+| `exitCode` | integer |
+| `ok` | boolean |
+| `output` | string |
+| `timedOut` | boolean |
+| `truncated` | boolean |
+
 ### ssl.ACMEConfig
 
 | Поле | Тип |
@@ -2357,6 +2511,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `dir` | string |
 | `enable` | boolean |
 | `script` | string |
+
+### ssl.testScriptReq
+
+| Поле | Тип |
+| --- | --- |
+| `mapping` | `ssl.Mapping` |
+| `remark` | string |
 
 ### storage.Mount
 
@@ -2492,6 +2653,16 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `useGlobalWebhook` | boolean |
 | `webhook` | `webhook.Config` |
 | `webhookOnlyOnChange` | boolean |
+
+### stun.testHookReq
+
+| Поле | Тип |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+| `script` | string |
+| `target` | string |
+| `webhook` | `webhook.Config` |
 
 ### tailscale.Instance
 
@@ -2651,6 +2822,20 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `proxy` | string |
 | `successContent` | Массив из string |
 | `timeout` | integer |
+| `url` | string |
+
+### webhook.Trial
+
+| Поле | Тип |
+| --- | --- |
+| `body` | string |
+| `durationMs` | integer |
+| `error` | string |
+| `headers` | Массив из string |
+| `method` | string |
+| `ok` | boolean |
+| `response` | string |
+| `status` | integer |
 | `url` | string |
 
 ### webpage.CheckReport
@@ -3045,13 +3230,16 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `enable` | boolean |
 | `engines` | Массив из `webservice.PanelEngine` |
 | `favicon` | string |
+| `foldNet` | boolean |
 | `footer` | string |
 | `footerUrl` | string |
 | `gap` | integer |
 | `group` | string |
 | `groupCount` | boolean |
 | `hideAppName` | boolean |
+| `hideBrand` | boolean |
 | `hideFooter` | boolean |
+| `hideGo` | boolean |
 | `hideLock` | boolean |
 | `hideSkin` | boolean |
 | `homeIcon` | string |
@@ -3125,6 +3313,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `hideName` | boolean |
 | `icon` | string |
 | `lanUrl` | string |
+| `mdns` | boolean |
 | `name` | string |
 | `sameTab` | boolean |
 | `size` | string |
@@ -3319,6 +3508,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `knock` | string |
 | `knockGrant` | `webservice.KnockGrant` |
 | `knockLan` | boolean |
+| `knockLanCidrs` | Массив из string |
 | `lbPolicy` | string |
 | `listDir` | boolean |
 | `locations` | Массив из `webservice.Location` |

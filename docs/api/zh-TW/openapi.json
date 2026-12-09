@@ -849,6 +849,32 @@
         },
         "type": "object"
       },
+      "frp.ClientProxyStatus": {
+        "properties": {
+          "err": {
+            "type": "string"
+          },
+          "localAddr": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "plugin": {
+            "type": "string"
+          },
+          "remoteAddr": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "frp.ClientSettings": {
         "properties": {
           "extraConfig": {
@@ -876,6 +902,42 @@
             "type": "string"
           },
           "user": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "frp.ClientStatus": {
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "proxies": {
+            "items": {
+              "$ref": "#/components/schemas/frp.ClientProxyStatus"
+            },
+            "type": "array"
+          },
+          "running": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "frp.ConnSource": {
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "first": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "last": {
+            "format": "date-time",
             "type": "string"
           }
         },
@@ -992,6 +1054,36 @@
         },
         "type": "object"
       },
+      "frp.ProxyConnStats": {
+        "properties": {
+          "last": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastMinute": {
+            "type": "integer"
+          },
+          "minutes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "recent": {
+            "type": "integer"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/frp.ConnSource"
+            },
+            "type": "array"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "frp.Server": {
         "properties": {
           "allowPorts": {
@@ -1096,6 +1188,88 @@
         },
         "type": "object"
       },
+      "frp.ServerClientStatus": {
+        "properties": {
+          "clientId": {
+            "type": "string"
+          },
+          "clientIp": {
+            "type": "string"
+          },
+          "disconnectedAt": {
+            "type": "integer"
+          },
+          "firstConnectedAt": {
+            "type": "integer"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "lastConnectedAt": {
+            "type": "integer"
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "user": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "frp.ServerProxyStatus": {
+        "properties": {
+          "clientVersion": {
+            "type": "string"
+          },
+          "conns": {
+            "$ref": "#/components/schemas/frp.ProxyConnStats"
+          },
+          "curConns": {
+            "type": "integer"
+          },
+          "domains": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "lastCloseTime": {
+            "type": "string"
+          },
+          "lastStartTime": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "remotePort": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "todayTrafficIn": {
+            "type": "integer"
+          },
+          "todayTrafficOut": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string"
+          },
+          "user": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "frp.ServerSettings": {
         "properties": {
           "allowPorts": {
@@ -1185,6 +1359,82 @@
         },
         "type": "object"
       },
+      "frp.ServerStatus": {
+        "properties": {
+          "clientList": {
+            "items": {
+              "$ref": "#/components/schemas/frp.ServerClientStatus"
+            },
+            "type": "array"
+          },
+          "clients": {
+            "type": "integer"
+          },
+          "clientsSupported": {
+            "type": "boolean"
+          },
+          "curConns": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "proxies": {
+            "type": "integer"
+          },
+          "proxyList": {
+            "items": {
+              "$ref": "#/components/schemas/frp.ServerProxyStatus"
+            },
+            "type": "array"
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "timelineStart": {
+            "type": "integer"
+          },
+          "totalTrafficIn": {
+            "type": "integer"
+          },
+          "totalTrafficOut": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "frp.ServerSummary": {
+        "properties": {
+          "clients": {
+            "type": "integer"
+          },
+          "curConns": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "proxies": {
+            "type": "integer"
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "totalTrafficIn": {
+            "type": "integer"
+          },
+          "totalTrafficOut": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "frp.Settings": {
         "properties": {
           "frpcPath": {
@@ -1206,6 +1456,23 @@
           },
           "settings": {
             "$ref": "#/components/schemas/frp.Settings"
+          }
+        },
+        "type": "object"
+      },
+      "frp.StatusView": {
+        "properties": {
+          "clients": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/frp.ClientStatus"
+            },
+            "type": "object"
+          },
+          "servers": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/frp.ServerSummary"
+            },
+            "type": "object"
           }
         },
         "type": "object"
@@ -1512,6 +1779,43 @@
             "type": "string"
           },
           "source": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "hooktest.Result": {
+        "properties": {
+          "missingStunRules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "script": {
+            "$ref": "#/components/schemas/script.Trial"
+          },
+          "vars": {
+            "items": {
+              "$ref": "#/components/schemas/hooktest.Var"
+            },
+            "type": "array"
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/webhook.Trial"
+          }
+        },
+        "type": "object"
+      },
+      "hooktest.Var": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean"
+          },
+          "value": {
             "type": "string"
           }
         },
@@ -2312,6 +2616,17 @@
         },
         "type": "object"
       },
+      "notify.testWebhookReq": {
+        "properties": {
+          "proxy": {
+            "type": "string"
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/webhook.Config"
+          }
+        },
+        "type": "object"
+      },
       "ntfy.Server": {
         "properties": {
           "adminPassword": {
@@ -2896,6 +3211,32 @@
         },
         "type": "object"
       },
+      "script.Trial": {
+        "properties": {
+          "durationMs": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "exitCode": {
+            "type": "integer"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "output": {
+            "type": "string"
+          },
+          "timedOut": {
+            "type": "boolean"
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "ssl.ACMEConfig": {
         "properties": {
           "ca": {
@@ -3084,6 +3425,17 @@
             "type": "boolean"
           },
           "script": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ssl.testScriptReq": {
+        "properties": {
+          "mapping": {
+            "$ref": "#/components/schemas/ssl.Mapping"
+          },
+          "remark": {
             "type": "string"
           }
         },
@@ -3471,6 +3823,26 @@
           },
           "webhookOnlyOnChange": {
             "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "stun.testHookReq": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "script": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/webhook.Config"
           }
         },
         "type": "object"
@@ -3864,6 +4236,41 @@
             "type": "array"
           },
           "timeout": {
+            "type": "integer"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "webhook.Trial": {
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "durationMs": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "headers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "method": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "response": {
+            "type": "string"
+          },
+          "status": {
             "type": "integer"
           },
           "url": {
@@ -4791,6 +5198,9 @@
           "favicon": {
             "type": "string"
           },
+          "foldNet": {
+            "type": "boolean"
+          },
           "footer": {
             "type": "string"
           },
@@ -4809,7 +5219,13 @@
           "hideAppName": {
             "type": "boolean"
           },
+          "hideBrand": {
+            "type": "boolean"
+          },
           "hideFooter": {
+            "type": "boolean"
+          },
+          "hideGo": {
             "type": "boolean"
           },
           "hideLock": {
@@ -4982,6 +5398,9 @@
           },
           "lanUrl": {
             "type": "string"
+          },
+          "mdns": {
+            "type": "boolean"
           },
           "name": {
             "type": "string"
@@ -5463,6 +5882,12 @@
           },
           "knockLan": {
             "type": "boolean"
+          },
+          "knockLanCidrs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "lbPolicy": {
             "type": "string"
@@ -12577,6 +13002,73 @@
         "x-token-allowed": true
       }
     },
+    "/api/cron/test": {
+      "post": {
+        "description": "所需權限：`cron:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/cron.Task"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hooktest.Result"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "用（可以尚未儲存的）任務設定測試執行一次（不計入歷史、不重試），回傳變數取值、請求與回應或命令輸出",
+        "tags": [
+          "排程任務"
+        ],
+        "x-required-scope": "cron:write",
+        "x-token-allowed": true
+      }
+    },
     "/api/ddns/defaults": {
       "get": {
         "description": "所需權限：`ddns:read`。",
@@ -14346,6 +14838,73 @@
           }
         ],
         "summary": "立即同步一個 DDNS 任務",
+        "tags": [
+          "動態網域"
+        ],
+        "x-required-scope": "ddns:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ddns/test-webhook": {
+      "post": {
+        "description": "所需權限：`ddns:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ddns.Task"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hooktest.Result"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "用（可以尚未儲存的）任務設定測試呼叫一次 Webhook，回傳變數取值、渲染後的請求與回應",
         "tags": [
           "動態網域"
         ],
@@ -25663,6 +26222,74 @@
         "x-token-allowed": true
       }
     },
+    "/api/frp/servers/{key}/status": {
+      "get": {
+        "description": "所需權限：`frp:read`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/frp.ServerStatus"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "讀取 frps 實例的代理、用戶端與使用者連線來源",
+        "tags": [
+          "frp 內網穿透"
+        ],
+        "x-required-scope": "frp:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/frp/settings": {
       "get": {
         "description": "所需權限：`frp:read`。",
@@ -25776,6 +26403,64 @@
           "frp 內網穿透"
         ],
         "x-required-scope": "frp:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/frp/status": {
+      "get": {
+        "description": "所需權限：`frp:read`。",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/frp.StatusView"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "讀取全部已啟用實例的執行狀態（frpc 各代理狀態與 frps 概要）",
+        "tags": [
+          "frp 內網穿透"
+        ],
+        "x-required-scope": "frp:read",
         "x-token-allowed": true
       }
     },
@@ -33519,6 +34204,73 @@
           }
         ],
         "summary": "調整通知管道排序",
+        "tags": [
+          "通知中心"
+        ],
+        "x-required-scope": "notify:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/notify/channels/test-webhook": {
+      "post": {
+        "description": "所需權限：`notify:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/notify.testWebhookReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hooktest.Result"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "用（可以尚未儲存的）Webhook 渠道設定傳送一則測試通知，回傳變數取值、渲染後的請求與回應",
         "tags": [
           "通知中心"
         ],
@@ -42827,6 +43579,73 @@
         "x-token-allowed": true
       }
     },
+    "/api/ssl/test-script": {
+      "post": {
+        "description": "所需權限：`ssl:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ssl.testScriptReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hooktest.Result"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "用（可以尚未儲存的）對映設定測試執行一次憑證變化腳本，回傳變數取值、結束碼與輸出",
+        "tags": [
+          "SSL 憑證"
+        ],
+        "x-required-scope": "ssl:write",
+        "x-token-allowed": true
+      }
+    },
     "/api/status": {
       "get": {
         "description": "包含主機資源、版本與模組摘要。`build` 為建置資訊：`custom`（是否為移除了部分模組或語言的自訂建置）、`modules`（編入的模組 ID）、`absent`（沒有編入的模組）、`languages`（編入的介面語言）。`serverName` 為生效的伺服器名稱（未設定自訂名稱時為主機名稱），`customServerName` 為自訂名稱（未設定為空）。\n\n所需權限：`status:read`。",
@@ -46800,6 +47619,73 @@
         "x-token-allowed": true
       }
     },
+    "/api/stun/test-hook": {
+      "post": {
+        "description": "所需權限：`stun:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/stun.testHookReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hooktest.Result"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "用（可以尚未儲存的）設定測試呼叫一次 Webhook 或執行一次腳本，回傳變數取值、請求與回應或腳本輸出",
+        "tags": [
+          "STUN 穿透"
+        ],
+        "x-required-scope": "stun:write",
+        "x-token-allowed": true
+      }
+    },
     "/api/system/access-path": {
       "get": {
         "description": "僅登入工作階段可用。識別這次請求經過的 Gately 轉發，由外向內列在 `hops` 中：`kind` 為 `client`（訪客，`addr` 為位址）、`local`（本機的瀏覽器或 frp、Cloudflare 隧道等程式）、`gateway`（飛牛統一閘道）、`portforward`、`protoroute`、`webservice`（`rule`/`name` 為規則或監聽，`route` 為協定分流命中的路由，`site`/`siteName` 為 Web 服務站點，`listen` 為這一跳接入的本機位址，`missing` 表示設定中已找不到）與 `admin`（管理介面，`listen` 為監聽位址，`https` 表示經 HTTPS）。連接埠轉發與協定分流只在目標為本機時登記，Web 服務只在帶著後台登入 Cookie 反代到本實例管理介面時附帶簽章的路徑資訊，外部偽造無效。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
@@ -47898,7 +48784,7 @@
     },
     "/api/system/security": {
       "get": {
-        "description": "依目前設定給出 0~100 的安全評分與逐項檢查結果：`score` 為得分，`level` 為 `good`、`warn` 或 `risk`，`exposed` 表示管理端可能暴露在公網，`passwordIssue` 為 `default`（仍是預設密碼）、`weak`（強度不足）或空，`items` 為各檢查項（`id`、`status`、`points` 已扣分、`max` 滿分）：`password`、`twoFactor`、`entry`、`lockout`、`https`、`globalLimit`、`username`。管理介面據此顯示加強防護提醒。\n\n所需權限：`system:read`。",
+        "description": "依目前設定給出 0~100 的安全評分與逐項檢查結果：`score` 為得分，`level` 為 `good`、`warn` 或 `risk`，`exposed` 表示管理端可能暴露在公網，`passwordIssue` 為 `default`（仍是預設密碼）、`weak`（強度不足）或空，`items` 為各檢查項（`id`、`status`、`points` 已扣分、`max` 滿分）：`password`、`twoFactor`、`entry`、`lockout`、`https`、`globalLimit`、`username`。管理介面據此顯示加強防護提醒。`ackItems` 為管理員確認接受、不再提醒的檢查項，`acknowledged` 為 true 表示目前級別為 `warn` 且待加強項目都在其中，管理介面不再顯示加強防護提醒。\n\n所需權限：`system:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -47945,6 +48831,52 @@
         ],
         "x-required-scope": "system:read",
         "x-token-allowed": true
+      }
+    },
+    "/api/system/security/ack": {
+      "put": {
+        "description": "請求主體 `{\"acknowledged\": true}` 確認接受目前的待加強項目、不再提醒（例如管理端只在區域網路內可達），儲存在全域設定中，換瀏覽器或裝置同樣生效；只有評分級別為 `warn` 時可以忽略，`risk` 回傳 400。之後出現新的待加強項目時照常提醒，修好其中某項不會讓提醒重新出現。`{\"acknowledged\": false}` 撤銷確認、恢復提醒。回傳更新後的安全評分（同 `GET /api/system/security`）。唯讀帳號與 API 權杖不能呼叫。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "summary": "忽略或恢復加強防護提醒",
+        "tags": [
+          "系統"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/selfcheck": {

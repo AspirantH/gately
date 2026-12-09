@@ -179,6 +179,11 @@ type Panel struct {
 	ShowLang bool `json:"showLang"`
 	// HideSkin 为不显示右上角的换肤按钮，默认显示；不显示时页面固定用面板设置的皮肤与亮暗模式，访客此前保存的选择不再生效
 	HideSkin bool `json:"hideSkin"`
+	// HideBrand 为默认隐藏页头的标题与图标（搜索框随之靠左），HideGo 为默认隐藏搜索框右侧的搜索按钮（回车搜索），
+	// FoldNet 为默认收起内外网切换（只显示当前网络，悬停或点击展开）；都是页面的默认外观，访客可在页面设置中各自修改
+	HideBrand bool `json:"hideBrand"`
+	HideGo    bool `json:"hideGo"`
+	FoldNet   bool `json:"foldNet"`
 	// LANCIDRs 为额外视为内网的访客地址（IP 或 CIDR）。回环、私有地址（10/8、172.16/12、192.168/16、fc00::/7）
 	// 与链路本地地址始终视为内网；经 Tailscale、ZeroTier 等组网访问时可在这里加上对应网段
 	LANCIDRs []string `json:"lanCidrs"`
@@ -220,6 +225,9 @@ type PanelLink struct {
 	AuthOnly bool `json:"authOnly"`
 	// Hide 为 true 时不在页面中显示
 	Hide bool `json:"hide"`
+	// MDNS 为 true 时在局域网中广播该链接（mDNS / Bonjour，显示名称为链接名称），地址取内网地址，没有时取地址，
+	// 不能含变量；登录后可见的链接不广播。见 panel_mdns.go
+	MDNS bool `json:"mdns"`
 }
 
 // PanelAlt 是链接的一个其他访问方式。
@@ -746,6 +754,11 @@ func (l *PanelLink) validate() (int, error) {
 	if l.Color != "" && !panelColorRe.MatchString(l.Color) {
 		return 0, errors.New("颜色需为 #rrggbb 格式")
 	}
+	if l.MDNS {
+		if _, err := l.mdnsService(); err != nil {
+			return 0, err
+		}
+	}
 	return validatePanelIcon(l.Icon)
 }
 
@@ -884,7 +897,7 @@ func linkAddress(u *url.URL) string {
 // 未登录时“登录后可见”的链接不进入页面，只统计被隐藏的个数。
 func (p *compiledPanel) view(q redirectRequest, lan, forced, preview, authed bool) webpage.PanelView {
 	v := webpage.PanelView{Title: p.Title, Subtitle: p.Subtitle, Theme: p.Theme, Skin: p.Skin, LAN: lan, Forced: forced, Preview: preview, BgDim: p.BgDim, BgBlur: p.BgBlur,
-		Layout:     webpage.PanelLayout{Style: p.CardStyle, IconSize: p.IconSize, Columns: p.Columns, MobileColumns: p.MobileColumns, Gap: p.Gap, MaxWidth: p.MaxWidth, HideAppName: p.HideAppName},
+		Layout:     webpage.PanelLayout{Style: p.CardStyle, IconSize: p.IconSize, Columns: p.Columns, MobileColumns: p.MobileColumns, Gap: p.Gap, MaxWidth: p.MaxWidth, HideAppName: p.HideAppName, HideBrand: p.HideBrand, HideGo: p.HideGo, FoldNet: p.FoldNet},
 		GroupCount: p.GroupCount, AltBadge: p.AltBadge, AltDirect: p.AltClick == PanelAltClickDirect, ShowLang: p.ShowLang, HideSkin: p.HideSkin}
 	// 未登录时跳过“登录后可见”的引擎；默认选项按保留下来的引擎重新定位，默认引擎被隐藏时回到本站（0）
 	for i, e := range p.Engines {

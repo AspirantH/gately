@@ -135,6 +135,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/ddns/providers` | `ddns:read` | List supported DNS providers and their required parameters |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | List network interfaces and addresses on this machine |
 | POST | `/api/ddns/iptest` | `ddns:write` | Test public IP lookup |
+| POST | `/api/ddns/test-webhook` | `ddns:write` | Call the webhook once with a (possibly unsaved) task configuration; returns the variable values, the rendered request and the response |
 | GET | `/api/ddns/defaults` | `ddns:read` | Read DDNS defaults |
 | GET | `/api/ddns/settings` | `ddns:read` | Read DDNS global settings |
 | PUT | `/api/ddns/settings` | `ddns:write` | Save DDNS global settings |
@@ -161,6 +162,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/stun/netinterfaces` | `stun:read` | List network interfaces and addresses on this machine |
 | GET | `/api/stun/settings` | `stun:read` | Read STUN global settings |
 | PUT | `/api/stun/settings` | `stun:write` | Save STUN global settings |
+| POST | `/api/stun/test-hook` | `stun:write` | Call the webhook or run the script once with a (possibly unsaved) configuration; returns the variable values and the request and response or the script output |
 
 ## Tailscale networking
 
@@ -302,6 +304,8 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | PUT | `/api/frp/proxies-group` | `frp:write` | Set group in bulk: frp proxies |
 | GET | `/api/frp/proxies/{key}/secrets` | `frp:write` | View secrets in plain text |
 | POST | `/api/frp/import` | `frp:write` | Import an existing frpc / frps configuration (legacy ini and new toml are supported); preview only when apply is false |
+| GET | `/api/frp/status` | `frp:read` | Read the status of all enabled instances (frpc proxy status and frps summary) |
+| GET | `/api/frp/servers/{key}/status` | `frp:read` | Read the proxies, clients and connection sources of an frps instance |
 | GET | `/api/frp/install` | `frp:read` | View the install info and progress of a managed program |
 | POST | `/api/frp/install` | `frp:write` | Install or update a managed program online |
 | POST | `/api/frp/install/check` | `frp:write` | Check a managed program for updates |
@@ -368,6 +372,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | POST | `/api/ssl/certs/{key}/renew` | `ssl:write` | Issue or renew a certificate immediately |
 | GET | `/api/ssl/certs/{key}/download` | `ssl:write` | Download certificate and private key |
 | POST | `/api/ssl/certs/{key}/deploy` | `ssl:write` | Deploy a certificate now |
+| POST | `/api/ssl/test-script` | `ssl:write` | Run the certificate change script once with (possibly unsaved) mapping settings; returns the variable values, exit code and output |
 | GET | `/api/ssl/deploy-targets` | `ssl:read` | List available deployment targets |
 | GET | `/api/ssl/fnos-certs` | `ssl:read` | List fnOS system certificates |
 | GET | `/api/ssl/providers` | `ssl:read` | List supported DNS validation providers |
@@ -659,6 +664,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | POST | `/api/cron/tasks-delete` | `cron:write` | Delete in bulk: Scheduled task |
 | PUT | `/api/cron/tasks-group` | `cron:write` | Set group in bulk: Scheduled task |
 | POST | `/api/cron/tasks/{key}/run` | `cron:write` | Run a scheduled task immediately |
+| POST | `/api/cron/test` | `cron:write` | Run a (possibly unsaved) task once as a test (not recorded in history, no retries); returns the variable values and the request and response or the command output |
 | POST | `/api/cron/parse` | `cron:write` | Parse and preview a Cron expression |
 
 ## Docker management
@@ -886,6 +892,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/notify/event-types` | `notify:read` | Event types that can be subscribed to |
 | GET | `/api/notify/history` | `notify:read` | Recent delivery records |
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | Send a test notification to a channel |
+| POST | `/api/notify/channels/test-webhook` | `notify:write` | Send a test notification with a (possibly unsaved) webhook channel configuration; returns the variable values, the rendered request and the response |
 | GET | `/api/notify/pending` | `notify:read` | Pending notifications |
 | DELETE | `/api/notify/pending` | `notify:write` | Clear pending notifications |
 
@@ -994,6 +1001,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/status` | `status:read` | View system and module status |
 | PUT | `/api/system/server-name` | Login sessions only | Set the server name |
 | GET | `/api/system/security` | `system:read` | Get the console security score |
+| PUT | `/api/system/security/ack` | Login sessions only | Ignore or restore hardening reminders |
 | GET | `/api/logs` | `logs:read` | View system logs |
 | GET | `/api/logs/sources` | `logs:read` | List all sources of system logs |
 | GET | `/api/logs/export` | `logs:read` | Export system logs |
@@ -1459,6 +1467,18 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `httpsPort` | integer |
 | `subdomainHost` | string |
 
+### frp.ClientProxyStatus
+
+| Field | Type |
+| --- | --- |
+| `err` | string |
+| `localAddr` | string |
+| `name` | string |
+| `plugin` | string |
+| `remoteAddr` | string |
+| `status` | string |
+| `type` | string |
+
 ### frp.ClientSettings
 
 | Field | Type |
@@ -1472,6 +1492,23 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `serverPort` | integer |
 | `token` | string |
 | `user` | string |
+
+### frp.ClientStatus
+
+| Field | Type |
+| --- | --- |
+| `error` | string |
+| `proxies` | Array of `frp.ClientProxyStatus` |
+| `running` | boolean |
+
+### frp.ConnSource
+
+| Field | Type |
+| --- | --- |
+| `count` | integer |
+| `first` | Time (RFC 3339) |
+| `ip` | string |
+| `last` | Time (RFC 3339) |
 
 ### frp.ImportRequest
 
@@ -1517,6 +1554,17 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `useCompression` | boolean |
 | `useEncryption` | boolean |
 
+### frp.ProxyConnStats
+
+| Field | Type |
+| --- | --- |
+| `last` | Time (RFC 3339) |
+| `lastMinute` | integer |
+| `minutes` | Array of integer |
+| `recent` | integer |
+| `sources` | Array of `frp.ConnSource` |
+| `total` | integer |
+
 ### frp.Server
 
 | Field | Type |
@@ -1551,6 +1599,39 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerClientStatus
+
+| Field | Type |
+| --- | --- |
+| `clientId` | string |
+| `clientIp` | string |
+| `disconnectedAt` | integer |
+| `firstConnectedAt` | integer |
+| `hostname` | string |
+| `lastConnectedAt` | integer |
+| `online` | boolean |
+| `runId` | string |
+| `user` | string |
+| `version` | string |
+
+### frp.ServerProxyStatus
+
+| Field | Type |
+| --- | --- |
+| `clientVersion` | string |
+| `conns` | `frp.ProxyConnStats` |
+| `curConns` | integer |
+| `domains` | Array of string |
+| `lastCloseTime` | string |
+| `lastStartTime` | string |
+| `name` | string |
+| `remotePort` | integer |
+| `status` | string |
+| `todayTrafficIn` | integer |
+| `todayTrafficOut` | integer |
+| `type` | string |
+| `user` | string |
+
 ### frp.ServerSettings
 
 | Field | Type |
@@ -1580,6 +1661,36 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerStatus
+
+| Field | Type |
+| --- | --- |
+| `clientList` | Array of `frp.ServerClientStatus` |
+| `clients` | integer |
+| `clientsSupported` | boolean |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `proxyList` | Array of `frp.ServerProxyStatus` |
+| `running` | boolean |
+| `timelineStart` | integer |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
+### frp.ServerSummary
+
+| Field | Type |
+| --- | --- |
+| `clients` | integer |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `running` | boolean |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
 ### frp.Settings
 
 | Field | Type |
@@ -1594,6 +1705,13 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `frpc` | `frp.BinaryView` |
 | `frps` | `frp.BinaryView` |
 | `settings` | `frp.Settings` |
+
+### frp.StatusView
+
+| Field | Type |
+| --- | --- |
+| `clients` | Map of `frp.ClientStatus` |
+| `servers` | Map of `frp.ServerSummary` |
 
 ### geoip.Info
 
@@ -1730,6 +1848,23 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `ignore` | string |
 | `lines` | string |
 | `source` | string |
+
+### hooktest.Result
+
+| Field | Type |
+| --- | --- |
+| `missingStunRules` | Array of string |
+| `script` | `script.Trial` |
+| `vars` | Array of `hooktest.Var` |
+| `webhook` | `webhook.Trial` |
+
+### hooktest.Var
+
+| Field | Type |
+| --- | --- |
+| `name` | string |
+| `sample` | boolean |
+| `value` | string |
 
 ### ipsource.Source
 
@@ -2062,6 +2197,13 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `title` | string |
 | `type` | string |
 
+### notify.testWebhookReq
+
+| Field | Type |
+| --- | --- |
+| `proxy` | string |
+| `webhook` | `webhook.Config` |
+
 ### ntfy.Server
 
 | Field | Type |
@@ -2285,6 +2427,18 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `targetWeb` | string |
 | `upstreamProxy` | string |
 
+### script.Trial
+
+| Field | Type |
+| --- | --- |
+| `durationMs` | integer |
+| `error` | string |
+| `exitCode` | integer |
+| `ok` | boolean |
+| `output` | string |
+| `timedOut` | boolean |
+| `truncated` | boolean |
+
 ### ssl.ACMEConfig
 
 | Field | Type |
@@ -2357,6 +2511,13 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `dir` | string |
 | `enable` | boolean |
 | `script` | string |
+
+### ssl.testScriptReq
+
+| Field | Type |
+| --- | --- |
+| `mapping` | `ssl.Mapping` |
+| `remark` | string |
 
 ### storage.Mount
 
@@ -2492,6 +2653,16 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `useGlobalWebhook` | boolean |
 | `webhook` | `webhook.Config` |
 | `webhookOnlyOnChange` | boolean |
+
+### stun.testHookReq
+
+| Field | Type |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+| `script` | string |
+| `target` | string |
+| `webhook` | `webhook.Config` |
 
 ### tailscale.Instance
 
@@ -2651,6 +2822,20 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `proxy` | string |
 | `successContent` | Array of string |
 | `timeout` | integer |
+| `url` | string |
+
+### webhook.Trial
+
+| Field | Type |
+| --- | --- |
+| `body` | string |
+| `durationMs` | integer |
+| `error` | string |
+| `headers` | Array of string |
+| `method` | string |
+| `ok` | boolean |
+| `response` | string |
+| `status` | integer |
 | `url` | string |
 
 ### webpage.CheckReport
@@ -3045,13 +3230,16 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `enable` | boolean |
 | `engines` | Array of `webservice.PanelEngine` |
 | `favicon` | string |
+| `foldNet` | boolean |
 | `footer` | string |
 | `footerUrl` | string |
 | `gap` | integer |
 | `group` | string |
 | `groupCount` | boolean |
 | `hideAppName` | boolean |
+| `hideBrand` | boolean |
 | `hideFooter` | boolean |
+| `hideGo` | boolean |
 | `hideLock` | boolean |
 | `hideSkin` | boolean |
 | `homeIcon` | string |
@@ -3125,6 +3313,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `hideName` | boolean |
 | `icon` | string |
 | `lanUrl` | string |
+| `mdns` | boolean |
 | `name` | string |
 | `sameTab` | boolean |
 | `size` | string |
@@ -3319,6 +3508,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `knock` | string |
 | `knockGrant` | `webservice.KnockGrant` |
 | `knockLan` | boolean |
+| `knockLanCidrs` | Array of string |
 | `lbPolicy` | string |
 | `listDir` | boolean |
 | `locations` | Array of `webservice.Location` |

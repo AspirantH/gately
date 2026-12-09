@@ -135,6 +135,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/ddns/providers` | `ddns:read` | Lister les fournisseurs DNS pris en charge et leurs paramètres requis |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | Lister les cartes réseau de cette machine et leurs adresses |
 | POST | `/api/ddns/iptest` | `ddns:write` | Tester l'obtention de l'IP publique |
+| POST | `/api/ddns/test-webhook` | `ddns:write` | Appelle une fois le webhook avec la configuration (éventuellement non enregistrée) de la tâche ; renvoie les valeurs des variables, la requête générée et la réponse |
 | GET | `/api/ddns/defaults` | `ddns:read` | Lire les valeurs par défaut DDNS |
 | GET | `/api/ddns/settings` | `ddns:read` | Lire les paramètres globaux DDNS |
 | PUT | `/api/ddns/settings` | `ddns:write` | Enregistrer les paramètres globaux DDNS |
@@ -161,6 +162,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/stun/netinterfaces` | `stun:read` | Lister les cartes réseau de cette machine et leurs adresses |
 | GET | `/api/stun/settings` | `stun:read` | Lire les paramètres globaux STUN |
 | PUT | `/api/stun/settings` | `stun:write` | Enregistrer les paramètres globaux STUN |
+| POST | `/api/stun/test-hook` | `stun:write` | Appelle une fois le webhook ou exécute une fois le script avec une configuration (éventuellement non enregistrée) ; renvoie les valeurs des variables et la requête et la réponse ou la sortie du script |
 
 ## Réseau Tailscale
 
@@ -302,6 +304,8 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | PUT | `/api/frp/proxies-group` | `frp:write` | Définir le groupe de plusieurs éléments : proxys frp |
 | GET | `/api/frp/proxies/{key}/secrets` | `frp:write` | Afficher les secrets en clair |
 | POST | `/api/frp/import` | `frp:write` | Importer une configuration frpc / frps existante (anciens ini et nouveaux toml pris en charge) ; aperçu uniquement si apply vaut false |
+| GET | `/api/frp/status` | `frp:read` | Lire l’état de toutes les instances activées (état des proxys frpc et résumé frps) |
+| GET | `/api/frp/servers/{key}/status` | `frp:read` | Lire les proxys, clients et sources de connexion d’une instance frps |
 | GET | `/api/frp/install` | `frp:read` | Voir les informations d'installation et la progression d'un programme géré |
 | POST | `/api/frp/install` | `frp:write` | Installer ou mettre à jour en ligne un programme géré |
 | POST | `/api/frp/install/check` | `frp:write` | Vérifier les mises à jour d'un programme géré |
@@ -368,6 +372,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | POST | `/api/ssl/certs/{key}/renew` | `ssl:write` | Émettre ou renouveler un certificat immédiatement |
 | GET | `/api/ssl/certs/{key}/download` | `ssl:write` | Télécharger le certificat et la clé privée |
 | POST | `/api/ssl/certs/{key}/deploy` | `ssl:write` | Déployer un certificat maintenant |
+| POST | `/api/ssl/test-script` | `ssl:write` | Exécute une fois le script de changement de certificat avec les paramètres de copie (éventuellement non enregistrés) ; renvoie les valeurs des variables, le code de sortie et la sortie |
 | GET | `/api/ssl/deploy-targets` | `ssl:read` | Lister les cibles de déploiement disponibles |
 | GET | `/api/ssl/fnos-certs` | `ssl:read` | Lister les certificats système de fnOS |
 | GET | `/api/ssl/providers` | `ssl:read` | Lister les fournisseurs de validation DNS pris en charge |
@@ -659,6 +664,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | POST | `/api/cron/tasks-delete` | `cron:write` | Supprimer en lot : Tâche planifiée |
 | PUT | `/api/cron/tasks-group` | `cron:write` | Définir le groupe de plusieurs éléments : Tâche planifiée |
 | POST | `/api/cron/tasks/{key}/run` | `cron:write` | Exécuter immédiatement une tâche planifiée |
+| POST | `/api/cron/test` | `cron:write` | Exécute une fois à titre de test une tâche (éventuellement non enregistrée), sans historique ni nouvelle tentative ; renvoie les valeurs des variables et la requête et la réponse ou la sortie de la commande |
 | POST | `/api/cron/parse` | `cron:write` | Analyser et prévisualiser une expression Cron |
 
 ## Gestion Docker
@@ -886,6 +892,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/notify/event-types` | `notify:read` | Types d'événements auxquels s'abonner |
 | GET | `/api/notify/history` | `notify:read` | Dernières livraisons |
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | Envoyer une notification de test au canal |
+| POST | `/api/notify/channels/test-webhook` | `notify:write` | Envoie une notification de test avec la configuration (éventuellement non enregistrée) d'un canal webhook ; renvoie les valeurs des variables, la requête générée et la réponse |
 | GET | `/api/notify/pending` | `notify:read` | Notifications en attente |
 | DELETE | `/api/notify/pending` | `notify:write` | Vider les notifications en attente |
 
@@ -994,6 +1001,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/status` | `status:read` | Consulter l'état du système et des modules |
 | PUT | `/api/system/server-name` | Session connectée uniquement | Définir le nom du serveur |
 | GET | `/api/system/security` | `system:read` | Consulter le score de sécurité de l'interface d'administration |
+| PUT | `/api/system/security/ack` | Session connectée uniquement | Ignorer ou rétablir les rappels de renforcement |
 | GET | `/api/logs` | `logs:read` | Consulter les journaux système |
 | GET | `/api/logs/sources` | `logs:read` | Lister toutes les sources des journaux système |
 | GET | `/api/logs/export` | `logs:read` | Exporter les journaux système |
@@ -1459,6 +1467,18 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `httpsPort` | integer |
 | `subdomainHost` | string |
 
+### frp.ClientProxyStatus
+
+| Champ | Type |
+| --- | --- |
+| `err` | string |
+| `localAddr` | string |
+| `name` | string |
+| `plugin` | string |
+| `remoteAddr` | string |
+| `status` | string |
+| `type` | string |
+
 ### frp.ClientSettings
 
 | Champ | Type |
@@ -1472,6 +1492,23 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `serverPort` | integer |
 | `token` | string |
 | `user` | string |
+
+### frp.ClientStatus
+
+| Champ | Type |
+| --- | --- |
+| `error` | string |
+| `proxies` | Tableau de `frp.ClientProxyStatus` |
+| `running` | boolean |
+
+### frp.ConnSource
+
+| Champ | Type |
+| --- | --- |
+| `count` | integer |
+| `first` | Heure (RFC 3339) |
+| `ip` | string |
+| `last` | Heure (RFC 3339) |
 
 ### frp.ImportRequest
 
@@ -1517,6 +1554,17 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `useCompression` | boolean |
 | `useEncryption` | boolean |
 
+### frp.ProxyConnStats
+
+| Champ | Type |
+| --- | --- |
+| `last` | Heure (RFC 3339) |
+| `lastMinute` | integer |
+| `minutes` | Tableau de integer |
+| `recent` | integer |
+| `sources` | Tableau de `frp.ConnSource` |
+| `total` | integer |
+
 ### frp.Server
 
 | Champ | Type |
@@ -1551,6 +1599,39 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerClientStatus
+
+| Champ | Type |
+| --- | --- |
+| `clientId` | string |
+| `clientIp` | string |
+| `disconnectedAt` | integer |
+| `firstConnectedAt` | integer |
+| `hostname` | string |
+| `lastConnectedAt` | integer |
+| `online` | boolean |
+| `runId` | string |
+| `user` | string |
+| `version` | string |
+
+### frp.ServerProxyStatus
+
+| Champ | Type |
+| --- | --- |
+| `clientVersion` | string |
+| `conns` | `frp.ProxyConnStats` |
+| `curConns` | integer |
+| `domains` | Tableau de string |
+| `lastCloseTime` | string |
+| `lastStartTime` | string |
+| `name` | string |
+| `remotePort` | integer |
+| `status` | string |
+| `todayTrafficIn` | integer |
+| `todayTrafficOut` | integer |
+| `type` | string |
+| `user` | string |
+
 ### frp.ServerSettings
 
 | Champ | Type |
@@ -1580,6 +1661,36 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerStatus
+
+| Champ | Type |
+| --- | --- |
+| `clientList` | Tableau de `frp.ServerClientStatus` |
+| `clients` | integer |
+| `clientsSupported` | boolean |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `proxyList` | Tableau de `frp.ServerProxyStatus` |
+| `running` | boolean |
+| `timelineStart` | integer |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
+### frp.ServerSummary
+
+| Champ | Type |
+| --- | --- |
+| `clients` | integer |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `running` | boolean |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
 ### frp.Settings
 
 | Champ | Type |
@@ -1594,6 +1705,13 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `frpc` | `frp.BinaryView` |
 | `frps` | `frp.BinaryView` |
 | `settings` | `frp.Settings` |
+
+### frp.StatusView
+
+| Champ | Type |
+| --- | --- |
+| `clients` | Table de correspondance de `frp.ClientStatus` |
+| `servers` | Table de correspondance de `frp.ServerSummary` |
 
 ### geoip.Info
 
@@ -1730,6 +1848,23 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `ignore` | string |
 | `lines` | string |
 | `source` | string |
+
+### hooktest.Result
+
+| Champ | Type |
+| --- | --- |
+| `missingStunRules` | Tableau de string |
+| `script` | `script.Trial` |
+| `vars` | Tableau de `hooktest.Var` |
+| `webhook` | `webhook.Trial` |
+
+### hooktest.Var
+
+| Champ | Type |
+| --- | --- |
+| `name` | string |
+| `sample` | boolean |
+| `value` | string |
 
 ### ipsource.Source
 
@@ -2062,6 +2197,13 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `title` | string |
 | `type` | string |
 
+### notify.testWebhookReq
+
+| Champ | Type |
+| --- | --- |
+| `proxy` | string |
+| `webhook` | `webhook.Config` |
+
 ### ntfy.Server
 
 | Champ | Type |
@@ -2285,6 +2427,18 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `targetWeb` | string |
 | `upstreamProxy` | string |
 
+### script.Trial
+
+| Champ | Type |
+| --- | --- |
+| `durationMs` | integer |
+| `error` | string |
+| `exitCode` | integer |
+| `ok` | boolean |
+| `output` | string |
+| `timedOut` | boolean |
+| `truncated` | boolean |
+
 ### ssl.ACMEConfig
 
 | Champ | Type |
@@ -2357,6 +2511,13 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `dir` | string |
 | `enable` | boolean |
 | `script` | string |
+
+### ssl.testScriptReq
+
+| Champ | Type |
+| --- | --- |
+| `mapping` | `ssl.Mapping` |
+| `remark` | string |
 
 ### storage.Mount
 
@@ -2492,6 +2653,16 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `useGlobalWebhook` | boolean |
 | `webhook` | `webhook.Config` |
 | `webhookOnlyOnChange` | boolean |
+
+### stun.testHookReq
+
+| Champ | Type |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+| `script` | string |
+| `target` | string |
+| `webhook` | `webhook.Config` |
 
 ### tailscale.Instance
 
@@ -2651,6 +2822,20 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `proxy` | string |
 | `successContent` | Tableau de string |
 | `timeout` | integer |
+| `url` | string |
+
+### webhook.Trial
+
+| Champ | Type |
+| --- | --- |
+| `body` | string |
+| `durationMs` | integer |
+| `error` | string |
+| `headers` | Tableau de string |
+| `method` | string |
+| `ok` | boolean |
+| `response` | string |
+| `status` | integer |
 | `url` | string |
 
 ### webpage.CheckReport
@@ -3045,13 +3230,16 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `enable` | boolean |
 | `engines` | Tableau de `webservice.PanelEngine` |
 | `favicon` | string |
+| `foldNet` | boolean |
 | `footer` | string |
 | `footerUrl` | string |
 | `gap` | integer |
 | `group` | string |
 | `groupCount` | boolean |
 | `hideAppName` | boolean |
+| `hideBrand` | boolean |
 | `hideFooter` | boolean |
+| `hideGo` | boolean |
 | `hideLock` | boolean |
 | `hideSkin` | boolean |
 | `homeIcon` | string |
@@ -3125,6 +3313,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `hideName` | boolean |
 | `icon` | string |
 | `lanUrl` | string |
+| `mdns` | boolean |
 | `name` | string |
 | `sameTab` | boolean |
 | `size` | string |
@@ -3319,6 +3508,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `knock` | string |
 | `knockGrant` | `webservice.KnockGrant` |
 | `knockLan` | boolean |
+| `knockLanCidrs` | Tableau de string |
 | `lbPolicy` | string |
 | `listDir` | boolean |
 | `locations` | Tableau de `webservice.Location` |

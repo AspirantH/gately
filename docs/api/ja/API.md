@@ -135,6 +135,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/ddns/providers` | `ddns:read` | 対応する DNS プロバイダーと必要なパラメーターを一覧表示 |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | ローカルのネットワークインターフェースとアドレスを一覧表示 |
 | POST | `/api/ddns/iptest` | `ddns:write` | パブリック IP の取得をテスト |
+| POST | `/api/ddns/test-webhook` | `ddns:write` | （未保存でもよい）タスク設定で Webhook を 1 回テスト呼び出しし、変数の値・展開後のリクエスト・レスポンスを返す |
 | GET | `/api/ddns/defaults` | `ddns:read` | DDNS の既定値を読み取り |
 | GET | `/api/ddns/settings` | `ddns:read` | DDNS のグローバル設定を読み取り |
 | PUT | `/api/ddns/settings` | `ddns:write` | DDNS のグローバル設定を保存 |
@@ -161,6 +162,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/stun/netinterfaces` | `stun:read` | ローカルのネットワークインターフェースとアドレスを一覧表示 |
 | GET | `/api/stun/settings` | `stun:read` | STUN のグローバル設定を読み取り |
 | PUT | `/api/stun/settings` | `stun:write` | STUN のグローバル設定を保存 |
+| POST | `/api/stun/test-hook` | `stun:write` | （未保存でもよい）設定で Webhook を 1 回呼び出すかスクリプトを 1 回実行し、変数の値とリクエスト・レスポンスまたはスクリプト出力を返す |
 
 ## Tailscale ネットワーク
 
@@ -302,6 +304,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/frp/proxies-group` | `frp:write` | frp プロキシ のグループを一括設定 |
 | GET | `/api/frp/proxies/{key}/secrets` | `frp:write` | シークレットを平文で表示 |
 | POST | `/api/frp/import` | `frp:write` | 既存の frpc / frps 設定をインポート（旧形式 ini と新形式 toml に対応）。apply が false の場合はプレビューのみ |
+| GET | `/api/frp/status` | `frp:read` | 有効なすべてのインスタンスの稼働状況を取得（frpc の各プロキシの状態と frps の概要） |
+| GET | `/api/frp/servers/{key}/status` | `frp:read` | frps インスタンスのプロキシ、クライアント、接続元を取得 |
 | GET | `/api/frp/install` | `frp:read` | 管理プログラムのインストール情報と進捗を表示 |
 | POST | `/api/frp/install` | `frp:write` | 管理プログラムをオンラインでインストールまたは更新 |
 | POST | `/api/frp/install/check` | `frp:write` | 管理プログラムの更新を確認 |
@@ -368,6 +372,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/ssl/certs/{key}/renew` | `ssl:write` | 証明書を即時発行または更新 |
 | GET | `/api/ssl/certs/{key}/download` | `ssl:write` | 証明書と秘密鍵をダウンロード |
 | POST | `/api/ssl/certs/{key}/deploy` | `ssl:write` | 証明書を今すぐデプロイ |
+| POST | `/api/ssl/test-script` | `ssl:write` | （未保存でもよい）マッピング設定で証明書変更スクリプトを 1 回テスト実行し、変数の値・終了コード・出力を返す |
 | GET | `/api/ssl/deploy-targets` | `ssl:read` | 選択できるデプロイ先を一覧表示 |
 | GET | `/api/ssl/fnos-certs` | `ssl:read` | fnOS のシステム証明書を一覧表示 |
 | GET | `/api/ssl/providers` | `ssl:read` | 対応する DNS 検証プロバイダーを一覧表示 |
@@ -659,6 +664,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/cron/tasks-delete` | `cron:write` | スケジュールタスク の一括削除 |
 | PUT | `/api/cron/tasks-group` | `cron:write` | スケジュールタスク のグループを一括設定 |
 | POST | `/api/cron/tasks/{key}/run` | `cron:write` | スケジュールタスクを即時実行 |
+| POST | `/api/cron/test` | `cron:write` | （未保存でもよい）タスク設定で 1 回テスト実行し（履歴に記録せず再試行もしない）、変数の値とリクエスト・レスポンスまたはコマンド出力を返す |
 | POST | `/api/cron/parse` | `cron:write` | Cron 式を解析してプレビュー |
 
 ## Docker 管理
@@ -886,6 +892,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/notify/event-types` | `notify:read` | 購読可能なイベントタイプ |
 | GET | `/api/notify/history` | `notify:read` | 最近の配信履歴 |
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | チャネルにテスト通知を送信 |
+| POST | `/api/notify/channels/test-webhook` | `notify:write` | （未保存でもよい）Webhook チャネル設定でテスト通知を 1 件送信し、変数の値・展開後のリクエスト・レスポンスを返す |
 | GET | `/api/notify/pending` | `notify:read` | 再送待ちの通知 |
 | DELETE | `/api/notify/pending` | `notify:write` | 再送待ちの通知をクリア |
 
@@ -994,6 +1001,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/status` | `status:read` | システムと各モジュールの状態を表示 |
 | PUT | `/api/system/server-name` | ログインセッションのみ | サーバー名を設定 |
 | GET | `/api/system/security` | `system:read` | 管理画面のセキュリティスコアを確認する |
+| PUT | `/api/system/security/ack` | ログインセッションのみ | 強化の通知を無視または再開 |
 | GET | `/api/logs` | `logs:read` | システムログを表示 |
 | GET | `/api/logs/sources` | `logs:read` | システムログのすべてのソースを一覧表示 |
 | GET | `/api/logs/export` | `logs:read` | システムログをエクスポート |
@@ -1459,6 +1467,18 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `httpsPort` | integer |
 | `subdomainHost` | string |
 
+### frp.ClientProxyStatus
+
+| フィールド | 型 |
+| --- | --- |
+| `err` | string |
+| `localAddr` | string |
+| `name` | string |
+| `plugin` | string |
+| `remoteAddr` | string |
+| `status` | string |
+| `type` | string |
+
 ### frp.ClientSettings
 
 | フィールド | 型 |
@@ -1472,6 +1492,23 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `serverPort` | integer |
 | `token` | string |
 | `user` | string |
+
+### frp.ClientStatus
+
+| フィールド | 型 |
+| --- | --- |
+| `error` | string |
+| `proxies` | 配列 of `frp.ClientProxyStatus` |
+| `running` | boolean |
+
+### frp.ConnSource
+
+| フィールド | 型 |
+| --- | --- |
+| `count` | integer |
+| `first` | 時刻 (RFC 3339) |
+| `ip` | string |
+| `last` | 時刻 (RFC 3339) |
 
 ### frp.ImportRequest
 
@@ -1517,6 +1554,17 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `useCompression` | boolean |
 | `useEncryption` | boolean |
 
+### frp.ProxyConnStats
+
+| フィールド | 型 |
+| --- | --- |
+| `last` | 時刻 (RFC 3339) |
+| `lastMinute` | integer |
+| `minutes` | 配列 of integer |
+| `recent` | integer |
+| `sources` | 配列 of `frp.ConnSource` |
+| `total` | integer |
+
 ### frp.Server
 
 | フィールド | 型 |
@@ -1551,6 +1599,39 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerClientStatus
+
+| フィールド | 型 |
+| --- | --- |
+| `clientId` | string |
+| `clientIp` | string |
+| `disconnectedAt` | integer |
+| `firstConnectedAt` | integer |
+| `hostname` | string |
+| `lastConnectedAt` | integer |
+| `online` | boolean |
+| `runId` | string |
+| `user` | string |
+| `version` | string |
+
+### frp.ServerProxyStatus
+
+| フィールド | 型 |
+| --- | --- |
+| `clientVersion` | string |
+| `conns` | `frp.ProxyConnStats` |
+| `curConns` | integer |
+| `domains` | 配列 of string |
+| `lastCloseTime` | string |
+| `lastStartTime` | string |
+| `name` | string |
+| `remotePort` | integer |
+| `status` | string |
+| `todayTrafficIn` | integer |
+| `todayTrafficOut` | integer |
+| `type` | string |
+| `user` | string |
+
 ### frp.ServerSettings
 
 | フィールド | 型 |
@@ -1580,6 +1661,36 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerStatus
+
+| フィールド | 型 |
+| --- | --- |
+| `clientList` | 配列 of `frp.ServerClientStatus` |
+| `clients` | integer |
+| `clientsSupported` | boolean |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `proxyList` | 配列 of `frp.ServerProxyStatus` |
+| `running` | boolean |
+| `timelineStart` | integer |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
+### frp.ServerSummary
+
+| フィールド | 型 |
+| --- | --- |
+| `clients` | integer |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `running` | boolean |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
 ### frp.Settings
 
 | フィールド | 型 |
@@ -1594,6 +1705,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `frpc` | `frp.BinaryView` |
 | `frps` | `frp.BinaryView` |
 | `settings` | `frp.Settings` |
+
+### frp.StatusView
+
+| フィールド | 型 |
+| --- | --- |
+| `clients` | マップ of `frp.ClientStatus` |
+| `servers` | マップ of `frp.ServerSummary` |
 
 ### geoip.Info
 
@@ -1730,6 +1848,23 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `ignore` | string |
 | `lines` | string |
 | `source` | string |
+
+### hooktest.Result
+
+| フィールド | 型 |
+| --- | --- |
+| `missingStunRules` | 配列 of string |
+| `script` | `script.Trial` |
+| `vars` | 配列 of `hooktest.Var` |
+| `webhook` | `webhook.Trial` |
+
+### hooktest.Var
+
+| フィールド | 型 |
+| --- | --- |
+| `name` | string |
+| `sample` | boolean |
+| `value` | string |
 
 ### ipsource.Source
 
@@ -2062,6 +2197,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `title` | string |
 | `type` | string |
 
+### notify.testWebhookReq
+
+| フィールド | 型 |
+| --- | --- |
+| `proxy` | string |
+| `webhook` | `webhook.Config` |
+
 ### ntfy.Server
 
 | フィールド | 型 |
@@ -2285,6 +2427,18 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `targetWeb` | string |
 | `upstreamProxy` | string |
 
+### script.Trial
+
+| フィールド | 型 |
+| --- | --- |
+| `durationMs` | integer |
+| `error` | string |
+| `exitCode` | integer |
+| `ok` | boolean |
+| `output` | string |
+| `timedOut` | boolean |
+| `truncated` | boolean |
+
 ### ssl.ACMEConfig
 
 | フィールド | 型 |
@@ -2357,6 +2511,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `dir` | string |
 | `enable` | boolean |
 | `script` | string |
+
+### ssl.testScriptReq
+
+| フィールド | 型 |
+| --- | --- |
+| `mapping` | `ssl.Mapping` |
+| `remark` | string |
 
 ### storage.Mount
 
@@ -2492,6 +2653,16 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `useGlobalWebhook` | boolean |
 | `webhook` | `webhook.Config` |
 | `webhookOnlyOnChange` | boolean |
+
+### stun.testHookReq
+
+| フィールド | 型 |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+| `script` | string |
+| `target` | string |
+| `webhook` | `webhook.Config` |
 
 ### tailscale.Instance
 
@@ -2651,6 +2822,20 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `proxy` | string |
 | `successContent` | 配列 of string |
 | `timeout` | integer |
+| `url` | string |
+
+### webhook.Trial
+
+| フィールド | 型 |
+| --- | --- |
+| `body` | string |
+| `durationMs` | integer |
+| `error` | string |
+| `headers` | 配列 of string |
+| `method` | string |
+| `ok` | boolean |
+| `response` | string |
+| `status` | integer |
 | `url` | string |
 
 ### webpage.CheckReport
@@ -3045,13 +3230,16 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `enable` | boolean |
 | `engines` | 配列 of `webservice.PanelEngine` |
 | `favicon` | string |
+| `foldNet` | boolean |
 | `footer` | string |
 | `footerUrl` | string |
 | `gap` | integer |
 | `group` | string |
 | `groupCount` | boolean |
 | `hideAppName` | boolean |
+| `hideBrand` | boolean |
 | `hideFooter` | boolean |
+| `hideGo` | boolean |
 | `hideLock` | boolean |
 | `hideSkin` | boolean |
 | `homeIcon` | string |
@@ -3125,6 +3313,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `hideName` | boolean |
 | `icon` | string |
 | `lanUrl` | string |
+| `mdns` | boolean |
 | `name` | string |
 | `sameTab` | boolean |
 | `size` | string |
@@ -3319,6 +3508,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `knock` | string |
 | `knockGrant` | `webservice.KnockGrant` |
 | `knockLan` | boolean |
+| `knockLanCidrs` | 配列 of string |
 | `lbPolicy` | string |
 | `listDir` | boolean |
 | `locations` | 配列 of `webservice.Location` |
