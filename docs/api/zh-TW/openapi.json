@@ -467,6 +467,9 @@
       },
       "easytier.Instance": {
         "properties": {
+          "autoFirewall": {
+            "type": "boolean"
+          },
           "devName": {
             "type": "string"
           },
@@ -3088,19 +3091,109 @@
       },
       "storage.Mount": {
         "properties": {
+          "allowNonEmpty": {
+            "type": "boolean"
+          },
+          "allowOther": {
+            "type": "boolean"
+          },
+          "allowRoot": {
+            "type": "boolean"
+          },
+          "asyncRead": {
+            "type": "string"
+          },
+          "attrTimeout": {
+            "type": "string"
+          },
+          "bearerToken": {
+            "type": "string"
+          },
+          "bearerTokenCommand": {
+            "type": "string"
+          },
+          "caseInsensitive": {
+            "type": "boolean"
+          },
+          "chunkSize": {
+            "type": "string"
+          },
+          "debugFUSE": {
+            "type": "boolean"
+          },
+          "defaultPermissions": {
+            "type": "boolean"
+          },
+          "devName": {
+            "type": "string"
+          },
+          "dirCacheTime": {
+            "type": "string"
+          },
+          "dirPerms": {
+            "type": "string"
+          },
+          "directIO": {
+            "type": "boolean"
+          },
+          "diskSpaceTotal": {
+            "type": "string"
+          },
           "domain": {
             "type": "string"
           },
           "enable": {
             "type": "boolean"
           },
+          "encoding": {
+            "type": "string"
+          },
+          "extraArgs": {
+            "type": "string"
+          },
+          "extraFlags": {
+            "type": "string"
+          },
+          "filePerms": {
+            "type": "string"
+          },
+          "fuseExtraOptions": {
+            "type": "string"
+          },
+          "gid": {
+            "type": "string"
+          },
           "group": {
+            "type": "string"
+          },
+          "headers": {
             "type": "string"
           },
           "key": {
             "type": "string"
           },
+          "linkPerms": {
+            "type": "string"
+          },
+          "maxReadahead": {
+            "type": "string"
+          },
+          "mountPoint": {
+            "type": "string"
+          },
           "name": {
+            "type": "string"
+          },
+          "noChecksum": {
+            "type": "boolean"
+          },
+          "noModTime": {
+            "type": "boolean"
+          },
+          "noSeek": {
+            "type": "boolean"
+          },
+          "pacerMinSleep": {
             "type": "string"
           },
           "password": {
@@ -3109,16 +3202,52 @@
           "path": {
             "type": "string"
           },
+          "pollInterval": {
+            "type": "string"
+          },
+          "readAhead": {
+            "type": "string"
+          },
+          "readChunkSize": {
+            "type": "string"
+          },
+          "readChunkSizeMax": {
+            "type": "string"
+          },
+          "readChunkStreams": {
+            "type": "string"
+          },
           "readOnly": {
             "type": "boolean"
           },
+          "readWait": {
+            "type": "string"
+          },
           "remark": {
+            "type": "string"
+          },
+          "retries": {
+            "type": "integer"
+          },
+          "rootPath": {
             "type": "string"
           },
           "skipVerify": {
             "type": "boolean"
           },
+          "timeout": {
+            "type": "string"
+          },
           "type": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "umask": {
+            "type": "string"
+          },
+          "unixSocket": {
             "type": "string"
           },
           "url": {
@@ -3126,6 +3255,39 @@
           },
           "username": {
             "type": "string"
+          },
+          "vendor": {
+            "type": "string"
+          },
+          "vfsCacheMaxAge": {
+            "type": "string"
+          },
+          "vfsCacheMaxSize": {
+            "type": "string"
+          },
+          "vfsCacheMinFree": {
+            "type": "string"
+          },
+          "vfsCacheMode": {
+            "type": "string"
+          },
+          "vfsLinks": {
+            "type": "boolean"
+          },
+          "vfsUsedIsSize": {
+            "type": "boolean"
+          },
+          "volName": {
+            "type": "string"
+          },
+          "writeBack": {
+            "type": "string"
+          },
+          "writeWait": {
+            "type": "string"
+          },
+          "writebackCache": {
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -43100,6 +43262,336 @@
         "x-token-allowed": true
       }
     },
+    "/api/storage/install": {
+      "delete": {
+        "description": "刪除設定目錄 bin 下安裝的程式與全部保存的舊版本，之後重新啟動使用該程式的程序：PATH 中有同名程式時改用它，沒有時程序無法啟動。模組設定不受影響，清除設定使用 `POST /api/{module}/reset`。\n\n所需權限：`storage:write`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "解除安裝託管程式",
+        "tags": [
+          "儲存掛載"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "frp、Cloudflare 通道、Tailscale、NetBird、EasyTier、File Browser、ntfy 與 rclone 提供。回傳設定目錄 bin 下已安裝的版本、儲存的舊版本（`backups`，最多 3 個）、該程式單獨設定的下載代理 `proxy`、目前平台，以及安裝進度 `state`（`stage` 為 checking、downloading、verifying、extracting、done、uptodate 或 failed）。`unsupported` 非空時表示上游沒有提供目前平台的程式。\n\n所需權限：`storage:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "檢視託管程式的安裝資訊與進度",
+        "tags": [
+          "儲存掛載"
+        ],
+        "x-required-scope": "storage:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "請求主體 `{\"version\": \"\", \"proxy\": \"\"}`：`version` 為空時安裝最新正式版（已是最新版時不下載，`stage` 為 uptodate），否則安裝指定版本；`proxy` 為下載代理（http、https 或 socks5），會保存下來供下次使用，為空時沿用全域設定 `updateProxy`。下載後校驗 SHA-256，安裝到設定目錄的 bin 下，原有版本移入舊版本清單，完成後重新啟動使用該程式的程序。立即返回，進度透過 `GET /api/{module}/install` 查詢。\n\n所需權限：`storage:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "線上安裝或更新託管程式",
+        "tags": [
+          "儲存掛載"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/install/backups/{id}": {
+      "delete": {
+        "description": "所需權限：`storage:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "刪除保存的舊版本",
+        "tags": [
+          "儲存掛載"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/install/check": {
+      "post": {
+        "description": "無需請求本文。查詢上游最新正式版（使用該程式的下載代理，未設定時沿用全域設定 `updateProxy`），不下載也不改動已安裝的程式；回傳值同 `GET /api/{module}/install`，其中 `latest` 為 `{version, checkedAt, error, hasUpdate}`，`hasUpdate` 表示最新版比 bin 下安裝的版本新。開啟自動檢查更新時，Gately 也會定期為已安裝的託管程式執行此檢查。已有檢查在進行時回傳 409。\n\n所需權限：`storage:write`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "檢查託管程式的更新",
+        "tags": [
+          "儲存掛載"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/install/rollback": {
+      "post": {
+        "description": "請求主體 `{\"id\": \"\u003c舊版本 ID\u003e\"}`。目前版本會另存為舊版本，之後仍可切回；完成後重新啟動使用該程式的程序。\n\n所需權限：`storage:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "切換到保存的舊版本",
+        "tags": [
+          "儲存掛載"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
     "/api/storage/logs": {
       "delete": {
         "description": "同時刪除落盤的日誌檔案、歷史檔案、歸檔與來源記錄。\n\n所需權限：`storage:write`。",
@@ -44267,6 +44759,716 @@
           }
         ],
         "summary": "查看金鑰明文",
+        "tags": [
+          "儲存掛載"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/password": {
+      "get": {
+        "description": "Returns `enabled` and `unlocked`. Mount passwords are always obscured in storage.json; `enabled` means the optional master-password encryption is active.\n\n所需權限：`storage:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get storage password protection status",
+        "tags": [
+          "儲存掛載"
+        ],
+        "x-required-scope": "storage:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "Request body `{\"password\": \"...\"}` (at least 8 characters). Upgrades the default fixed-key obfuscation to scrypt-derived AES-256-GCM and restarts enabled rclone mounts. The master password itself is never stored; the derived key is written to a local non-JSON file.\n\n所需權限：`storage:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Enable or change the storage master password",
+        "tags": [
+          "儲存掛載"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/password/unlock": {
+      "post": {
+        "description": "Request body `{\"password\": \"...\"}`. Use after restoring a backup on another machine or after losing the local key file. Restores the local derived key and retries enabled rclone mounts.\n\n所需權限：`storage:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Unlock encrypted storage passwords",
+        "tags": [
+          "儲存掛載"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/rclone": {
+      "get": {
+        "description": "回傳 `binary`、`cacheDir` 與 `defaultCacheDir`。`binary` 留空時依序使用設定目錄 bin 與 PATH；`cacheDir` 留空時每個掛載在系統暫存目錄下使用獨立子目錄。\n\n所需權限：`storage:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "讀取 rclone 程式與快取設定",
+        "tags": [
+          "儲存掛載"
+        ],
+        "x-required-scope": "storage:read",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "請求體 `{\"binary\": \"\", \"cacheDir\": \"\"}`。`cacheDir` 需為絕對路徑且不能位於 Gately 設定目錄內，留空時使用系統暫存目錄；儲存後重新啟動已啟用的掛載。\n\n所需權限：`storage:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "儲存 rclone 程式與快取設定",
+        "tags": [
+          "儲存掛載"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/rclone/download-url": {
+      "get": {
+        "description": "依 GitHub Releases latest 解析目前 CPU 架構與系統對應的官方發布檔，回傳 `url`、`version` 與 `error`。\n\n所需權限：`storage:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "查詢適用於目前平台的 rclone 官方下載直鏈",
+        "tags": [
+          "儲存掛載"
+        ],
+        "x-required-scope": "storage:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/rclone/upload": {
+      "post": {
+        "description": "multipart 欄位 `file` 為官網下載的 rclone 二進位檔，最大 256 MB；儲存到設定目錄 bin 並立即生效。\n\n所需權限：`storage:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "上傳 rclone 程式",
+        "tags": [
+          "儲存掛載"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/winfsp/install": {
+      "delete": {
+        "description": "Uninstall WinFsp from Windows Apps and Features instead.\n\n所需權限：`storage:write`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "WinFsp cannot be uninstalled by Gately",
+        "tags": [
+          "儲存掛載"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "Windows only. Returns registry-detected `installed` (`present`, `version`, `path`), whether the process has `admin` privileges, the download proxy and the installation `state`.\n\n所需權限：`storage:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get WinFsp installation status",
+        "tags": [
+          "儲存掛載"
+        ],
+        "x-required-scope": "storage:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "Request body `{\"version\": \"\", \"proxy\": \"\"}`. Downloads the official MSI from GitHub Releases, verifies SHA-256 and installs it silently with msiexec. Requires administrator privileges. Returns immediately; poll `GET /api/storage/winfsp/install` for progress.\n\n所需權限：`storage:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Install or update WinFsp",
+        "tags": [
+          "儲存掛載"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/winfsp/install/backups/{id}": {
+      "delete": {
+        "description": "所需權限：`storage:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "WinFsp has no backups to delete",
+        "tags": [
+          "儲存掛載"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/winfsp/install/check": {
+      "post": {
+        "description": "Queries the official release without downloading or installing.\n\n所需權限：`storage:write`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Check for a newer WinFsp release",
+        "tags": [
+          "儲存掛載"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/winfsp/install/rollback": {
+      "post": {
+        "description": "System components are versioned by Windows; always returns 404.\n\n所需權限：`storage:write`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "WinFsp rollback is not supported",
         "tags": [
           "儲存掛載"
         ],
@@ -63360,7 +64562,6 @@
     "smb",
     "filebrowser",
     "storage",
-    "rclone",
     "notify",
     "ntfy",
     "perf",

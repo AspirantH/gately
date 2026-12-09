@@ -826,6 +826,25 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | POST | `/api/storage/mounts-delete` | `storage:write` | Delete in bulk: Storage Mounts |
 | PUT | `/api/storage/mounts-group` | `storage:write` | Set group in bulk: Storage Mounts |
 | GET | `/api/storage/mounts/{key}/secrets` | `storage:write` | View secrets in plain text |
+| GET | `/api/storage/install` | `storage:read` | View the install info and progress of a managed program |
+| POST | `/api/storage/install` | `storage:write` | Install or update a managed program online |
+| POST | `/api/storage/install/check` | `storage:write` | Check a managed program for updates |
+| POST | `/api/storage/install/rollback` | `storage:write` | Switch to a saved previous version |
+| DELETE | `/api/storage/install` | `storage:write` | Uninstall a managed program |
+| DELETE | `/api/storage/install/backups/{id}` | `storage:write` | Delete a saved previous version |
+| GET | `/api/storage/winfsp/install` | `storage:read` | Get WinFsp installation status |
+| POST | `/api/storage/winfsp/install` | `storage:write` | Install or update WinFsp |
+| POST | `/api/storage/winfsp/install/check` | `storage:write` | Check for a newer WinFsp release |
+| POST | `/api/storage/winfsp/install/rollback` | `storage:write` | WinFsp rollback is not supported |
+| DELETE | `/api/storage/winfsp/install` | `storage:write` | WinFsp cannot be uninstalled by Gately |
+| DELETE | `/api/storage/winfsp/install/backups/{id}` | `storage:write` | WinFsp has no backups to delete |
+| POST | `/api/storage/rclone/upload` | `storage:write` | Upload rclone binary |
+| GET | `/api/storage/rclone/download-url` | `storage:read` | Query the official rclone download URL for the current platform |
+| GET | `/api/storage/rclone` | `storage:read` | Read rclone binary and cache settings |
+| PUT | `/api/storage/rclone` | `storage:write` | Save rclone binary and cache settings |
+| GET | `/api/storage/password` | `storage:read` | Get storage password protection status |
+| POST | `/api/storage/password` | `storage:write` | Enable or change the storage master password |
+| POST | `/api/storage/password/unlock` | `storage:write` | Unlock encrypted storage passwords |
 | GET | `/api/storage/files/{key}/list` | `storage:write` | List a storage directory |
 | GET | `/api/storage/files/{key}/download` | `storage:write` | Download a storage file |
 | POST | `/api/storage/files/{key}/upload` | `storage:write` | Upload a file to storage |
@@ -1281,6 +1300,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 
 | Field | Type |
 | --- | --- |
+| `autoFirewall` | boolean |
 | `devName` | string |
 | `dhcp` | boolean |
 | `enable` | boolean |
@@ -2342,19 +2362,72 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 
 | Field | Type |
 | --- | --- |
+| `allowNonEmpty` | boolean |
+| `allowOther` | boolean |
+| `allowRoot` | boolean |
+| `asyncRead` | string |
+| `attrTimeout` | string |
+| `bearerToken` | string |
+| `bearerTokenCommand` | string |
+| `caseInsensitive` | boolean |
+| `chunkSize` | string |
+| `debugFUSE` | boolean |
+| `defaultPermissions` | boolean |
+| `devName` | string |
+| `dirCacheTime` | string |
+| `dirPerms` | string |
+| `directIO` | boolean |
+| `diskSpaceTotal` | string |
 | `domain` | string |
 | `enable` | boolean |
+| `encoding` | string |
+| `extraArgs` | string |
+| `extraFlags` | string |
+| `filePerms` | string |
+| `fuseExtraOptions` | string |
+| `gid` | string |
 | `group` | string |
+| `headers` | string |
 | `key` | string |
+| `linkPerms` | string |
+| `maxReadahead` | string |
+| `mountPoint` | string |
 | `name` | string |
+| `noChecksum` | boolean |
+| `noModTime` | boolean |
+| `noSeek` | boolean |
+| `pacerMinSleep` | string |
 | `password` | string |
 | `path` | string |
+| `pollInterval` | string |
+| `readAhead` | string |
+| `readChunkSize` | string |
+| `readChunkSizeMax` | string |
+| `readChunkStreams` | string |
 | `readOnly` | boolean |
+| `readWait` | string |
 | `remark` | string |
+| `retries` | integer |
+| `rootPath` | string |
 | `skipVerify` | boolean |
+| `timeout` | string |
 | `type` | string |
+| `uid` | string |
+| `umask` | string |
+| `unixSocket` | string |
 | `url` | string |
 | `username` | string |
+| `vendor` | string |
+| `vfsCacheMaxAge` | string |
+| `vfsCacheMaxSize` | string |
+| `vfsCacheMinFree` | string |
+| `vfsCacheMode` | string |
+| `vfsLinks` | boolean |
+| `vfsUsedIsSize` | boolean |
+| `volName` | string |
+| `writeBack` | string |
+| `writeWait` | string |
+| `writebackCache` | boolean |
 
 ### storage.MountInfo
 

@@ -467,6 +467,9 @@
       },
       "easytier.Instance": {
         "properties": {
+          "autoFirewall": {
+            "type": "boolean"
+          },
           "devName": {
             "type": "string"
           },
@@ -3088,19 +3091,109 @@
       },
       "storage.Mount": {
         "properties": {
+          "allowNonEmpty": {
+            "type": "boolean"
+          },
+          "allowOther": {
+            "type": "boolean"
+          },
+          "allowRoot": {
+            "type": "boolean"
+          },
+          "asyncRead": {
+            "type": "string"
+          },
+          "attrTimeout": {
+            "type": "string"
+          },
+          "bearerToken": {
+            "type": "string"
+          },
+          "bearerTokenCommand": {
+            "type": "string"
+          },
+          "caseInsensitive": {
+            "type": "boolean"
+          },
+          "chunkSize": {
+            "type": "string"
+          },
+          "debugFUSE": {
+            "type": "boolean"
+          },
+          "defaultPermissions": {
+            "type": "boolean"
+          },
+          "devName": {
+            "type": "string"
+          },
+          "dirCacheTime": {
+            "type": "string"
+          },
+          "dirPerms": {
+            "type": "string"
+          },
+          "directIO": {
+            "type": "boolean"
+          },
+          "diskSpaceTotal": {
+            "type": "string"
+          },
           "domain": {
             "type": "string"
           },
           "enable": {
             "type": "boolean"
           },
+          "encoding": {
+            "type": "string"
+          },
+          "extraArgs": {
+            "type": "string"
+          },
+          "extraFlags": {
+            "type": "string"
+          },
+          "filePerms": {
+            "type": "string"
+          },
+          "fuseExtraOptions": {
+            "type": "string"
+          },
+          "gid": {
+            "type": "string"
+          },
           "group": {
+            "type": "string"
+          },
+          "headers": {
             "type": "string"
           },
           "key": {
             "type": "string"
           },
+          "linkPerms": {
+            "type": "string"
+          },
+          "maxReadahead": {
+            "type": "string"
+          },
+          "mountPoint": {
+            "type": "string"
+          },
           "name": {
+            "type": "string"
+          },
+          "noChecksum": {
+            "type": "boolean"
+          },
+          "noModTime": {
+            "type": "boolean"
+          },
+          "noSeek": {
+            "type": "boolean"
+          },
+          "pacerMinSleep": {
             "type": "string"
           },
           "password": {
@@ -3109,16 +3202,52 @@
           "path": {
             "type": "string"
           },
+          "pollInterval": {
+            "type": "string"
+          },
+          "readAhead": {
+            "type": "string"
+          },
+          "readChunkSize": {
+            "type": "string"
+          },
+          "readChunkSizeMax": {
+            "type": "string"
+          },
+          "readChunkStreams": {
+            "type": "string"
+          },
           "readOnly": {
             "type": "boolean"
           },
+          "readWait": {
+            "type": "string"
+          },
           "remark": {
+            "type": "string"
+          },
+          "retries": {
+            "type": "integer"
+          },
+          "rootPath": {
             "type": "string"
           },
           "skipVerify": {
             "type": "boolean"
           },
+          "timeout": {
+            "type": "string"
+          },
           "type": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "umask": {
+            "type": "string"
+          },
+          "unixSocket": {
             "type": "string"
           },
           "url": {
@@ -3126,6 +3255,39 @@
           },
           "username": {
             "type": "string"
+          },
+          "vendor": {
+            "type": "string"
+          },
+          "vfsCacheMaxAge": {
+            "type": "string"
+          },
+          "vfsCacheMaxSize": {
+            "type": "string"
+          },
+          "vfsCacheMinFree": {
+            "type": "string"
+          },
+          "vfsCacheMode": {
+            "type": "string"
+          },
+          "vfsLinks": {
+            "type": "boolean"
+          },
+          "vfsUsedIsSize": {
+            "type": "boolean"
+          },
+          "volName": {
+            "type": "string"
+          },
+          "writeBack": {
+            "type": "string"
+          },
+          "writeWait": {
+            "type": "string"
+          },
+          "writebackCache": {
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -43100,6 +43262,336 @@
         "x-token-allowed": true
       }
     },
+    "/api/storage/install": {
+      "delete": {
+        "description": "Löscht das in bin im Konfigurationsverzeichnis installierte Programm und alle gespeicherten früheren Versionen und startet die Prozesse neu, die es verwenden: Liegt ein gleichnamiges Programm in PATH, wird es verwendet, sonst können die Prozesse nicht starten. Die Moduleinstellungen bleiben unverändert; zum Zurücksetzen `POST /api/{module}/reset` verwenden.\n\nErforderliche Berechtigung: `storage:write`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Verwaltetes Programm deinstallieren",
+        "tags": [
+          "Speicher-Einbindungen"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "Verfügbar für frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, File Browser, ntfy und rclone. Liefert die im Verzeichnis bin des Konfigurationsverzeichnisses installierten Versionen, die gespeicherten älteren Versionen (`backups`, höchstens 3), den nur für dieses Programm festgelegten Download-Proxy `proxy`, die aktuelle Plattform sowie den Installationsfortschritt `state` (`stage` ist checking, downloading, verifying, extracting, done, uptodate oder failed). Ist `unsupported` nicht leer, stellt der Upstream für die aktuelle Plattform kein Programm bereit.\n\nErforderliche Berechtigung: `storage:read`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Installationsinfo und Fortschritt eines verwalteten Programms anzeigen",
+        "tags": [
+          "Speicher-Einbindungen"
+        ],
+        "x-required-scope": "storage:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "Request-Body `{\"version\": \"\", \"proxy\": \"\"}`: Ein leeres `version` installiert die neueste stabile Version (ist sie bereits installiert, wird nichts heruntergeladen und `stage` ist uptodate), sonst die angegebene Version; `proxy` ist der Download-Proxy (http, https oder socks5), wird für das nächste Mal gespeichert und bei leerem Wert gilt die globale Einstellung `updateProxy`. Der Download wird per SHA-256 geprüft und in bin im Konfigurationsverzeichnis installiert, die bisherige Version wandert zu den früheren Versionen und Prozesse, die das Programm verwenden, werden neu gestartet. Antwortet sofort; den Fortschritt fragen Sie mit `GET /api/{module}/install` ab.\n\nErforderliche Berechtigung: `storage:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Verwaltetes Programm online installieren oder aktualisieren",
+        "tags": [
+          "Speicher-Einbindungen"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/install/backups/{id}": {
+      "delete": {
+        "description": "Erforderliche Berechtigung: `storage:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Gespeicherte frühere Version löschen",
+        "tags": [
+          "Speicher-Einbindungen"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/install/check": {
+      "post": {
+        "description": "Kein Request-Body. Fragt die neueste stabile Upstream-Version ab (über den Download-Proxy des Programms bzw. die globale Einstellung `updateProxy`, wenn keiner gesetzt ist), ohne das installierte Programm herunterzuladen oder zu ändern; liefert dasselbe wie `GET /api/{module}/install`, wobei `latest` `{version, checkedAt, error, hasUpdate}` ist und `hasUpdate` bedeutet, dass die neueste Version neuer ist als die in bin installierte. Bei aktivierter automatischer Update-Prüfung führt Gately diese Prüfung auch regelmäßig für installierte verwaltete Programme aus. Liefert 409, solange bereits eine Prüfung läuft.\n\nErforderliche Berechtigung: `storage:write`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Verwaltetes Programm auf Updates prüfen",
+        "tags": [
+          "Speicher-Einbindungen"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/install/rollback": {
+      "post": {
+        "description": "Request-Body `{\"id\": \"\u003cID der früheren Version\u003e\"}`. Die aktuelle Version wird als frühere Version gespeichert, sodass Sie zurückwechseln können; danach werden die Prozesse, die das Programm verwenden, neu gestartet.\n\nErforderliche Berechtigung: `storage:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Zu einer gespeicherten früheren Version wechseln",
+        "tags": [
+          "Speicher-Einbindungen"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
     "/api/storage/logs": {
       "delete": {
         "description": "Löscht auch die Protokolldateien auf der Festplatte, rotierte Dateien, Archive und die Quellenliste.\n\nErforderliche Berechtigung: `storage:write`.",
@@ -44267,6 +44759,716 @@
           }
         ],
         "summary": "Geheimnisse im Klartext anzeigen",
+        "tags": [
+          "Speicher-Einbindungen"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/password": {
+      "get": {
+        "description": "Returns `enabled` and `unlocked`. Mount passwords are always obscured in storage.json; `enabled` means the optional master-password encryption is active.\n\nErforderliche Berechtigung: `storage:read`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get storage password protection status",
+        "tags": [
+          "Speicher-Einbindungen"
+        ],
+        "x-required-scope": "storage:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "Request body `{\"password\": \"...\"}` (at least 8 characters). Upgrades the default fixed-key obfuscation to scrypt-derived AES-256-GCM and restarts enabled rclone mounts. The master password itself is never stored; the derived key is written to a local non-JSON file.\n\nErforderliche Berechtigung: `storage:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Enable or change the storage master password",
+        "tags": [
+          "Speicher-Einbindungen"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/password/unlock": {
+      "post": {
+        "description": "Request body `{\"password\": \"...\"}`. Use after restoring a backup on another machine or after losing the local key file. Restores the local derived key and retries enabled rclone mounts.\n\nErforderliche Berechtigung: `storage:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Unlock encrypted storage passwords",
+        "tags": [
+          "Speicher-Einbindungen"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/rclone": {
+      "get": {
+        "description": "Gibt `binary`, `cacheDir` und `defaultCacheDir` zurück. Ist `binary` leer, werden bin im Konfigurationsverzeichnis und dann PATH verwendet; ist `cacheDir` leer, nutzt jede Bereitstellung ein eigenes Unterverzeichnis im temporären Systemverzeichnis.\n\nErforderliche Berechtigung: `storage:read`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "rclone-Programm und Cache-Einstellungen lesen",
+        "tags": [
+          "Speicher-Einbindungen"
+        ],
+        "x-required-scope": "storage:read",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "Anfragekörper `{\"binary\": \"\", \"cacheDir\": \"\"}`. `cacheDir` muss ein absoluter Pfad außerhalb des Gately-Konfigurationsverzeichnisses sein; leer wird das temporäre Systemverzeichnis verwendet. Nach dem Speichern werden aktive Bereitstellungen neu gestartet.\n\nErforderliche Berechtigung: `storage:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "rclone-Programm und Cache-Einstellungen speichern",
+        "tags": [
+          "Speicher-Einbindungen"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/rclone/download-url": {
+      "get": {
+        "description": "Löst aus GitHub Releases latest das offizielle Paket für die aktuelle CPU-Architektur und das aktuelle Betriebssystem auf und gibt `url`, `version` und `error` zurück.\n\nErforderliche Berechtigung: `storage:read`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Offizielle rclone-Download-URL für die aktuelle Plattform abfragen",
+        "tags": [
+          "Speicher-Einbindungen"
+        ],
+        "x-required-scope": "storage:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/rclone/upload": {
+      "post": {
+        "description": "Das Multipart-Feld `file` ist die rclone-Binärdatei von der offiziellen Website, maximal 256 MB; sie wird in bin des Konfigurationsverzeichnisses gespeichert und sofort aktiv.\n\nErforderliche Berechtigung: `storage:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "rclone-Programm hochladen",
+        "tags": [
+          "Speicher-Einbindungen"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/winfsp/install": {
+      "delete": {
+        "description": "Uninstall WinFsp from Windows Apps and Features instead.\n\nErforderliche Berechtigung: `storage:write`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "WinFsp cannot be uninstalled by Gately",
+        "tags": [
+          "Speicher-Einbindungen"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "Windows only. Returns registry-detected `installed` (`present`, `version`, `path`), whether the process has `admin` privileges, the download proxy and the installation `state`.\n\nErforderliche Berechtigung: `storage:read`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get WinFsp installation status",
+        "tags": [
+          "Speicher-Einbindungen"
+        ],
+        "x-required-scope": "storage:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "Request body `{\"version\": \"\", \"proxy\": \"\"}`. Downloads the official MSI from GitHub Releases, verifies SHA-256 and installs it silently with msiexec. Requires administrator privileges. Returns immediately; poll `GET /api/storage/winfsp/install` for progress.\n\nErforderliche Berechtigung: `storage:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Install or update WinFsp",
+        "tags": [
+          "Speicher-Einbindungen"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/winfsp/install/backups/{id}": {
+      "delete": {
+        "description": "Erforderliche Berechtigung: `storage:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "WinFsp has no backups to delete",
+        "tags": [
+          "Speicher-Einbindungen"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/winfsp/install/check": {
+      "post": {
+        "description": "Queries the official release without downloading or installing.\n\nErforderliche Berechtigung: `storage:write`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Check for a newer WinFsp release",
+        "tags": [
+          "Speicher-Einbindungen"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/winfsp/install/rollback": {
+      "post": {
+        "description": "System components are versioned by Windows; always returns 404.\n\nErforderliche Berechtigung: `storage:write`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "WinFsp rollback is not supported",
         "tags": [
           "Speicher-Einbindungen"
         ],
@@ -63360,7 +64562,6 @@
     "smb",
     "filebrowser",
     "storage",
-    "rclone",
     "notify",
     "ntfy",
     "perf",

@@ -826,6 +826,25 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/storage/mounts-delete` | `storage:write` | ストレージマウント の一括削除 |
 | PUT | `/api/storage/mounts-group` | `storage:write` | ストレージマウント のグループを一括設定 |
 | GET | `/api/storage/mounts/{key}/secrets` | `storage:write` | シークレットを平文で表示 |
+| GET | `/api/storage/install` | `storage:read` | 管理プログラムのインストール情報と進捗を表示 |
+| POST | `/api/storage/install` | `storage:write` | 管理プログラムをオンラインでインストールまたは更新 |
+| POST | `/api/storage/install/check` | `storage:write` | 管理プログラムの更新を確認 |
+| POST | `/api/storage/install/rollback` | `storage:write` | 保存された旧バージョンに切り替え |
+| DELETE | `/api/storage/install` | `storage:write` | 管理プログラムをアンインストール |
+| DELETE | `/api/storage/install/backups/{id}` | `storage:write` | 保存された旧バージョンを削除 |
+| GET | `/api/storage/winfsp/install` | `storage:read` | Get WinFsp installation status |
+| POST | `/api/storage/winfsp/install` | `storage:write` | Install or update WinFsp |
+| POST | `/api/storage/winfsp/install/check` | `storage:write` | Check for a newer WinFsp release |
+| POST | `/api/storage/winfsp/install/rollback` | `storage:write` | WinFsp rollback is not supported |
+| DELETE | `/api/storage/winfsp/install` | `storage:write` | WinFsp cannot be uninstalled by Gately |
+| DELETE | `/api/storage/winfsp/install/backups/{id}` | `storage:write` | WinFsp has no backups to delete |
+| POST | `/api/storage/rclone/upload` | `storage:write` | rclone プログラムをアップロード |
+| GET | `/api/storage/rclone/download-url` | `storage:read` | 現在のプラットフォーム向け rclone 公式ダウンロード URL を照会 |
+| GET | `/api/storage/rclone` | `storage:read` | rclone プログラムとキャッシュ設定を読み取る |
+| PUT | `/api/storage/rclone` | `storage:write` | rclone プログラムとキャッシュ設定を保存 |
+| GET | `/api/storage/password` | `storage:read` | Get storage password protection status |
+| POST | `/api/storage/password` | `storage:write` | Enable or change the storage master password |
+| POST | `/api/storage/password/unlock` | `storage:write` | Unlock encrypted storage passwords |
 | GET | `/api/storage/files/{key}/list` | `storage:write` | ストレージのディレクトリを一覧表示 |
 | GET | `/api/storage/files/{key}/download` | `storage:write` | ストレージのファイルをダウンロード |
 | POST | `/api/storage/files/{key}/upload` | `storage:write` | ストレージにファイルをアップロード |
@@ -1281,6 +1300,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | フィールド | 型 |
 | --- | --- |
+| `autoFirewall` | boolean |
 | `devName` | string |
 | `dhcp` | boolean |
 | `enable` | boolean |
@@ -2342,19 +2362,72 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | フィールド | 型 |
 | --- | --- |
+| `allowNonEmpty` | boolean |
+| `allowOther` | boolean |
+| `allowRoot` | boolean |
+| `asyncRead` | string |
+| `attrTimeout` | string |
+| `bearerToken` | string |
+| `bearerTokenCommand` | string |
+| `caseInsensitive` | boolean |
+| `chunkSize` | string |
+| `debugFUSE` | boolean |
+| `defaultPermissions` | boolean |
+| `devName` | string |
+| `dirCacheTime` | string |
+| `dirPerms` | string |
+| `directIO` | boolean |
+| `diskSpaceTotal` | string |
 | `domain` | string |
 | `enable` | boolean |
+| `encoding` | string |
+| `extraArgs` | string |
+| `extraFlags` | string |
+| `filePerms` | string |
+| `fuseExtraOptions` | string |
+| `gid` | string |
 | `group` | string |
+| `headers` | string |
 | `key` | string |
+| `linkPerms` | string |
+| `maxReadahead` | string |
+| `mountPoint` | string |
 | `name` | string |
+| `noChecksum` | boolean |
+| `noModTime` | boolean |
+| `noSeek` | boolean |
+| `pacerMinSleep` | string |
 | `password` | string |
 | `path` | string |
+| `pollInterval` | string |
+| `readAhead` | string |
+| `readChunkSize` | string |
+| `readChunkSizeMax` | string |
+| `readChunkStreams` | string |
 | `readOnly` | boolean |
+| `readWait` | string |
 | `remark` | string |
+| `retries` | integer |
+| `rootPath` | string |
 | `skipVerify` | boolean |
+| `timeout` | string |
 | `type` | string |
+| `uid` | string |
+| `umask` | string |
+| `unixSocket` | string |
 | `url` | string |
 | `username` | string |
+| `vendor` | string |
+| `vfsCacheMaxAge` | string |
+| `vfsCacheMaxSize` | string |
+| `vfsCacheMinFree` | string |
+| `vfsCacheMode` | string |
+| `vfsLinks` | boolean |
+| `vfsUsedIsSize` | boolean |
+| `volName` | string |
+| `writeBack` | string |
+| `writeWait` | string |
+| `writebackCache` | boolean |
 
 ### storage.MountInfo
 

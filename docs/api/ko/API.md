@@ -826,6 +826,25 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/storage/mounts-delete` | `storage:write` | 스토리지 마운트 일괄 삭제 |
 | PUT | `/api/storage/mounts-group` | `storage:write` | 스토리지 마운트 그룹 일괄 설정 |
 | GET | `/api/storage/mounts/{key}/secrets` | `storage:write` | 비밀 값 평문 보기 |
+| GET | `/api/storage/install` | `storage:read` | 관리 프로그램의 설치 정보와 진행 상태 보기 |
+| POST | `/api/storage/install` | `storage:write` | 관리 프로그램 온라인 설치 또는 업데이트 |
+| POST | `/api/storage/install/check` | `storage:write` | 관리 프로그램 업데이트 확인 |
+| POST | `/api/storage/install/rollback` | `storage:write` | 저장된 이전 버전으로 전환 |
+| DELETE | `/api/storage/install` | `storage:write` | 관리 프로그램 제거 |
+| DELETE | `/api/storage/install/backups/{id}` | `storage:write` | 저장된 이전 버전 삭제 |
+| GET | `/api/storage/winfsp/install` | `storage:read` | Get WinFsp installation status |
+| POST | `/api/storage/winfsp/install` | `storage:write` | Install or update WinFsp |
+| POST | `/api/storage/winfsp/install/check` | `storage:write` | Check for a newer WinFsp release |
+| POST | `/api/storage/winfsp/install/rollback` | `storage:write` | WinFsp rollback is not supported |
+| DELETE | `/api/storage/winfsp/install` | `storage:write` | WinFsp cannot be uninstalled by Gately |
+| DELETE | `/api/storage/winfsp/install/backups/{id}` | `storage:write` | WinFsp has no backups to delete |
+| POST | `/api/storage/rclone/upload` | `storage:write` | rclone 프로그램 업로드 |
+| GET | `/api/storage/rclone/download-url` | `storage:read` | 현재 플랫폼에 맞는 rclone 공식 다운로드 URL 조회 |
+| GET | `/api/storage/rclone` | `storage:read` | rclone 프로그램 및 캐시 설정 읽기 |
+| PUT | `/api/storage/rclone` | `storage:write` | rclone 프로그램 및 캐시 설정 저장 |
+| GET | `/api/storage/password` | `storage:read` | Get storage password protection status |
+| POST | `/api/storage/password` | `storage:write` | Enable or change the storage master password |
+| POST | `/api/storage/password/unlock` | `storage:write` | Unlock encrypted storage passwords |
 | GET | `/api/storage/files/{key}/list` | `storage:write` | 스토리지 디렉터리 목록 조회 |
 | GET | `/api/storage/files/{key}/download` | `storage:write` | 스토리지 파일 다운로드 |
 | POST | `/api/storage/files/{key}/upload` | `storage:write` | 스토리지에 파일 업로드 |
@@ -1281,6 +1300,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | 필드 | 타입 |
 | --- | --- |
+| `autoFirewall` | boolean |
 | `devName` | string |
 | `dhcp` | boolean |
 | `enable` | boolean |
@@ -2342,19 +2362,72 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | 필드 | 타입 |
 | --- | --- |
+| `allowNonEmpty` | boolean |
+| `allowOther` | boolean |
+| `allowRoot` | boolean |
+| `asyncRead` | string |
+| `attrTimeout` | string |
+| `bearerToken` | string |
+| `bearerTokenCommand` | string |
+| `caseInsensitive` | boolean |
+| `chunkSize` | string |
+| `debugFUSE` | boolean |
+| `defaultPermissions` | boolean |
+| `devName` | string |
+| `dirCacheTime` | string |
+| `dirPerms` | string |
+| `directIO` | boolean |
+| `diskSpaceTotal` | string |
 | `domain` | string |
 | `enable` | boolean |
+| `encoding` | string |
+| `extraArgs` | string |
+| `extraFlags` | string |
+| `filePerms` | string |
+| `fuseExtraOptions` | string |
+| `gid` | string |
 | `group` | string |
+| `headers` | string |
 | `key` | string |
+| `linkPerms` | string |
+| `maxReadahead` | string |
+| `mountPoint` | string |
 | `name` | string |
+| `noChecksum` | boolean |
+| `noModTime` | boolean |
+| `noSeek` | boolean |
+| `pacerMinSleep` | string |
 | `password` | string |
 | `path` | string |
+| `pollInterval` | string |
+| `readAhead` | string |
+| `readChunkSize` | string |
+| `readChunkSizeMax` | string |
+| `readChunkStreams` | string |
 | `readOnly` | boolean |
+| `readWait` | string |
 | `remark` | string |
+| `retries` | integer |
+| `rootPath` | string |
 | `skipVerify` | boolean |
+| `timeout` | string |
 | `type` | string |
+| `uid` | string |
+| `umask` | string |
+| `unixSocket` | string |
 | `url` | string |
 | `username` | string |
+| `vendor` | string |
+| `vfsCacheMaxAge` | string |
+| `vfsCacheMaxSize` | string |
+| `vfsCacheMinFree` | string |
+| `vfsCacheMode` | string |
+| `vfsLinks` | boolean |
+| `vfsUsedIsSize` | boolean |
+| `volName` | string |
+| `writeBack` | string |
+| `writeWait` | string |
+| `writebackCache` | boolean |
 
 ### storage.MountInfo
 

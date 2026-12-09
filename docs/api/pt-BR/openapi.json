@@ -467,6 +467,9 @@
       },
       "easytier.Instance": {
         "properties": {
+          "autoFirewall": {
+            "type": "boolean"
+          },
           "devName": {
             "type": "string"
           },
@@ -3088,19 +3091,109 @@
       },
       "storage.Mount": {
         "properties": {
+          "allowNonEmpty": {
+            "type": "boolean"
+          },
+          "allowOther": {
+            "type": "boolean"
+          },
+          "allowRoot": {
+            "type": "boolean"
+          },
+          "asyncRead": {
+            "type": "string"
+          },
+          "attrTimeout": {
+            "type": "string"
+          },
+          "bearerToken": {
+            "type": "string"
+          },
+          "bearerTokenCommand": {
+            "type": "string"
+          },
+          "caseInsensitive": {
+            "type": "boolean"
+          },
+          "chunkSize": {
+            "type": "string"
+          },
+          "debugFUSE": {
+            "type": "boolean"
+          },
+          "defaultPermissions": {
+            "type": "boolean"
+          },
+          "devName": {
+            "type": "string"
+          },
+          "dirCacheTime": {
+            "type": "string"
+          },
+          "dirPerms": {
+            "type": "string"
+          },
+          "directIO": {
+            "type": "boolean"
+          },
+          "diskSpaceTotal": {
+            "type": "string"
+          },
           "domain": {
             "type": "string"
           },
           "enable": {
             "type": "boolean"
           },
+          "encoding": {
+            "type": "string"
+          },
+          "extraArgs": {
+            "type": "string"
+          },
+          "extraFlags": {
+            "type": "string"
+          },
+          "filePerms": {
+            "type": "string"
+          },
+          "fuseExtraOptions": {
+            "type": "string"
+          },
+          "gid": {
+            "type": "string"
+          },
           "group": {
+            "type": "string"
+          },
+          "headers": {
             "type": "string"
           },
           "key": {
             "type": "string"
           },
+          "linkPerms": {
+            "type": "string"
+          },
+          "maxReadahead": {
+            "type": "string"
+          },
+          "mountPoint": {
+            "type": "string"
+          },
           "name": {
+            "type": "string"
+          },
+          "noChecksum": {
+            "type": "boolean"
+          },
+          "noModTime": {
+            "type": "boolean"
+          },
+          "noSeek": {
+            "type": "boolean"
+          },
+          "pacerMinSleep": {
             "type": "string"
           },
           "password": {
@@ -3109,16 +3202,52 @@
           "path": {
             "type": "string"
           },
+          "pollInterval": {
+            "type": "string"
+          },
+          "readAhead": {
+            "type": "string"
+          },
+          "readChunkSize": {
+            "type": "string"
+          },
+          "readChunkSizeMax": {
+            "type": "string"
+          },
+          "readChunkStreams": {
+            "type": "string"
+          },
           "readOnly": {
             "type": "boolean"
           },
+          "readWait": {
+            "type": "string"
+          },
           "remark": {
+            "type": "string"
+          },
+          "retries": {
+            "type": "integer"
+          },
+          "rootPath": {
             "type": "string"
           },
           "skipVerify": {
             "type": "boolean"
           },
+          "timeout": {
+            "type": "string"
+          },
           "type": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "umask": {
+            "type": "string"
+          },
+          "unixSocket": {
             "type": "string"
           },
           "url": {
@@ -3126,6 +3255,39 @@
           },
           "username": {
             "type": "string"
+          },
+          "vendor": {
+            "type": "string"
+          },
+          "vfsCacheMaxAge": {
+            "type": "string"
+          },
+          "vfsCacheMaxSize": {
+            "type": "string"
+          },
+          "vfsCacheMinFree": {
+            "type": "string"
+          },
+          "vfsCacheMode": {
+            "type": "string"
+          },
+          "vfsLinks": {
+            "type": "boolean"
+          },
+          "vfsUsedIsSize": {
+            "type": "boolean"
+          },
+          "volName": {
+            "type": "string"
+          },
+          "writeBack": {
+            "type": "string"
+          },
+          "writeWait": {
+            "type": "string"
+          },
+          "writebackCache": {
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -43100,6 +43262,336 @@
         "x-token-allowed": true
       }
     },
+    "/api/storage/install": {
+      "delete": {
+        "description": "Exclui o programa instalado em bin no diretório de configuração e todas as versões anteriores salvas, depois reinicia os processos que o usam: se houver um programa com o mesmo nome no PATH ele é usado, senão os processos não iniciam. As configurações do módulo não mudam; para limpá-las use `POST /api/{module}/reset`.\n\nPermissão necessária: `storage:write`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Desinstalar um programa gerenciado",
+        "tags": [
+          "Montagens de armazenamento"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "Disponível para frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, File Browser, ntfy e rclone. Retorna as versões instaladas em bin no diretório de configuração, as versões anteriores salvas (`backups`, no máximo 3), o proxy de download `proxy` definido apenas para este programa, a plataforma atual e o progresso da instalação `state` (`stage` é checking, downloading, verifying, extracting, done, uptodate ou failed). Se `unsupported` não estiver vazio, o upstream não fornece programa para a plataforma atual.\n\nPermissão necessária: `storage:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ver as informações de instalação e o progresso de um programa gerenciado",
+        "tags": [
+          "Montagens de armazenamento"
+        ],
+        "x-required-scope": "storage:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "Corpo `{\"version\": \"\", \"proxy\": \"\"}`: um `version` vazio instala a versão estável mais recente (se já estiver instalada nada é baixado e `stage` é uptodate), caso contrário a versão indicada; `proxy` é o proxy de download (http, https ou socks5), salvo para a próxima vez, e vazio usa a configuração global `updateProxy`. O download é verificado pelo SHA-256 e instalado em bin no diretório de configuração, a versão existente vai para as versões anteriores e os processos que usam o programa são reiniciados. Responde imediatamente; consulte o progresso com `GET /api/{module}/install`.\n\nPermissão necessária: `storage:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Instalar ou atualizar online um programa gerenciado",
+        "tags": [
+          "Montagens de armazenamento"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/install/backups/{id}": {
+      "delete": {
+        "description": "Permissão necessária: `storage:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Excluir uma versão anterior salva",
+        "tags": [
+          "Montagens de armazenamento"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/install/check": {
+      "post": {
+        "description": "Sem corpo de requisição. Consulta a versão estável mais recente no projeto de origem (pelo proxy de download do programa ou, se não houver, pela configuração global `updateProxy`) sem baixar nem alterar o programa instalado; retorna o mesmo que `GET /api/{module}/install`, em que `latest` é `{version, checkedAt, error, hasUpdate}` e `hasUpdate` indica que a versão mais recente é mais nova que a instalada em bin. Com a verificação automática de atualizações ativada, o Gately também executa essa verificação periodicamente para os programas gerenciados instalados. Retorna 409 se já houver uma verificação em andamento.\n\nPermissão necessária: `storage:write`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Verificar atualizações de um programa gerenciado",
+        "tags": [
+          "Montagens de armazenamento"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/install/rollback": {
+      "post": {
+        "description": "Corpo `{\"id\": \"\u003cID da versão anterior\u003e\"}`. A versão atual é salva como versão anterior para que você possa voltar; depois os processos que usam o programa são reiniciados.\n\nPermissão necessária: `storage:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Mudar para uma versão anterior salva",
+        "tags": [
+          "Montagens de armazenamento"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
     "/api/storage/logs": {
       "delete": {
         "description": "Também exclui os arquivos de log em disco, os arquivos rotacionados, os arquivos compactados e a lista de origens.\n\nPermissão necessária: `storage:write`.",
@@ -44267,6 +44759,716 @@
           }
         ],
         "summary": "Ver segredos em texto puro",
+        "tags": [
+          "Montagens de armazenamento"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/password": {
+      "get": {
+        "description": "Returns `enabled` and `unlocked`. Mount passwords are always obscured in storage.json; `enabled` means the optional master-password encryption is active.\n\nPermissão necessária: `storage:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get storage password protection status",
+        "tags": [
+          "Montagens de armazenamento"
+        ],
+        "x-required-scope": "storage:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "Request body `{\"password\": \"...\"}` (at least 8 characters). Upgrades the default fixed-key obfuscation to scrypt-derived AES-256-GCM and restarts enabled rclone mounts. The master password itself is never stored; the derived key is written to a local non-JSON file.\n\nPermissão necessária: `storage:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Enable or change the storage master password",
+        "tags": [
+          "Montagens de armazenamento"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/password/unlock": {
+      "post": {
+        "description": "Request body `{\"password\": \"...\"}`. Use after restoring a backup on another machine or after losing the local key file. Restores the local derived key and retries enabled rclone mounts.\n\nPermissão necessária: `storage:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Unlock encrypted storage passwords",
+        "tags": [
+          "Montagens de armazenamento"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/rclone": {
+      "get": {
+        "description": "Retorna `binary`, `cacheDir` e `defaultCacheDir`. Se `binary` estiver vazio, usa bin do diretório de configuração e depois PATH; se `cacheDir` estiver vazio, cada montagem usa seu próprio subdiretório no diretório temporário do sistema.\n\nPermissão necessária: `storage:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ler o binário e as configurações de cache do rclone",
+        "tags": [
+          "Montagens de armazenamento"
+        ],
+        "x-required-scope": "storage:read",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "Corpo `{\"binary\": \"\", \"cacheDir\": \"\"}`. `cacheDir` deve ser um caminho absoluto fora do diretório de configuração do Gately; vazio usa o diretório temporário do sistema. As montagens ativas são reiniciadas após salvar.\n\nPermissão necessária: `storage:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Salvar o binário e as configurações de cache do rclone",
+        "tags": [
+          "Montagens de armazenamento"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/rclone/download-url": {
+      "get": {
+        "description": "Resolve a partir do GitHub Releases latest o pacote oficial para a arquitetura de CPU e o sistema atuais, retornando `url`, `version` e `error`.\n\nPermissão necessária: `storage:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Consultar a URL oficial de download do rclone para a plataforma atual",
+        "tags": [
+          "Montagens de armazenamento"
+        ],
+        "x-required-scope": "storage:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/rclone/upload": {
+      "post": {
+        "description": "O campo multipart `file` é o binário do rclone do site oficial, máximo de 256 MB; é salvo em bin do diretório de configuração e aplicado imediatamente.\n\nPermissão necessária: `storage:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Enviar binário do rclone",
+        "tags": [
+          "Montagens de armazenamento"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/winfsp/install": {
+      "delete": {
+        "description": "Uninstall WinFsp from Windows Apps and Features instead.\n\nPermissão necessária: `storage:write`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "WinFsp cannot be uninstalled by Gately",
+        "tags": [
+          "Montagens de armazenamento"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "Windows only. Returns registry-detected `installed` (`present`, `version`, `path`), whether the process has `admin` privileges, the download proxy and the installation `state`.\n\nPermissão necessária: `storage:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get WinFsp installation status",
+        "tags": [
+          "Montagens de armazenamento"
+        ],
+        "x-required-scope": "storage:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "Request body `{\"version\": \"\", \"proxy\": \"\"}`. Downloads the official MSI from GitHub Releases, verifies SHA-256 and installs it silently with msiexec. Requires administrator privileges. Returns immediately; poll `GET /api/storage/winfsp/install` for progress.\n\nPermissão necessária: `storage:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Install or update WinFsp",
+        "tags": [
+          "Montagens de armazenamento"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/winfsp/install/backups/{id}": {
+      "delete": {
+        "description": "Permissão necessária: `storage:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "WinFsp has no backups to delete",
+        "tags": [
+          "Montagens de armazenamento"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/winfsp/install/check": {
+      "post": {
+        "description": "Queries the official release without downloading or installing.\n\nPermissão necessária: `storage:write`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Check for a newer WinFsp release",
+        "tags": [
+          "Montagens de armazenamento"
+        ],
+        "x-required-scope": "storage:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/winfsp/install/rollback": {
+      "post": {
+        "description": "System components are versioned by Windows; always returns 404.\n\nPermissão necessária: `storage:write`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "WinFsp rollback is not supported",
         "tags": [
           "Montagens de armazenamento"
         ],
@@ -63360,7 +64562,6 @@
     "smb",
     "filebrowser",
     "storage",
-    "rclone",
     "notify",
     "ntfy",
     "perf",
