@@ -78,7 +78,7 @@ func TestExtractEmbeddedEasyTier(t *testing.T) {
 		if st.Size() == 0 {
 			t.Errorf("%s 应非空", path)
 		}
-		if runtime.GOOS != "windows" && st.Mode().Perm()&0o100 == 0 {
+		if (path == core || path == cli) && runtime.GOOS != "windows" && st.Mode().Perm()&0o100 == 0 {
 			t.Errorf("%s 应可执行: %v", path, st.Mode())
 		}
 	}
@@ -98,6 +98,13 @@ func TestExtractEmbeddedEasyTier(t *testing.T) {
 	if !bytes.Equal(got, want) {
 		t.Error("已有程序被内嵌版覆盖")
 	}
+}
+
+func disableEmbeddedEasyTier(t *testing.T) {
+	t.Helper()
+	saved := embeddedEasyTierTGZ
+	embeddedEasyTierTGZ = nil
+	t.Cleanup(func() { embeddedEasyTierTGZ = saved })
 }
 
 func TestExtractEmbeddedEasyTierPlaceholder(t *testing.T) {

@@ -278,8 +278,12 @@ func (m *Module) resolveCore() (string, error) {
 	if m.cfg.Settings.CorePath != "" {
 		return "", err
 	}
-	core, _, err := m.embeddedEasyTierPaths()
-	return core, err
+	core, _, embeddedErr := m.embeddedEasyTierPaths()
+	if embeddedErr != nil {
+		// 没有内嵌版本时保留原本“找不到程序”的提示，兼容未内嵌构建和既有行为。
+		return "", err
+	}
+	return core, nil
 }
 
 func (m *Module) resolveCLI(core string) (string, error) {
