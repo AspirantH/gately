@@ -52,14 +52,41 @@ func (m *Module) embeddedEasyTierPaths() (string, string, error) {
 	return core, cli, nil
 }
 
+// ensureEmbeddedEasyTierOnStart 在 Gately 启动时把内嵌程序补齐到配置目录 bin，
+// 让安装页立即显示已安装，首次使用也不必等实例启动才释放。已有非空文件一律保留，
+// 避免覆盖用户上传或在线安装的版本。
+func (m *Module) ensureEmbeddedEasyTierOnStart() {
+	binDir := filepath.Join(m.store.Dir(), "bin")
+	if nonEmptyRegular(filepath.Join(binDir, binstall.ExeName(coreName))) &&
+		nonEmptyRegular(filepath.Join(binDir, binstall.ExeName(cliName))) {
+		return
+	}
+	if len(embeddedEasyTierTGZ) < embeddedEasyTierMinSize {
+		return
+	}
+	if _, _, err := extractEmbeddedEasyTierPreserving(embeddedEasyTierTGZ, binDir); err != nil {
+		m.moduleLog().Warnf("解压内置 EasyTier 失败: %v", err)
+	}
+}
+
 // extractEmbeddedEasyTier 从 tar.gz 中解压 core/cli；拆成独立函数便于用合成包测试。
+// 原有的“损坏残留也替换”语义保持不变，供进程启动时使用。
 func extractEmbeddedEasyTier(data []byte, binDir string) (string, string, error) {
+	return extractEmbeddedEasyTierWithPolicy(data, binDir, false)
+}
+
+// extractEmbeddedEasyTierPreserving 只补齐缺失文件，已有非空文件不覆盖，供启动时使用。
+func extractEmbeddedEasyTierPreserving(data []byte, binDir string) (string, string, error) {
+	return extractEmbeddedEasyTierWithPolicy(data, binDir, true)
+}
+
+func extractEmbeddedEasyTierWithPolicy(data []byte, binDir string, preserveExisting bool) (string, string, error) {
 	if len(data) < embeddedEasyTierMinSize {
 		return "", "", errors.New("当前构建未内嵌 easytier")
 	}
 	coreNameOnDisk, cliNameOnDisk := binstall.ExeName(coreName), binstall.ExeName(cliName)
 	corePath, cliPath := filepath.Join(binDir, coreNameOnDisk), filepath.Join(binDir, cliNameOnDisk)
-	coreOK, cliOK := validExecutableAt(corePath), validExecutableAt(cliPath)
+	coreOK, cliOK := keepEmbeddedFile(corePath, preserveExisting), keepEmbeddedFile(cliPath, preserveExisting)
 
 	zr, err := gzip.NewReader(bytes.NewReader(data))
 	if err != nil {
@@ -120,7 +147,7 @@ func extractEmbeddedEasyTier(data []byte, binDir string) (string, string, error)
 		case "cli":
 			keep = cliOK
 		default:
-			keep = validExecutableAt(filepath.Join(binDir, it.name))
+			keep = keepEmbeddedFile(filepath.Join(binDir, it.name), preserveExisting)
 		}
 		if keep {
 			continue
@@ -158,6 +185,20 @@ func writeEmbeddedFile(path string, data []byte, mode os.FileMode) error {
 		return err
 	}
 	return nil
+}
+
+// keepEmbeddedFile 判断已有文件是否应保留。启动时只认非空普通文件，
+// 避免把用户程序或测试替身覆盖掉；进程启动时仍要求是可执行格式，防止损坏残留导致难以理解的错误。
+func keepEmbeddedFile(path string, preserveExisting bool) bool {
+	if !nonEmptyRegular(path) {
+		return false
+	}
+	return preserveExisting || validExecutableAt(path)
+}
+
+func nonEmptyRegular(path string) bool {
+	st, err := os.Stat(path)
+	return err == nil && !st.IsDir() && st.Size() > 0
 }
 
 func validExecutableAt(path string) bool {

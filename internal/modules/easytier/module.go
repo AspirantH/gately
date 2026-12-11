@@ -146,6 +146,8 @@ func (m *Module) saveLocked() error {
 
 // Start 实现 module.Module。
 func (m *Module) Start(context.Context) error {
+	// 内嵌程序随服务启动释放到 bin，安装页无需先启动实例即可看到已安装状态。
+	m.ensureEmbeddedEasyTierOnStart()
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.started = true

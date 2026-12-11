@@ -107,6 +107,37 @@ func disableEmbeddedEasyTier(t *testing.T) {
 	t.Cleanup(func() { embeddedEasyTierTGZ = saved })
 }
 
+func useEmbeddedEasyTier(t *testing.T, data []byte) {
+	t.Helper()
+	saved := embeddedEasyTierTGZ
+	embeddedEasyTierTGZ = data
+	t.Cleanup(func() { embeddedEasyTierTGZ = saved })
+}
+
+func TestExtractEmbeddedEasyTierPreserving(t *testing.T) {
+	data := testEmbedArchive(t)
+	dir := t.TempDir()
+	core := filepath.Join(dir, binstall.ExeName(coreName))
+	fake := []byte("#!/bin/sh\nexit 0\n")
+	if err := os.WriteFile(core, fake, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := extractEmbeddedEasyTierPreserving(data, dir); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(core)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got, fake) {
+		t.Error("启动时不应覆盖已有非空文件")
+	}
+	cli := filepath.Join(dir, binstall.ExeName(cliName))
+	if st, err := os.Stat(cli); err != nil || st.Size() == 0 {
+		t.Fatalf("缺失的 cli 应被补齐: %v", err)
+	}
+}
+
 func TestExtractEmbeddedEasyTierPlaceholder(t *testing.T) {
 	if _, _, err := extractEmbeddedEasyTier([]byte("placeholder"), t.TempDir()); err == nil {
 		t.Error("空占位应返回未内嵌错误")

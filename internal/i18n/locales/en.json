@@ -3466,6 +3466,7 @@
   "规则要求报文写明放行地址（fwknop -a 或 -R），拒绝 -s 报文": "The rule requires the packet to state the address to allow (fwknop -a or -R), -s packets are rejected",
   "规则配置无效，已跳过（在界面中修改并保存后恢复）: ": "Invalid rule configuration, skipped (edit and save it to restore): ",
   "规则配置无效，请编辑修正后保存: %s": "Invalid rule configuration, edit and save it first: %s",
+  "解压内置 EasyTier 失败: %v": "Failed to extract embedded EasyTier: %v",
   "解压内置 EasyTier 失败: %w": "Failed to extract embedded EasyTier: %w",
   "解压内置 rclone 失败: %w": "Failed to extract embedded rclone: %w",
   "解压升级包失败: %v": "Failed to extract the upgrade package: %v",

@@ -3466,6 +3466,7 @@
   "规则要求报文写明放行地址（fwknop -a 或 -R），拒绝 -s 报文": "A regra exige que o pacote informe o endereço a liberar (fwknop -a ou -R); pacotes com -s são recusados",
   "规则配置无效，已跳过（在界面中修改并保存后恢复）: ": "Configuração de regra inválida, ignorada (edite e salve para restaurar): ",
   "规则配置无效，请编辑修正后保存: %s": "Configuração de regra inválida, edite e salve: %s",
+  "解压内置 EasyTier 失败: %v": "Falha ao extrair o EasyTier incorporado: %v",
   "解压内置 EasyTier 失败: %w": "Falha ao extrair o EasyTier incorporado: %w",
   "解压内置 rclone 失败: %w": "Failed to extract embedded rclone: %w",
   "解压升级包失败: %v": "Falha ao extrair o pacote de atualização: %v",

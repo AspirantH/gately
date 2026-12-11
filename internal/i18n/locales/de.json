@@ -3466,6 +3466,7 @@
   "规则要求报文写明放行地址（fwknop -a 或 -R），拒绝 -s 报文": "Die Regel verlangt, dass das Paket die freizugebende Adresse angibt (fwknop -a oder -R), -s-Pakete werden abgelehnt",
   "规则配置无效，已跳过（在界面中修改并保存后恢复）: ": "Ungültige Regelkonfiguration, übersprungen (bearbeiten und speichern, um sie wiederherzustellen): ",
   "规则配置无效，请编辑修正后保存: %s": "Ungültige Regelkonfiguration, bitte bearbeiten und speichern: %s",
+  "解压内置 EasyTier 失败: %v": "Eingebettetes EasyTier konnte nicht entpackt werden: %v",
   "解压内置 EasyTier 失败: %w": "Eingebettetes EasyTier konnte nicht entpackt werden: %w",
   "解压内置 rclone 失败: %w": "Failed to extract embedded rclone: %w",
   "解压升级包失败: %v": "Entpacken des Upgrade-Pakets fehlgeschlagen: %v",

@@ -116,6 +116,8 @@ opkg install --force-depends /pkgs/*.ipk || true
 # 依赖解析在容器里必然报错，改由下面的安装状态与服务运行检查判定成败
 sleep 3
 pidof gately
+[ -x /etc/gately/bin/easytier-core ]
+[ -x /etc/gately/bin/easytier-cli ]
 /etc/init.d/gately enabled
 opkg list-installed | grep "^gately - 0.0.0~rc1-r1"
 opkg list-installed | grep "^luci-app-gately - 0.0.0~rc1-r1"
@@ -131,6 +133,8 @@ apk add --allow-untrusted -f /pkgs/*.apk || true
 # 同样用安装状态与服务运行检查代替 apk 的依赖解析退出码
 sleep 3
 pidof gately
+[ -x /etc/gately/bin/easytier-core ]
+[ -x /etc/gately/bin/easytier-cli ]
 /etc/init.d/gately enabled
 grep -qx "P:gately" /lib/apk/db/installed
 grep -qx "P:luci-app-gately" /lib/apk/db/installed

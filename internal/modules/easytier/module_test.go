@@ -297,6 +297,27 @@ func TestNotInstalled(t *testing.T) {
 	}
 }
 
+// TestStartExtractsEmbeddedEasyTier 验证服务启动即把内嵌程序释放到配置目录 bin，
+// 安装页无需先启动实例即可显示为已安装。
+func TestStartExtractsEmbeddedEasyTier(t *testing.T) {
+	m, dir := newTestModule(t)
+	useEmbeddedEasyTier(t, testEmbedArchive(t))
+	if err := m.Start(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	defer m.Stop()
+	for _, name := range []string{"easytier-core", "easytier-cli"} {
+		p := filepath.Join(dir, "bin", name)
+		st, err := os.Stat(p)
+		if err != nil || st.Size() == 0 {
+			t.Fatalf("启动后应释放 %s: %v", p, err)
+		}
+	}
+	if !m.install.View().Installed.Present {
+		t.Error("安装页应显示 easytier 已安装到 bin")
+	}
+}
+
 // TestAPI 验证增删改接口：密钥脱敏并可凭占位符保留、冲突与非法参数被拒绝、
 // 只改某个实例只重启它自己、只改备注不重启、删除只停止被删的实例。
 func TestAPI(t *testing.T) {
