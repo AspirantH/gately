@@ -10,6 +10,14 @@
         },
         "type": "object"
       },
+      "app.healthResp": {
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "backup.LocalFile": {
         "properties": {
           "modTime": {
@@ -13007,7 +13015,7 @@
     },
     "/api/cron/test": {
       "post": {
-        "description": "Required permission: `cron:write`.",
+        "description": "**Available only to login sessions; API tokens cannot access this endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -13059,17 +13067,12 @@
             "description": "Token lacks the required permission"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Run a (possibly unsaved) task once as a test (not recorded in history, no retries); returns the variable values and the request and response or the command output",
         "tags": [
           "Scheduled task"
         ],
-        "x-required-scope": "cron:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/ddns/defaults": {
@@ -14850,7 +14853,7 @@
     },
     "/api/ddns/test-webhook": {
       "post": {
-        "description": "Required permission: `ddns:write`.",
+        "description": "**Available only to login sessions; API tokens cannot access this endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -14902,17 +14905,12 @@
             "description": "Token lacks the required permission"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Call the webhook once with a (possibly unsaved) task configuration; returns the variable values, the rendered request and the response",
         "tags": [
           "Dynamic DNS"
         ],
-        "x-required-scope": "ddns:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/docker/compose/projects": {
@@ -28891,6 +28889,49 @@
         "x-token-allowed": true
       }
     },
+    "/api/health": {
+      "get": {
+        "description": "Lets keepalived, load balancers and container health checks tell whether this machine can keep serving: returns 200 with `{\"status\":\"ok\"}` when healthy, otherwise 503 with `{\"status\":\"unavailable\"}`; the response carries nothing else. By default Web service, port forwarding and protocol routing are checked (disabled ones are skipped), and a listener that failed to start in any of them makes the machine unavailable. The `modules` parameter, a comma-separated list of module IDs, checks those modules instead (a listed module that is disabled or missing counts as unavailable); an empty value checks only that the process and admin interface respond. Without login `modules` may only list `webservice`, `portforward` and `protoroute`, and other modules return 400; with any valid API token or a login session any module may be listed.\n\n**Login-free endpoint**: needs no credentials; when a security entry is set, any valid API token passes it, while bans, local-network-only access and the hidden admin port still apply.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app.healthResp"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app.healthResp"
+                }
+              }
+            },
+            "description": "Service unavailable"
+          }
+        },
+        "summary": "Health check",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "!open",
+        "x-token-allowed": false
+      }
+    },
     "/api/history": {
       "get": {
         "description": "Session login only. The previous version is saved automatically each time a configuration is overwritten; the latest 30 are kept per configuration.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
@@ -34216,7 +34257,7 @@
     },
     "/api/notify/channels/test-webhook": {
       "post": {
-        "description": "Required permission: `notify:write`.",
+        "description": "**Available only to login sessions; API tokens cannot access this endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -34268,17 +34309,12 @@
             "description": "Token lacks the required permission"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Send a test notification with a (possibly unsaved) webhook channel configuration; returns the variable values, the rendered request and the response",
         "tags": [
           "Notification center"
         ],
-        "x-required-scope": "notify:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/notify/channels/{key}": {
@@ -47624,7 +47660,7 @@
     },
     "/api/stun/test-hook": {
       "post": {
-        "description": "Required permission: `stun:write`.",
+        "description": "**Available only to login sessions; API tokens cannot access this endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -47676,17 +47712,12 @@
             "description": "Token lacks the required permission"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Call the webhook or run the script once with a (possibly unsaved) configuration; returns the variable values and the request and response or the script output",
         "tags": [
           "STUN traversal"
         ],
-        "x-required-scope": "stun:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/access-path": {

@@ -33,6 +33,7 @@
       "guide/configuration": "Configuração e opções de execução",
       "guide/lists": "Agrupar, ordenar, operar em lote e duplicar",
       "guide/cli-mcp": "CLI e MCP",
+      "guide/high-availability": "Alta disponibilidade",
       "guide/migration": "Guia de migração",
       "guide/benchmarks": "Comparativo de desempenho",
       "guide/faq": "Perguntas frequentes",
@@ -98,8 +99,8 @@
   "home": {
     "pill": "Gratuito e de código aberto · Apache-2.0",
     "announce": {
-      "text": "v0.7.5: instalação por apt e Homebrew, configuração adicional dos programas gerenciados, diretório de projeto Compose, interface de administração como PWA →",
-      "link": "/pt-BR/news/v0.7.5"
+      "text": "v0.7.6: verificação de integridade e alta disponibilidade, abertura automática do firewall para redes sobrepostas, descoberta na rede local →",
+      "link": "/pt-BR/news/v0.7.6"
     },
     "titleLine1": "Uma única entrada para os seus serviços auto-hospedados",
     "titleLine2": "Proxy reverso, HTTPS, DDNS, travessia de NAT, WAF e bloqueios em um único binário",

@@ -10,6 +10,14 @@
         },
         "type": "object"
       },
+      "app.healthResp": {
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "backup.LocalFile": {
         "properties": {
           "modTime": {
@@ -13007,7 +13015,7 @@
     },
     "/api/cron/test": {
       "post": {
-        "description": "Permissão necessária: `cron:write`.",
+        "description": "**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -13059,17 +13067,12 @@
             "description": "O token não tem a permissão necessária"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Executa uma vez como teste uma tarefa (ainda não salva), sem registrar no histórico nem repetir; retorna os valores das variáveis e a requisição e resposta ou a saída do comando",
         "tags": [
           "Tarefa agendada"
         ],
-        "x-required-scope": "cron:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/ddns/defaults": {
@@ -14850,7 +14853,7 @@
     },
     "/api/ddns/test-webhook": {
       "post": {
-        "description": "Permissão necessária: `ddns:write`.",
+        "description": "**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -14902,17 +14905,12 @@
             "description": "O token não tem a permissão necessária"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Chama o webhook uma vez com a configuração (ainda não salva) da tarefa; retorna os valores das variáveis, a requisição gerada e a resposta",
         "tags": [
           "DNS dinâmico"
         ],
-        "x-required-scope": "ddns:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/docker/compose/projects": {
@@ -28891,6 +28889,49 @@
         "x-token-allowed": true
       }
     },
+    "/api/health": {
+      "get": {
+        "description": "Permite que o keepalived, balanceadores de carga e verificações de saúde de contêineres saibam se esta máquina pode continuar atendendo: retorna 200 com `{\"status\":\"ok\"}` quando saudável, caso contrário 503 com `{\"status\":\"unavailable\"}`; a resposta não traz mais nada. Por padrão verifica o serviço Web, o redirecionamento de portas e o roteamento por protocolo (os desativados são ignorados), e um listener que não conseguiu iniciar em qualquer um deles torna a máquina indisponível. O parâmetro `modules`, uma lista de IDs de módulo separados por vírgula, verifica esses módulos no lugar (um módulo listado que esteja desativado ou não exista conta como indisponível); um valor vazio verifica apenas se o processo e a interface de administração respondem. Sem login, `modules` só aceita `webservice`, `portforward` e `protoroute`, e outros módulos retornam 400; com qualquer token de API válido ou uma sessão logada, qualquer módulo pode ser listado.\n\n**Endpoint sem login**: não precisa de credenciais; quando há uma entrada de segurança definida, qualquer token de API válido passa por ela, e bloqueios, acesso somente pela rede local e porta de administração oculta continuam valendo.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app.healthResp"
+                }
+              }
+            },
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app.healthResp"
+                }
+              }
+            },
+            "description": "Serviço indisponível"
+          }
+        },
+        "summary": "Verificação de saúde",
+        "tags": [
+          "Sistema"
+        ],
+        "x-required-scope": "!open",
+        "x-token-allowed": false
+      }
+    },
     "/api/history": {
       "get": {
         "description": "Disponível apenas para sessões de login. A versão anterior é salva automaticamente sempre que uma configuração é sobrescrita; as 30 mais recentes são mantidas por configuração.\n\n**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
@@ -34216,7 +34257,7 @@
     },
     "/api/notify/channels/test-webhook": {
       "post": {
-        "description": "Permissão necessária: `notify:write`.",
+        "description": "**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -34268,17 +34309,12 @@
             "description": "O token não tem a permissão necessária"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Envia uma notificação de teste com a configuração (ainda não salva) de um canal webhook; retorna os valores das variáveis, a requisição gerada e a resposta",
         "tags": [
           "Central de notificações"
         ],
-        "x-required-scope": "notify:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/notify/channels/{key}": {
@@ -47624,7 +47660,7 @@
     },
     "/api/stun/test-hook": {
       "post": {
-        "description": "Permissão necessária: `stun:write`.",
+        "description": "**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -47676,17 +47712,12 @@
             "description": "O token não tem a permissão necessária"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Chama o webhook ou executa o script uma vez com uma configuração (ainda não salva); retorna os valores das variáveis e a requisição e resposta ou a saída do script",
         "tags": [
           "Travessia STUN"
         ],
-        "x-required-scope": "stun:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/access-path": {

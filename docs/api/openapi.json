@@ -10,6 +10,14 @@
         },
         "type": "object"
       },
+      "app.healthResp": {
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "backup.LocalFile": {
         "properties": {
           "modTime": {
@@ -13007,7 +13015,7 @@
     },
     "/api/cron/test": {
       "post": {
-        "description": "所需权限：`cron:write`。",
+        "description": "**仅登录会话可用，API 令牌无法访问此接口。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -13059,17 +13067,12 @@
             "description": "令牌缺少所需权限"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "用（可以尚未保存的）任务配置测试执行一次（不计入历史、不重试），返回变量取值、请求与响应或命令输出",
         "tags": [
           "计划任务"
         ],
-        "x-required-scope": "cron:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/ddns/defaults": {
@@ -14850,7 +14853,7 @@
     },
     "/api/ddns/test-webhook": {
       "post": {
-        "description": "所需权限：`ddns:write`。",
+        "description": "**仅登录会话可用，API 令牌无法访问此接口。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -14902,17 +14905,12 @@
             "description": "令牌缺少所需权限"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "用（可以尚未保存的）任务配置测试调用一次 Webhook，返回变量取值、渲染后的请求与响应",
         "tags": [
           "动态域名"
         ],
-        "x-required-scope": "ddns:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/docker/compose/projects": {
@@ -28891,6 +28889,49 @@
         "x-token-allowed": true
       }
     },
+    "/api/health": {
+      "get": {
+        "description": "供 keepalived、负载均衡器与容器健康检查判断本机能否继续提供服务：正常时返回 200 与 `{\"status\":\"ok\"}`，否则返回 503 与 `{\"status\":\"unavailable\"}`，响应中不含其他信息。默认检查 Web 服务、端口转发与协议分流（未开启的跳过），任一模块的监听启动失败即为不可用。`modules` 参数为逗号分隔的模块 ID，改为检查这些模块（列出的模块未开启或不存在时为不可用），参数为空时只检查进程与管理界面能否响应。未登录时 `modules` 只能列出 `webservice`、`portforward`、`protoroute`，其他模块返回 400；带任意有效 API 令牌或登录会话时可以列出任意模块。\n\n**免登录接口**：无需凭据；设置了安全入口时，带任意有效 API 令牌即可越过入口，封禁、仅限内网访问与隐藏管理端口仍然生效。",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app.healthResp"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app.healthResp"
+                }
+              }
+            },
+            "description": "服务不可用"
+          }
+        },
+        "summary": "健康检查",
+        "tags": [
+          "系统"
+        ],
+        "x-required-scope": "!open",
+        "x-token-allowed": false
+      }
+    },
     "/api/history": {
       "get": {
         "description": "仅登录会话可用。每次覆盖配置前自动保存旧版本，每个配置保留最近 30 个。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
@@ -34216,7 +34257,7 @@
     },
     "/api/notify/channels/test-webhook": {
       "post": {
-        "description": "所需权限：`notify:write`。",
+        "description": "**仅登录会话可用，API 令牌无法访问此接口。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -34268,17 +34309,12 @@
             "description": "令牌缺少所需权限"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "用（可以尚未保存的）Webhook 渠道配置发送一条测试通知，返回变量取值、渲染后的请求与响应",
         "tags": [
           "通知中心"
         ],
-        "x-required-scope": "notify:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/notify/channels/{key}": {
@@ -47624,7 +47660,7 @@
     },
     "/api/stun/test-hook": {
       "post": {
-        "description": "所需权限：`stun:write`。",
+        "description": "**仅登录会话可用，API 令牌无法访问此接口。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -47676,17 +47712,12 @@
             "description": "令牌缺少所需权限"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "用（可以尚未保存的）配置测试调用一次 Webhook 或执行一次脚本，返回变量取值、请求与响应或脚本输出",
         "tags": [
           "STUN 穿透"
         ],
-        "x-required-scope": "stun:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/access-path": {

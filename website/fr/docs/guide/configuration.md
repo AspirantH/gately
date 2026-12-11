@@ -33,7 +33,7 @@ Toute la configuration réside dans le dossier de configuration, avec un fichier
 
 **Paramètres → Général → Utilisation du stockage** affiche la capacité de la partition contenant le répertoire de configuration, la taille totale du répertoire de configuration et l'utilisation par usage : journaux d'exécution, audit des visiteurs, journal d'audit des opérations, historique de configuration, sauvegardes de configuration, données de protection, file de renvoi des notifications (`notify/`), données de réseau overlay, listes d'IP, certificats, base GeoIP, programmes gérés (`bin/`), données File Browser (`filebrowser/`), fichiers de configuration (y compris les projets Docker Compose dans `compose/`) et autres, pour savoir ce qui remplit le disque. Seules les tailles sont comptées et les liens symboliques ne sont pas suivis ; un **Répertoire des journaux** situé hors du répertoire de configuration est listé à part et n'est pas compté dans sa taille. Le comptage a lieu à l'ouverture de l'onglet ; cliquez sur **Actualiser** pour recompter.
 
-## Configuration déclarative
+## Configuration déclarative {#apply}
 
 Avec `-apply <dossier>`, chaque démarrage copie les fichiers `<nom>.json` de ce dossier par-dessus le dossier de configuration ; les fichiers au contenu identique ne sont pas réécrits. C'est pratique pour distribuer la configuration depuis un dépôt git, un ConfigMap Kubernetes ou un script de déploiement.
 
@@ -109,6 +109,8 @@ Lorsque vous administrez Gately à distance via un domaine, modifier la redirect
 - si rien n’est confirmé à l’échéance, Gately redémarre et restaure la configuration précédente au démarrage. La version modifiée est conservée dans l’[historique de configuration](/fr/docs/guide/audit). La page se recharge une fois Gately revenu et indique quelles modifications ont été annulées.
 
 La confirmation passe par un WebSocket : le navigateur ouvre toujours une nouvelle connexion pour lui, qui traverse donc la redirection et les écoutes modifiées. Les connexions persistantes ouvertes avant la modification atteignent encore l’ancienne cible après une mise à jour à chaud et ne prouvent rien sur la nouvelle configuration.
+
+Quand le WebSocket de confirmation ne s’ouvre pas, la page envoie une requête ordinaire pour vérifier que Gately est joignable. S’il l’est, seule la nouvelle connexion WebSocket a échoué, et la fenêtre indique qu’un proxy ou un CDN placé devant, les réglages de proxy du navigateur ou des extensions bloquent peut-être les WebSockets (sauf si la modification touche aux certificats, aux versions de TLS ou aux ports, qui peuvent à eux seuls faire échouer les nouvelles connexions). « Conserver » affiche alors un message correspondant.
 
 Les réglages qui ne s’appliquent qu’après redémarrage (adresses d’écoute de l’interface, activation des modules) sont enregistrés lorsque vous redémarrez depuis l’interface d’administration, et le délai démarre après le redémarrage. Si Gately démarre 3 fois de suite sans confirmation (par exemple parce que la nouvelle configuration l’empêche de fonctionner), la modification est aussi annulée. Si vous ouvrez l’interface à une nouvelle adresse alors qu’une modification est en attente, une boîte de dialogue propose « Conserver » ou « Revenir maintenant ».
 

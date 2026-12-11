@@ -33,7 +33,7 @@ Die gesamte Konfiguration liegt im Konfigurationsverzeichnis, mit einer einfache
 
 **Einstellungen → Allgemein → Speicherbelegung** zeigt die Kapazität der Partition mit dem Konfigurationsverzeichnis, die Gesamtgröße des Konfigurationsverzeichnisses und die Belegung nach Zweck: Laufzeitprotokolle, Besucher-Audit, Audit-Protokoll der Vorgänge, Konfigurationsverlauf, Konfigurationssicherungen, Schutzdaten, Warteschlange für erneute Benachrichtigungen (`notify/`), Overlay-Netzwerkdaten, IP-Listen, Zertifikate, GeoIP-Datenbank, verwaltete Programme (`bin/`), File-Browser-Daten (`filebrowser/`), Konfigurationsdateien (einschließlich Docker-Compose-Projekte in `compose/`) und Sonstiges, damit Sie sehen, was den Datenträger füllt. Es werden nur Größen gezählt, symbolischen Links wird nicht gefolgt; ein **Protokollverzeichnis** außerhalb des Konfigurationsverzeichnisses wird separat aufgeführt und nicht zu dessen Größe gezählt. Gezählt wird beim Öffnen des Tabs; **Aktualisieren** zählt erneut.
 
-## Deklarative Konfiguration
+## Deklarative Konfiguration {#apply}
 
 Mit `-apply <Verzeichnis>` kopiert Gately bei jedem Start die Dateien `<Name>.json` aus diesem Verzeichnis in das Konfigurationsverzeichnis; Dateien mit identischem Inhalt werden nicht neu geschrieben. So lässt sich die Konfiguration zentral aus einem Git-Repository, einer Kubernetes-ConfigMap oder einem Deployment-Skript ausrollen.
 
@@ -109,6 +109,8 @@ Wenn Sie Gately aus der Ferne über eine Domain verwalten, können Änderungen a
 - ist bei Fristende noch nichts bestätigt, startet Gately neu und stellt beim Start die vorherige Konfiguration wieder her. Die geänderte Fassung bleibt im [Konfigurationsverlauf](/de/docs/guide/audit). Die Seite lädt neu, sobald Gately wieder da ist, und zeigt an, welche Änderungen zurückgesetzt wurden.
 
 Die Bestätigung läuft über einen WebSocket: Der Browser öffnet dafür immer eine neue Verbindung, die also über die geänderte Weiterleitung und die Listener geht. Vor der Änderung geöffnete langlebige Verbindungen erreichen nach einem Hot-Update weiterhin das alte Ziel und beweisen nichts über die neue Konfiguration.
+
+Schlägt der WebSocket für die Bestätigung fehl, sendet die Seite eine gewöhnliche Anfrage, um zu prüfen, ob Gately erreichbar ist. Ist es erreichbar, ist nur die neue WebSocket-Verbindung gescheitert, und der Dialog weist darauf hin, dass ein vorgeschalteter Proxy oder CDN, die Proxy-Einstellungen des Browsers oder Erweiterungen WebSockets blockieren könnten (außer die Änderung betrifft Zertifikate, TLS-Versionen oder Ports, die neue Verbindungen von sich aus scheitern lassen können). „Behalten“ zeigt dann einen passenden Hinweis.
 
 Einstellungen, die erst nach einem Neustart wirken (Listen-Adressen der Oberfläche, Modulschalter), werden beim Neustart aus der Verwaltungsoberfläche erfasst, und die Frist beginnt nach dem Neustart. Startet Gately 3-mal hintereinander ohne Bestätigung (etwa weil die neue Konfiguration den Betrieb verhindert), wird ebenfalls zurückgesetzt. Öffnen Sie die Oberfläche unter einer neuen Adresse, während eine Änderung aussteht, fragt ein Dialog „Behalten“ oder „Jetzt zurücksetzen“.
 

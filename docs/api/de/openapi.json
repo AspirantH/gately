@@ -10,6 +10,14 @@
         },
         "type": "object"
       },
+      "app.healthResp": {
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "backup.LocalFile": {
         "properties": {
           "modTime": {
@@ -13007,7 +13015,7 @@
     },
     "/api/cron/test": {
       "post": {
-        "description": "Erforderliche Berechtigung: `cron:write`.",
+        "description": "**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -13059,17 +13067,12 @@
             "description": "Dem Token fehlt die erforderliche Berechtigung"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Führt eine (ggf. noch nicht gespeicherte) Aufgabe einmal testweise aus (ohne Verlaufseintrag und Wiederholung); liefert Variablenwerte und Anfrage und Antwort bzw. die Befehlsausgabe",
         "tags": [
           "Geplante Aufgaben"
         ],
-        "x-required-scope": "cron:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/ddns/defaults": {
@@ -14850,7 +14853,7 @@
     },
     "/api/ddns/test-webhook": {
       "post": {
-        "description": "Erforderliche Berechtigung: `ddns:write`.",
+        "description": "**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -14902,17 +14905,12 @@
             "description": "Dem Token fehlt die erforderliche Berechtigung"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Ruft den Webhook einmal mit der (ggf. noch nicht gespeicherten) Aufgabenkonfiguration auf; liefert Variablenwerte, die erzeugte Anfrage und die Antwort",
         "tags": [
           "Dynamisches DNS"
         ],
-        "x-required-scope": "ddns:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/docker/compose/projects": {
@@ -28891,6 +28889,49 @@
         "x-token-allowed": true
       }
     },
+    "/api/health": {
+      "get": {
+        "description": "Damit können keepalived, Load Balancer und Container-Healthchecks feststellen, ob dieser Rechner weiter Dienste bereitstellen kann: Im gesunden Zustand wird 200 mit `{\"status\":\"ok\"}` zurückgegeben, sonst 503 mit `{\"status\":\"unavailable\"}`; die Antwort enthält nichts weiter. Standardmäßig werden Webdienst, Portweiterleitung und Protokoll-Routing geprüft (deaktivierte werden übersprungen); ein Listener, der in einem davon nicht starten konnte, macht den Rechner nicht verfügbar. Der Parameter `modules`, eine kommagetrennte Liste von Modul-IDs, prüft stattdessen diese Module (ein aufgeführtes Modul, das deaktiviert ist oder fehlt, gilt als nicht verfügbar); ein leerer Wert prüft nur, ob Prozess und Verwaltungsoberfläche antworten. Ohne Anmeldung darf `modules` nur `webservice`, `portforward` und `protoroute` enthalten, andere Module ergeben 400; mit einem beliebigen gültigen API-Token oder einer Anmeldesitzung ist jedes Modul erlaubt.\n\n**Endpunkt ohne Anmeldung**: Es werden keine Zugangsdaten benötigt; ist ein Sicherheitseingang gesetzt, passiert jedes gültige API-Token ihn, während Sperren, der Zugriff nur aus dem lokalen Netz und der versteckte Admin-Port weiterhin gelten.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app.healthResp"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app.healthResp"
+                }
+              }
+            },
+            "description": "Dienst nicht verfügbar"
+          }
+        },
+        "summary": "Healthcheck",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "!open",
+        "x-token-allowed": false
+      }
+    },
     "/api/history": {
       "get": {
         "description": "Nur für Anmeldesitzungen verfügbar. Vor jedem Überschreiben einer Konfiguration wird die vorherige Version automatisch gespeichert; pro Konfiguration werden die letzten 30 behalten.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
@@ -34216,7 +34257,7 @@
     },
     "/api/notify/channels/test-webhook": {
       "post": {
-        "description": "Erforderliche Berechtigung: `notify:write`.",
+        "description": "**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -34268,17 +34309,12 @@
             "description": "Dem Token fehlt die erforderliche Berechtigung"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Sendet eine Testbenachrichtigung mit der (ggf. noch nicht gespeicherten) Webhook-Kanalkonfiguration; liefert Variablenwerte, die erzeugte Anfrage und die Antwort",
         "tags": [
           "Benachrichtigungszentrale"
         ],
-        "x-required-scope": "notify:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/notify/channels/{key}": {
@@ -47624,7 +47660,7 @@
     },
     "/api/stun/test-hook": {
       "post": {
-        "description": "Erforderliche Berechtigung: `stun:write`.",
+        "description": "**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -47676,17 +47712,12 @@
             "description": "Dem Token fehlt die erforderliche Berechtigung"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Ruft den Webhook einmal auf oder führt das Skript einmal aus, mit einer (ggf. noch nicht gespeicherten) Konfiguration; liefert Variablenwerte und Anfrage und Antwort bzw. die Skriptausgabe",
         "tags": [
           "STUN-Durchleitung"
         ],
-        "x-required-scope": "stun:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/access-path": {

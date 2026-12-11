@@ -33,6 +33,7 @@
       "guide/configuration": "設定と起動オプション",
       "guide/lists": "リストのグループ化・並べ替え・一括操作・複製",
       "guide/cli-mcp": "コマンドラインと MCP",
+      "guide/high-availability": "冗長構成（アクティブ/スタンバイ）",
       "guide/migration": "移行ガイド",
       "guide/benchmarks": "性能比較",
       "guide/faq": "よくある質問",
@@ -98,8 +99,8 @@
   "home": {
     "pill": "無料・オープンソース · Apache-2.0",
     "announce": {
-      "text": "v0.7.5 リリース：apt と Homebrew でのインストール、管理対象プログラムの追加設定、Compose のプロジェクトディレクトリ、管理画面の PWA 対応 →",
-      "link": "/ja/news/v0.7.5"
+      "text": "v0.7.6 リリース：ヘルスチェックと高可用性、ネットワーク接続機能のファイアウォール自動開放、LAN 内での検出 →",
+      "link": "/ja/news/v0.7.6"
     },
     "titleLine1": "セルフホストサービスの統一された入口",
     "titleLine2": "リバースプロキシ、HTTPS、DDNS、NAT 越え、WAF、BAN をひとつのバイナリで",

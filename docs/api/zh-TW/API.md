@@ -135,7 +135,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/ddns/providers` | `ddns:read` | 列出支援的 DNS 服務商及其所需參數 |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | 列出本機網卡及位址 |
 | POST | `/api/ddns/iptest` | `ddns:write` | 測試取得公網 IP |
-| POST | `/api/ddns/test-webhook` | `ddns:write` | 用（可以尚未儲存的）任務設定測試呼叫一次 Webhook，回傳變數取值、渲染後的請求與回應 |
+| POST | `/api/ddns/test-webhook` | 僅登入工作階段 | 用（可以尚未儲存的）任務設定測試呼叫一次 Webhook，回傳變數取值、渲染後的請求與回應 |
 | GET | `/api/ddns/defaults` | `ddns:read` | 讀取 DDNS 預設值 |
 | GET | `/api/ddns/settings` | `ddns:read` | 讀取 DDNS 全域設定 |
 | PUT | `/api/ddns/settings` | `ddns:write` | 儲存 DDNS 全域設定 |
@@ -162,7 +162,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/stun/netinterfaces` | `stun:read` | 列出本機網卡及位址 |
 | GET | `/api/stun/settings` | `stun:read` | 讀取 STUN 全域設定 |
 | PUT | `/api/stun/settings` | `stun:write` | 儲存 STUN 全域設定 |
-| POST | `/api/stun/test-hook` | `stun:write` | 用（可以尚未儲存的）設定測試呼叫一次 Webhook 或執行一次腳本，回傳變數取值、請求與回應或腳本輸出 |
+| POST | `/api/stun/test-hook` | 僅登入工作階段 | 用（可以尚未儲存的）設定測試呼叫一次 Webhook 或執行一次腳本，回傳變數取值、請求與回應或腳本輸出 |
 
 ## Tailscale 組網
 
@@ -664,7 +664,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/cron/tasks-delete` | `cron:write` | 批次刪除排程任務 |
 | PUT | `/api/cron/tasks-group` | `cron:write` | 批次設定排程任務分組 |
 | POST | `/api/cron/tasks/{key}/run` | `cron:write` | 立即執行一個排程任務 |
-| POST | `/api/cron/test` | `cron:write` | 用（可以尚未儲存的）任務設定測試執行一次（不計入歷史、不重試），回傳變數取值、請求與回應或命令輸出 |
+| POST | `/api/cron/test` | 僅登入工作階段 | 用（可以尚未儲存的）任務設定測試執行一次（不計入歷史、不重試），回傳變數取值、請求與回應或命令輸出 |
 | POST | `/api/cron/parse` | `cron:write` | 解析並預覽 Cron 運算式 |
 
 ## Docker 管理
@@ -892,7 +892,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/notify/event-types` | `notify:read` | 可訂閱的事件類型 |
 | GET | `/api/notify/history` | `notify:read` | 最近的投遞記錄 |
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | 向管道傳送測試通知 |
-| POST | `/api/notify/channels/test-webhook` | `notify:write` | 用（可以尚未儲存的）Webhook 渠道設定傳送一則測試通知，回傳變數取值、渲染後的請求與回應 |
+| POST | `/api/notify/channels/test-webhook` | 僅登入工作階段 | 用（可以尚未儲存的）Webhook 渠道設定傳送一則測試通知，回傳變數取值、渲染後的請求與回應 |
 | GET | `/api/notify/pending` | `notify:read` | 等待補推的通知 |
 | DELETE | `/api/notify/pending` | `notify:write` | 清空等待補推的通知 |
 
@@ -997,6 +997,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | 方法 | 路徑 | 所需權限 | 說明 |
 | --- | --- | --- | --- |
+| GET | `/api/health` | 免登入 | 健康檢查 |
 | GET | `/api/session` | 任意有效權杖 | 檢視目前驗證身分 |
 | GET | `/api/status` | `status:read` | 檢視系統與各模組狀態 |
 | PUT | `/api/system/server-name` | 僅登入工作階段 | 設定伺服器名稱 |
@@ -1092,6 +1093,12 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/account/totp/disable` | 僅登入工作階段 | 關閉兩步驟驗證 |
 
 ## 資料結構
+
+### app.healthResp
+
+| 欄位 | 類型 |
+| --- | --- |
+| `status` | string |
 
 ### backup.LocalFile
 

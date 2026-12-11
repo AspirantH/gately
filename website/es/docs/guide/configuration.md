@@ -33,7 +33,7 @@ Toda la configuración vive en el directorio de configuración, con un archivo d
 
 **Ajustes → General → Uso de almacenamiento** muestra la capacidad de la partición que contiene el directorio de configuración, el tamaño total del directorio de configuración y el uso por finalidad: registros de ejecución, auditoría de visitantes, registro de auditoría de operaciones, historial de configuración, copias de configuración, datos de protección, cola de reenvío de notificaciones (`notify/`), datos de red superpuesta, listas de IP, certificados, base de datos GeoIP, programas gestionados (`bin/`), datos de File Browser (`filebrowser/`), archivos de configuración (incluidos los proyectos de Docker Compose en `compose/`) y otros, para saber qué está llenando el disco. Solo se cuentan tamaños y no se siguen enlaces simbólicos; un **Directorio de registros** fuera del directorio de configuración se lista aparte y no cuenta en su tamaño. Se cuenta al abrir la pestaña; pulse **Actualizar** para volver a contar.
 
-## Configuración declarativa
+## Configuración declarativa {#apply}
 
 Con `-apply <directorio>`, en cada arranque los archivos `<nombre>.json` de ese directorio se copian sobre el directorio de configuración; los archivos con contenido idéntico no se reescriben. Es útil para distribuir la configuración desde un repositorio git, un ConfigMap de Kubernetes o un script de despliegue.
 
@@ -109,6 +109,8 @@ Al administrar Gately a distancia mediante un dominio, cambiar el reenvío de pu
 - Si al agotarse el plazo sigue sin confirmarse, Gately se reinicia y restaura la configuración anterior al arrancar. La versión modificada queda en el [Historial de configuración](/es/docs/guide/audit). La página se recarga cuando Gately vuelve e indica qué cambios se revirtieron.
 
 La confirmación usa un WebSocket: el navegador siempre abre una conexión nueva para él, así que pasa por el reenvío y las escuchas modificados. Las conexiones persistentes abiertas antes del cambio siguen llegando al destino anterior tras una actualización en caliente y no prueban nada sobre la nueva configuración.
+
+Si el WebSocket de la confirmación no se establece, la página envía una petición normal para comprobar si Gately es accesible. Si lo es, solo falló la nueva conexión WebSocket, y el cuadro de diálogo indica que un proxy o CDN situado delante, la configuración de proxy del navegador o alguna extensión pueden estar bloqueando los WebSockets (salvo que el cambio afecte a certificados, versiones de TLS o puertos, que por sí mismos pueden hacer fallar las conexiones nuevas). En ese caso «Conservar» muestra un aviso acorde.
 
 Los ajustes que solo se aplican tras reiniciar (direcciones de escucha de la interfaz, módulos activados) se registran al reiniciar desde la interfaz de administración, y el plazo empieza tras el reinicio. Si Gately arranca 3 veces seguidas sin confirmación (por ejemplo, la nueva configuración impide que funcione), también se revierte. Si abres la interfaz en una dirección nueva con un cambio pendiente, un diálogo te pregunta si «Conservar cambios» o «Revertir ahora».
 

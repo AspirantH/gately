@@ -10,6 +10,14 @@
         },
         "type": "object"
       },
+      "app.healthResp": {
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "backup.LocalFile": {
         "properties": {
           "modTime": {
@@ -13007,7 +13015,7 @@
     },
     "/api/cron/test": {
       "post": {
-        "description": "必要な権限: `cron:write`。",
+        "description": "**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -13059,17 +13067,12 @@
             "description": "トークンに必要な権限がありません"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "（未保存でもよい）タスク設定で 1 回テスト実行し（履歴に記録せず再試行もしない）、変数の値とリクエスト・レスポンスまたはコマンド出力を返す",
         "tags": [
           "スケジュールタスク"
         ],
-        "x-required-scope": "cron:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/ddns/defaults": {
@@ -14850,7 +14853,7 @@
     },
     "/api/ddns/test-webhook": {
       "post": {
-        "description": "必要な権限: `ddns:write`。",
+        "description": "**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -14902,17 +14905,12 @@
             "description": "トークンに必要な権限がありません"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "（未保存でもよい）タスク設定で Webhook を 1 回テスト呼び出しし、変数の値・展開後のリクエスト・レスポンスを返す",
         "tags": [
           "ダイナミック DNS"
         ],
-        "x-required-scope": "ddns:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/docker/compose/projects": {
@@ -28891,6 +28889,49 @@
         "x-token-allowed": true
       }
     },
+    "/api/health": {
+      "get": {
+        "description": "keepalived、ロードバランサー、コンテナのヘルスチェックが、このマシンがサービスを提供し続けられるかを判断するためのものです。正常時は 200 と `{\"status\":\"ok\"}`、それ以外は 503 と `{\"status\":\"unavailable\"}` を返し、レスポンスにはそれ以外の情報を含みません。既定では Web サービス、ポート転送、プロトコル振り分けを確認し（無効なものはスキップ）、いずれかのリスナーの起動に失敗していれば利用不可とします。`modules` パラメーターにカンマ区切りのモジュール ID を指定すると、それらのモジュールを確認します（指定したモジュールが無効または存在しない場合は利用不可）。空の値を指定すると、プロセスと管理画面が応答するかだけを確認します。未ログイン時に `modules` で指定できるのは `webservice`、`portforward`、`protoroute` だけで、それ以外のモジュールは 400 を返します。有効な API トークンまたはログインセッションがあれば任意のモジュールを指定できます。\n\n**ログイン不要のエンドポイント**：認証情報は不要です。セキュリティ入口を設定している場合は、有効な API トークンであれば入口を通過できます。ブロック、LAN 内のみのアクセス、管理ポートの隠蔽は引き続き適用されます。",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app.healthResp"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app.healthResp"
+                }
+              }
+            },
+            "description": "サービス利用不可"
+          }
+        },
+        "summary": "ヘルスチェック",
+        "tags": [
+          "システム"
+        ],
+        "x-required-scope": "!open",
+        "x-token-allowed": false
+      }
+    },
     "/api/history": {
       "get": {
         "description": "ログインセッションでのみ利用できます。設定を上書きするたびに旧バージョンが自動保存され、設定ごとに最新 30 件が保持されます。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
@@ -34216,7 +34257,7 @@
     },
     "/api/notify/channels/test-webhook": {
       "post": {
-        "description": "必要な権限: `notify:write`。",
+        "description": "**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -34268,17 +34309,12 @@
             "description": "トークンに必要な権限がありません"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "（未保存でもよい）Webhook チャネル設定でテスト通知を 1 件送信し、変数の値・展開後のリクエスト・レスポンスを返す",
         "tags": [
           "通知センター"
         ],
-        "x-required-scope": "notify:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/notify/channels/{key}": {
@@ -47624,7 +47660,7 @@
     },
     "/api/stun/test-hook": {
       "post": {
-        "description": "必要な権限: `stun:write`。",
+        "description": "**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -47676,17 +47712,12 @@
             "description": "トークンに必要な権限がありません"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "（未保存でもよい）設定で Webhook を 1 回呼び出すかスクリプトを 1 回実行し、変数の値とリクエスト・レスポンスまたはスクリプト出力を返す",
         "tags": [
           "STUN 穿透"
         ],
-        "x-required-scope": "stun:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/access-path": {

@@ -135,7 +135,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/ddns/providers` | `ddns:read` | 対応する DNS プロバイダーと必要なパラメーターを一覧表示 |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | ローカルのネットワークインターフェースとアドレスを一覧表示 |
 | POST | `/api/ddns/iptest` | `ddns:write` | パブリック IP の取得をテスト |
-| POST | `/api/ddns/test-webhook` | `ddns:write` | （未保存でもよい）タスク設定で Webhook を 1 回テスト呼び出しし、変数の値・展開後のリクエスト・レスポンスを返す |
+| POST | `/api/ddns/test-webhook` | ログインセッションのみ | （未保存でもよい）タスク設定で Webhook を 1 回テスト呼び出しし、変数の値・展開後のリクエスト・レスポンスを返す |
 | GET | `/api/ddns/defaults` | `ddns:read` | DDNS の既定値を読み取り |
 | GET | `/api/ddns/settings` | `ddns:read` | DDNS のグローバル設定を読み取り |
 | PUT | `/api/ddns/settings` | `ddns:write` | DDNS のグローバル設定を保存 |
@@ -162,7 +162,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/stun/netinterfaces` | `stun:read` | ローカルのネットワークインターフェースとアドレスを一覧表示 |
 | GET | `/api/stun/settings` | `stun:read` | STUN のグローバル設定を読み取り |
 | PUT | `/api/stun/settings` | `stun:write` | STUN のグローバル設定を保存 |
-| POST | `/api/stun/test-hook` | `stun:write` | （未保存でもよい）設定で Webhook を 1 回呼び出すかスクリプトを 1 回実行し、変数の値とリクエスト・レスポンスまたはスクリプト出力を返す |
+| POST | `/api/stun/test-hook` | ログインセッションのみ | （未保存でもよい）設定で Webhook を 1 回呼び出すかスクリプトを 1 回実行し、変数の値とリクエスト・レスポンスまたはスクリプト出力を返す |
 
 ## Tailscale ネットワーク
 
@@ -664,7 +664,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/cron/tasks-delete` | `cron:write` | スケジュールタスク の一括削除 |
 | PUT | `/api/cron/tasks-group` | `cron:write` | スケジュールタスク のグループを一括設定 |
 | POST | `/api/cron/tasks/{key}/run` | `cron:write` | スケジュールタスクを即時実行 |
-| POST | `/api/cron/test` | `cron:write` | （未保存でもよい）タスク設定で 1 回テスト実行し（履歴に記録せず再試行もしない）、変数の値とリクエスト・レスポンスまたはコマンド出力を返す |
+| POST | `/api/cron/test` | ログインセッションのみ | （未保存でもよい）タスク設定で 1 回テスト実行し（履歴に記録せず再試行もしない）、変数の値とリクエスト・レスポンスまたはコマンド出力を返す |
 | POST | `/api/cron/parse` | `cron:write` | Cron 式を解析してプレビュー |
 
 ## Docker 管理
@@ -892,7 +892,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/notify/event-types` | `notify:read` | 購読可能なイベントタイプ |
 | GET | `/api/notify/history` | `notify:read` | 最近の配信履歴 |
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | チャネルにテスト通知を送信 |
-| POST | `/api/notify/channels/test-webhook` | `notify:write` | （未保存でもよい）Webhook チャネル設定でテスト通知を 1 件送信し、変数の値・展開後のリクエスト・レスポンスを返す |
+| POST | `/api/notify/channels/test-webhook` | ログインセッションのみ | （未保存でもよい）Webhook チャネル設定でテスト通知を 1 件送信し、変数の値・展開後のリクエスト・レスポンスを返す |
 | GET | `/api/notify/pending` | `notify:read` | 再送待ちの通知 |
 | DELETE | `/api/notify/pending` | `notify:write` | 再送待ちの通知をクリア |
 
@@ -997,6 +997,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | メソッド | パス | 必要な権限 | 説明 |
 | --- | --- | --- | --- |
+| GET | `/api/health` | ログイン不要 | ヘルスチェック |
 | GET | `/api/session` | 任意の有効なトークン | 現在の認証 ID を表示 |
 | GET | `/api/status` | `status:read` | システムと各モジュールの状態を表示 |
 | PUT | `/api/system/server-name` | ログインセッションのみ | サーバー名を設定 |
@@ -1092,6 +1093,12 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/account/totp/disable` | ログインセッションのみ | 2 要素認証を無効化 |
 
 ## データ構造
+
+### app.healthResp
+
+| フィールド | 型 |
+| --- | --- |
+| `status` | string |
 
 ### backup.LocalFile
 
