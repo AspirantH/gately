@@ -110,8 +110,9 @@ if pidof gately || [ -e /etc/init.d/gately ] || [ -n "$(ls /etc/rc.d | grep gate
 fi
 '
 
+# 官方 rootfs 容器里没有内核模块源，kmod-tun/kmod-fuse 只做元数据检查，冒烟测试用 --force-depends 跳过解析。
 check "$OPKG_IMAGE" '
-opkg install /pkgs/*.ipk
+opkg install --force-depends /pkgs/*.ipk
 sleep 3
 pidof gately
 /etc/init.d/gately enabled
@@ -125,13 +126,13 @@ sleep 1
 '
 
 check "$APK_IMAGE" '
-apk add --allow-untrusted /pkgs/*.apk
+apk add --allow-untrusted --force-depends /pkgs/*.apk
 sleep 3
 pidof gately
 /etc/init.d/gately enabled
 grep -qx "P:gately" /lib/apk/db/installed
 grep -qx "P:luci-app-gately" /lib/apk/db/installed
-WRONG_ARCH_INSTALL="apk add --allow-untrusted /wrong/gately_v0.0.0-rc1_openwrt_arm64.apk;apk add --allow-untrusted /wrong/gately_v0.0.1_openwrt_arm64.apk"
+WRONG_ARCH_INSTALL="apk add --allow-untrusted --force-depends /wrong/gately_v0.0.0-rc1_openwrt_arm64.apk;apk add --allow-untrusted --force-depends /wrong/gately_v0.0.1_openwrt_arm64.apk"
 '"$WRONG_ARCH_CHECK$LUCI_CHECK"'
 apk del luci-app-gately gately
 sleep 1
