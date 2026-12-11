@@ -65,8 +65,9 @@ jobs:
             ext=""; [ "$os" = windows ] && ext=".exe"
             # mips 路由器大多没有硬件浮点，使用软浮点以免运行时报非法指令。
             # coraza.disabled_operators.validateSchema 去掉 WAF 用不到的 @validateSchema 及其依赖，程序约小 2.3 MB（与 Makefile、Dockerfile 一致）
-            # 先按目标平台编译精简 rclone 写入内嵌资源，再编译 Gately
+            # 先按目标平台写入 rclone 与 EasyTier 的内嵌资源，再编译 Gately
             go run ./tools/embed-rclone "$os" "$arch"
+            go run ./tools/embed-easytier "$os" "$arch"
             GOOS=$os GOARCH=$arch GOMIPS=softfloat CGO_ENABLED=0 go build -trimpath -tags coraza.disabled_operators.validateSchema -ldflags "$LDFLAGS" -o dist/gately$ext ./cmd/gately
             # 飞牛 fpk 与 OpenWrt 安装包需要裸二进制，先留一份
             if [ "$os" = linux ]; then
