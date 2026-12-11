@@ -277,6 +277,8 @@ func TestStarting(t *testing.T) {
 // TestNotInstalled 验证没有程序时提示安装，停用的实例不报错。
 func TestNotInstalled(t *testing.T) {
 	m, _ := newTestModule(t)
+	// 本用例验证“未安装”，临时屏蔽编译时内嵌的版本，避免测试依赖构建产物
+	disableEmbeddedEasyTier(t)
 	// 隔离 PATH，避免本机恰好装了 easytier
 	t.Setenv("PATH", t.TempDir())
 	m.cfg.Instances = []Instance{{Key: "a", Name: "on", Enable: true, Options: validOptions()}, {Key: "b", Name: "off", Options: validOptions()}}
