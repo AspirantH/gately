@@ -112,7 +112,8 @@ fi
 
 # 官方 rootfs 容器里没有内核模块源，kmod-tun/kmod-fuse 只做元数据检查，冒烟测试用 --force-depends 跳过解析。
 check "$OPKG_IMAGE" '
-opkg install --force-depends /pkgs/*.ipk
+opkg install --force-depends /pkgs/*.ipk || true
+# 依赖解析在容器里必然报错，改由下面的安装状态与服务运行检查判定成败
 sleep 3
 pidof gately
 /etc/init.d/gately enabled
@@ -126,7 +127,8 @@ sleep 1
 '
 
 check "$APK_IMAGE" '
-apk add --allow-untrusted --force-depends /pkgs/*.apk
+apk add --allow-untrusted --force-depends /pkgs/*.apk || true
+# 同样用安装状态与服务运行检查代替 apk 的依赖解析退出码
 sleep 3
 pidof gately
 /etc/init.d/gately enabled
