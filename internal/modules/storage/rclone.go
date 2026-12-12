@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strconv"
 	"strings"
@@ -172,6 +173,18 @@ const (
 	rcloneUnmountWait = 2 * time.Second
 	rcloneUnmountPoll = 50 * time.Millisecond
 )
+
+// rclone 在退出时会先自行 umount；挂载点被其他进程占用时会打印这条错误，
+// 随后 Gately 的 umount -l 仍会完成清理。只过滤这一条已知的良性日志，
+// 不影响启动失败、认证失败等真正的挂载错误。
+var rcloneBusyUnmountRe = regexp.MustCompile(`(?i)failed to unmount:.*(?:resource busy|device busy)`)
+
+func rcloneLogLine(line string) string {
+	if rcloneBusyUnmountRe.MatchString(line) {
+		return ""
+	}
+	return proc.MaskURLPaths(line)
+}
 
 // rcloneCleanupMount 在重启前释放旧的 FUSE 挂载。umount -l 后内核清理是异步的，
 // 固定 sleep 不足以消除 "transport endpoint is not connected"，这里轮询挂载表。
@@ -816,7 +829,7 @@ func (m *Module) rcloneSpecLocked(key string, mt *Mount, remoteName string) (pro
 		Module:  ID,
 		Name:    snapshot.Name,
 		OnStart: func() { logger.Infof("已将 %s 挂载到 %s", snapshot.URL, snapshot.MountPoint) },
-		LogLine: func(line string) string { return proc.MaskURLPaths(line) },
+		LogLine: rcloneLogLine,
 	}, nil
 }
 

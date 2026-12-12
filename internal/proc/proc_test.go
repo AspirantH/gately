@@ -224,6 +224,25 @@ func TestRunLogLine(t *testing.T) {
 	}
 }
 
+// TestRunLogLineEmptyDropsLine 验证 LogLine 返回空串表示丢弃整行，不写入空日志。
+func TestRunLogLineEmptyDropsLine(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("依赖 sh")
+	}
+	buf, log := newLog()
+	onLineCalled := false
+	spec := Spec{Path: "sh", Args: []string{"-c", "echo noisy"}, LogLine: func(string) string { return "" }, OnLine: func(string) { onLineCalled = true }}
+	if err := Run(context.Background(), spec, log); err != nil {
+		t.Fatal(err)
+	}
+	if hasLog(buf, logbuf.LevelInfo, "noisy") {
+		t.Error("LogLine 返回空串时不应写入日志")
+	}
+	if onLineCalled {
+		t.Error("被过滤的行不应触发 OnLine")
+	}
+}
+
 // TestOnStartBeforeOutput 验证 OnStart 一定先于本次启动的任何输出行执行：
 // 进程一启动就打印的行若先被处理，OnStart 里清除上次运行状态的逻辑会把它抹掉（EasyTier 的 TUN 错误提示曾因此偶发丢失）。
 func TestOnStartBeforeOutput(t *testing.T) {

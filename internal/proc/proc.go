@@ -372,6 +372,10 @@ func execOnce(ctx context.Context, spec Spec, log *logbuf.Logger, onStarted func
 		if spec.LogLine != nil {
 			logged = spec.LogLine(line)
 		}
+		// LogLine 返回空串表示丢弃这一行，避免把被过滤的良性提示写成空日志。
+		if logged == "" {
+			return
+		}
 		log.Log(classify(logged), logged)
 		// 保留末尾几行脱敏后的输出：进程异常退出时 Go 只给出 exit status N，
 		// 真实原因（如依赖缺失、认证失败）都在最后几行 stdout/stderr 里。

@@ -16,6 +16,17 @@ import (
 	"github.com/wangwanjie/gately/internal/proc"
 )
 
+func TestRCloneLogLineFiltersBusyUnmount(t *testing.T) {
+	busy := "ERROR : /alist: Failed to unmount: exit status 1: fusermount3: failed to unmount /alist: Resource busy"
+	if got := rcloneLogLine(busy); got != "" {
+		t.Errorf("退出时的 Resource busy 提示应被过滤，实际 %q", got)
+	}
+	real := "ERROR : /alist: Failed to open: auth failed"
+	if got := rcloneLogLine(real); got != real {
+		t.Errorf("真正的挂载错误不应被过滤，实际 %q", got)
+	}
+}
+
 func TestRCloneAssetName(t *testing.T) {
 	cases := []struct {
 		p    binstall.Platform
