@@ -18,12 +18,24 @@ on:
         required: false
         type: boolean
         default: true
+      rclone_version:
+        description: '内嵌 rclone 版本（留空则自动使用最新正式版，例如 v1.76.1）'
+        required: false
+        type: string
+        default: ''
+      easytier_version:
+        description: '内嵌 EasyTier 版本（留空则自动使用最新正式版，例如 v2.6.4）'
+        required: false
+        type: string
+        default: ''
   push:
     tags: ["v*"]
 
 # 手动触发时用输入版本号，tag 触发时用 ref_name
 env:
   RELEASE_VERSION: ${{ inputs.version || github.ref_name }}
+  RCLONE_VERSION: ${{ inputs.rclone_version }}
+  EASYTIER_VERSION: ${{ inputs.easytier_version }}
 
 permissions:
   contents: write
@@ -34,6 +46,9 @@ permissions:
 jobs:
   binaries:
     runs-on: ubuntu-latest
+    # embed-easytier 读取 release digest 时需要使用 token，避免未认证 API 限流
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     # 创建 Release、无密钥签名与构建来源证明所需的权限
     permissions:
       contents: write
@@ -54,6 +69,18 @@ jobs:
           go-version-file: go.mod
       - name: 构建前端
         run: cd web && pnpm install --frozen-lockfile && pnpm build
+      - name: 解析内嵌依赖版本
+        run: |
+          # 矩阵式交叉编译前只解析一次，避免构建过程中上游发版导致不同架构内嵌不同版本。
+          if [ -z "${RCLONE_VERSION:-}" ]; then
+            RCLONE_VERSION=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/rclone/rclone/releases/latest | sed 's#.*/tag/##')
+            echo "RCLONE_VERSION=$RCLONE_VERSION" >> "$GITHUB_ENV"
+          fi
+          if [ -z "${EASYTIER_VERSION:-}" ]; then
+            EASYTIER_VERSION=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/EasyTier/EasyTier/releases/latest | sed 's#.*/tag/##')
+            echo "EASYTIER_VERSION=$EASYTIER_VERSION" >> "$GITHUB_ENV"
+          fi
+          echo "内嵌版本: rclone=${RCLONE_VERSION} easytier=${EASYTIER_VERSION}" >> "$GITHUB_STEP_SUMMARY"
       - name: 交叉编译
         run: |
           mkdir -p dist

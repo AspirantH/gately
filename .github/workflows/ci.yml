@@ -56,7 +56,13 @@ jobs:
           deploy/homebrew/formula.sh v0.0.0 "$RUNNER_TEMP/checksums.txt" > "$RUNNER_TEMP/gately.rb"
           ruby -c "$RUNNER_TEMP/gately.rb"
       - name: 交叉编译
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # 与 Release 一致：循环前只解析一次版本，所有架构共用，便于设置 RCLONE_VERSION / EASYTIER_VERSION 复现构建。
+          export RCLONE_VERSION=${RCLONE_VERSION:-$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/rclone/rclone/releases/latest | sed 's#.*/tag/##')}
+          export EASYTIER_VERSION=${EASYTIER_VERSION:-$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/EasyTier/EasyTier/releases/latest | sed 's#.*/tag/##')}
+          echo "内嵌版本: rclone=${RCLONE_VERSION} easytier=${EASYTIER_VERSION}"
           for target in linux/amd64 linux/arm64 linux/arm linux/mipsle linux/mips linux/riscv64 windows/amd64 darwin/arm64 freebsd/amd64; do
             GOOS=${target%/*} GOARCH=${target#*/}
             go run ./tools/embed-rclone "$GOOS" "$GOARCH"

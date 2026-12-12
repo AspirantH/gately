@@ -30,6 +30,46 @@ func TestArchName(t *testing.T) {
 	}
 }
 
+func TestNormalizeVersion(t *testing.T) {
+	cases := map[string]string{
+		"v2.6.4":   "v2.6.4",
+		"2.6.4":    "v2.6.4",
+		" v2.6.4 ": "v2.6.4",
+	}
+	for in, want := range cases {
+		got, err := normalizeVersion(in)
+		if err != nil || got != want {
+			t.Errorf("normalizeVersion(%q) = %q, %v，期望 %q", in, got, err, want)
+		}
+	}
+	for _, in := range []string{"", "latest", "v2.6", "v2.6.4/evil"} {
+		if _, err := normalizeVersion(in); err == nil {
+			t.Errorf("normalizeVersion(%q) 应返回错误", in)
+		}
+	}
+}
+
+func TestTagFromURL(t *testing.T) {
+	got, err := tagFromURL("https://github.com/EasyTier/EasyTier/releases/tag/v2.6.4")
+	if err != nil || got != "v2.6.4" {
+		t.Fatalf("tagFromURL = %q, %v", got, err)
+	}
+	if _, err := tagFromURL("https://github.com/EasyTier/EasyTier/releases/latest"); err == nil {
+		t.Error("非 tag 地址应返回错误")
+	}
+}
+
+func TestAssetNameUsesVersion(t *testing.T) {
+	got, err := assetName("v9.9.9", "linux", "amd64", "")
+	if err != nil || got != "easytier-linux-x86_64-v9.9.9.zip" {
+		t.Fatalf("assetName = %q, %v", got, err)
+	}
+	got, err = assetName("v9.9.9", "linux", "mipsle", "")
+	if err != nil || got != "easytier-linux-mipsel-v9.9.9.zip" {
+		t.Fatalf("assetName = %q, %v", got, err)
+	}
+}
+
 func TestExtract(t *testing.T) {
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)

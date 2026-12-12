@@ -4,8 +4,9 @@
 //
 // 用法：go run ./tools/embed-easytier [goos goarch [goarm]]
 // 不传参数时使用当前运行环境；Makefile/CI 在交叉编译前调用本工具。
-// 默认按 GitHub release 的 digest 校验；离线时设置 EASYTIER_LOCAL_ZIP 指向本地 zip，
-// 可再用 EASYTIER_LOCAL_SHA256 指定期望摘要。官方没有发布该平台包时写入空占位文件。
+// 默认解析 GitHub latest 正式版并按 release digest 校验；设置 EASYTIER_VERSION 可锁定版本。
+// 离线时设置 EASYTIER_LOCAL_ZIP 指向本地 zip，可再用 EASYTIER_LOCAL_SHA256 指定期望摘要。
+// 官方没有发布该平台包时写入空占位文件。
 package main
 
 import (
@@ -19,18 +20,20 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"sort"
 	"strings"
 	"time"
 )
 
-const (
-	repo    = "EasyTier/EasyTier"
-	version = "v2.6.4"
-)
+const repo = "EasyTier/EasyTier"
+
+// versionTagRe 只接受 GitHub release tag 形式的版本号，避免把任意跳转地址当成版本。
+var versionTagRe = regexp.MustCompile(`^v\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$`)
 
 type releaseAsset struct {
 	Name   string `json:"name"`
@@ -45,6 +48,53 @@ type embedFile struct {
 	name string
 	mode int64
 	data []byte
+}
+
+// normalizeVersion 允许 EASYTIER_VERSION 省略 v 前缀，并校验版本格式。
+func normalizeVersion(s string) (string, error) {
+	v := strings.TrimSpace(s)
+	if v == "" {
+		return "", fmt.Errorf("版本号为空")
+	}
+	if !strings.HasPrefix(v, "v") {
+		v = "v" + v
+	}
+	if !versionTagRe.MatchString(v) {
+		return "", fmt.Errorf("版本号 %q 不合法", v)
+	}
+	return v, nil
+}
+
+// tagFromURL 从 GitHub release 跳转后的地址中提取 tag。
+func tagFromURL(raw string) (string, error) {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return "", err
+	}
+	const marker = "/tag/"
+	i := strings.LastIndex(u.Path, marker)
+	if i < 0 {
+		return "", fmt.Errorf("无法从 %s 解析版本号", raw)
+	}
+	return normalizeVersion(u.Path[i+len(marker):])
+}
+
+// latestVersion 通过 GitHub /releases/latest 跳转解析最新正式版，不依赖 GitHub API 配额。
+func latestVersion(client *http.Client, repo string) (string, error) {
+	req, err := http.NewRequest(http.MethodHead, "https://github.com/"+repo+"/releases/latest", nil)
+	if err != nil {
+		return "", err
+	}
+	req.Header.Set("User-Agent", "gately-embed-easytier")
+	resp, err := client.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("查询 %s 最新版本失败: HTTP %d", repo, resp.StatusCode)
+	}
+	return tagFromURL(resp.Request.URL.String())
 }
 
 func findRoot() (string, error) {
@@ -104,7 +154,7 @@ func archName(goos, goarch, goarm string) (string, error) {
 	return "", fmt.Errorf("EasyTier 没有提供 %s/%s 的程序", goos, goarch)
 }
 
-func assetName(goos, goarch, goarm string) (string, error) {
+func assetName(version, goos, goarch, goarm string) (string, error) {
 	arch, err := archName(goos, goarch, goarm)
 	if err != nil {
 		return "", err
@@ -142,6 +192,11 @@ func httpGet(client *http.Client, url string, ua string) ([]byte, error) {
 	}
 	if ua != "" {
 		req.Header.Set("User-Agent", ua)
+	}
+	// API 用于读取 release digest；CI 传入 GITHUB_TOKEN 可避免未认证请求触发限流。
+	// 只给 api.github.com 发送凭据，下载发布包时不带 Authorization。
+	if token := strings.TrimSpace(os.Getenv("GITHUB_TOKEN")); token != "" && strings.Contains(url, "api.github.com/") {
+		req.Header.Set("Authorization", "Bearer "+token)
 	}
 	resp, err := client.Do(req)
 	if err != nil {
@@ -299,8 +354,29 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+	client := &http.Client{Timeout: 10 * time.Minute}
+	local := strings.TrimSpace(os.Getenv("EASYTIER_LOCAL_ZIP"))
+	version := strings.TrimSpace(os.Getenv("EASYTIER_VERSION"))
+	if version != "" {
+		version, err = normalizeVersion(version)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+	} else if local == "" {
+		version, err = latestVersion(client, repo)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+	} else {
+		version = "local"
+	}
+	if version != "local" {
+		fmt.Printf("使用 EasyTier 版本 %s\n", version)
+	}
 
-	name, assetErr := assetName(goos, goarch, goarm)
+	name, assetErr := assetName(version, goos, goarch, goarm)
 	platform := strings.Trim(strings.Join([]string{goos, goarch, goarm}, "/"), "/")
 	if assetErr != nil {
 		target, writeErr := writeTarget(root, nil)
@@ -312,9 +388,8 @@ func main() {
 		return
 	}
 
-	client := &http.Client{Timeout: 10 * time.Minute}
 	var zipData []byte
-	if local := strings.TrimSpace(os.Getenv("EASYTIER_LOCAL_ZIP")); local != "" {
+	if local != "" {
 		zipData, err = os.ReadFile(local)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "读取 EASYTIER_LOCAL_ZIP 失败: %v\n", err)
@@ -367,7 +442,7 @@ func main() {
 		os.Exit(1)
 	}
 	st, _ := os.Stat(target)
-	fmt.Printf("已内嵌 EasyTier: %s (%s, %d 字节)\n", target, platform, st.Size())
+	fmt.Printf("已内嵌 EasyTier %s: %s (%s, %d 字节)\n", version, target, platform, st.Size())
 }
 
 func runtimeGOOS() string {
