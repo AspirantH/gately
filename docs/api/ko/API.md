@@ -38,6 +38,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `tailscale` | Tailscale 네트워킹 | `tailscale:read`、`tailscale:write` |
 | `netbird` | NetBird 네트워크 | `netbird:read`、`netbird:write` |
 | `easytier` | EasyTier 네트워크 | `easytier:read`、`easytier:write` |
+| `wireguard` | WireGuard 네트워크 | `wireguard:read`、`wireguard:write` |
 | `frp` | frp 내부망 터널링 | `frp:read`、`frp:write` |
 | `cloudflared` | Cloudflare 터널 | `cloudflared:read`、`cloudflared:write` |
 | `ssl` | SSL 인증서 | `ssl:read`、`ssl:write` |
@@ -57,6 +58,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `notify` | 알림 센터 | `notify:read`、`notify:write` |
 | `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | 성능 모니터링 | `perf:read`、`perf:write` |
+| `uptime` | 가용성 모니터링 | `uptime:read`、`uptime:write` |
 | `nettools` | 네트워크 진단 | `nettools:read`、`nettools:write` |
 | `backup` | 설정 백업 | `backup:read`、`backup:write` |
 | `status` | 시스템 상태 | `status:read` |
@@ -64,6 +66,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `metrics` | 모니터링 지표 (Prometheus) | `metrics:read` |
 | `import` | Lucky 설정 가져오기 | `import:write` |
 | `fileusers` | 파일 서비스 공유 사용자 | `fileusers:read`、`fileusers:write` |
+| `dnscreds` | DNS 공급자 자격 증명 | `dnscreds:read`、`dnscreds:write` |
 
 와일드카드: `*:read`는 모든 모듈 읽기 전용, `*:write` 또는 `*`는 모든 모듈 읽기/쓰기를 의미합니다.
 
@@ -74,6 +77,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/portforward/logs` | `portforward:read` | 모듈 실행 로그 보기 |
 | GET | `/api/portforward/logs/sources` | `portforward:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/portforward/logs/export` | `portforward:read` | 모듈 로그 내보내기 |
+| GET | `/api/portforward/logs/context` | `portforward:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/portforward/logs/stats` | `portforward:read` | 모듈 로그 이상 개요 |
+| GET | `/api/portforward/logs/debug` | `portforward:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/portforward/logs/debug` | `portforward:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/portforward/logs/debug` | `portforward:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/portforward/logs` | `portforward:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/portforward/rules` | `portforward:read` | 포트 포워딩 규칙 목록 조회 |
 | POST | `/api/portforward/rules` | `portforward:write` | 포트 포워딩 규칙 추가 |
@@ -95,6 +103,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/protoroute/logs` | `protoroute:read` | 모듈 실행 로그 보기 |
 | GET | `/api/protoroute/logs/sources` | `protoroute:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/protoroute/logs/export` | `protoroute:read` | 모듈 로그 내보내기 |
+| GET | `/api/protoroute/logs/context` | `protoroute:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/protoroute/logs/stats` | `protoroute:read` | 모듈 로그 이상 개요 |
+| GET | `/api/protoroute/logs/debug` | `protoroute:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/protoroute/logs/debug` | `protoroute:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/protoroute/logs/debug` | `protoroute:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/protoroute/logs` | `protoroute:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/protoroute/rules` | `protoroute:read` | 프로토콜 라우팅 규칙 목록 조회 |
 | POST | `/api/protoroute/rules` | `protoroute:write` | 프로토콜 라우팅 규칙 추가 |
@@ -116,6 +129,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/ddns/logs` | `ddns:read` | 모듈 실행 로그 보기 |
 | GET | `/api/ddns/logs/sources` | `ddns:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/ddns/logs/export` | `ddns:read` | 모듈 로그 내보내기 |
+| GET | `/api/ddns/logs/context` | `ddns:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/ddns/logs/stats` | `ddns:read` | 모듈 로그 이상 개요 |
+| GET | `/api/ddns/logs/debug` | `ddns:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/ddns/logs/debug` | `ddns:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/ddns/logs/debug` | `ddns:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/ddns/logs` | `ddns:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/ddns/tasks` | `ddns:read` | DDNS 작업 목록 조회 |
 | POST | `/api/ddns/tasks` | `ddns:write` | DDNS 작업 추가 |
@@ -134,8 +152,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/ddns/tasks/{key}/records-layout` | `ddns:write` | 작업 내 DNS 레코드의 순서와 그룹 조정 |
 | GET | `/api/ddns/providers` | `ddns:read` | 지원되는 DNS 서비스 제공자와 필요한 매개변수 목록 조회 |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | 이 장치의 네트워크 카드 및 주소 목록 조회 |
+| GET | `/api/ddns/dhcpv6-leases` | `ddns:read` | OpenWrt odhcpd의 현재 DHCPv6 임대 장치 목록(DUID별로 묶음) |
 | POST | `/api/ddns/iptest` | `ddns:write` | 공인 IP 가져오기 테스트 |
-| POST | `/api/ddns/test-webhook` | `ddns:write` | (저장 전이어도 되는) 작업 설정으로 Webhook을 한 번 테스트 호출하고 변수 값, 렌더링된 요청과 응답을 반환 |
+| POST | `/api/ddns/test-webhook` | 로그인 세션 전용 | (저장 전이어도 되는) 작업 설정으로 Webhook을 한 번 테스트 호출하고 변수 값, 렌더링된 요청과 응답을 반환 |
 | GET | `/api/ddns/defaults` | `ddns:read` | DDNS 기본값 읽기 |
 | GET | `/api/ddns/settings` | `ddns:read` | DDNS 전역 설정 읽기 |
 | PUT | `/api/ddns/settings` | `ddns:write` | DDNS 전역 설정 저장 |
@@ -147,6 +166,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/stun/logs` | `stun:read` | 모듈 실행 로그 보기 |
 | GET | `/api/stun/logs/sources` | `stun:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/stun/logs/export` | `stun:read` | 모듈 로그 내보내기 |
+| GET | `/api/stun/logs/context` | `stun:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/stun/logs/stats` | `stun:read` | 모듈 로그 이상 개요 |
+| GET | `/api/stun/logs/debug` | `stun:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/stun/logs/debug` | `stun:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/stun/logs/debug` | `stun:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/stun/logs` | `stun:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/stun/rules` | `stun:read` | STUN 규칙 목록 조회 |
 | POST | `/api/stun/rules` | `stun:write` | STUN 규칙 추가 |
@@ -162,7 +186,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/stun/netinterfaces` | `stun:read` | 이 장치의 네트워크 카드 및 주소 목록 조회 |
 | GET | `/api/stun/settings` | `stun:read` | STUN 전역 설정 읽기 |
 | PUT | `/api/stun/settings` | `stun:write` | STUN 전역 설정 저장 |
-| POST | `/api/stun/test-hook` | `stun:write` | (저장 전이어도 되는) 설정으로 Webhook을 한 번 호출하거나 스크립트를 한 번 실행하고 변수 값과 요청·응답 또는 스크립트 출력을 반환 |
+| POST | `/api/stun/test-hook` | 로그인 세션 전용 | (저장 전이어도 되는) 설정으로 Webhook을 한 번 호출하거나 스크립트를 한 번 실행하고 변수 값과 요청·응답 또는 스크립트 출력을 반환 |
 
 ## Tailscale 네트워킹
 
@@ -171,6 +195,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/tailscale/logs` | `tailscale:read` | 모듈 실행 로그 보기 |
 | GET | `/api/tailscale/logs/sources` | `tailscale:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/tailscale/logs/export` | `tailscale:read` | 모듈 로그 내보내기 |
+| GET | `/api/tailscale/logs/context` | `tailscale:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/tailscale/logs/stats` | `tailscale:read` | 모듈 로그 이상 개요 |
+| GET | `/api/tailscale/logs/debug` | `tailscale:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/tailscale/logs/debug` | `tailscale:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/tailscale/logs/debug` | `tailscale:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/tailscale/logs` | `tailscale:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/tailscale/instances` | `tailscale:read` | Tailscale 인스턴스 목록 조회 |
 | POST | `/api/tailscale/instances` | `tailscale:write` | Tailscale 인스턴스 추가 |
@@ -187,6 +216,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/tailscale/instances/{key}/status` | `tailscale:read` | Tailscale 인스턴스의 연결 상태 보기 |
 | POST | `/api/tailscale/instances/{key}/restart` | `tailscale:write` | Tailscale 인스턴스 다시 시작 |
 | POST | `/api/tailscale/instances/{key}/logout` | `tailscale:write` | Tailscale 인스턴스 로그아웃 |
+| GET | `/api/tailscale/instances/{key}/serve` | `tailscale:read` | 인스턴스의 Serve / Funnel 규칙과 적용 상태 보기 |
+| PUT | `/api/tailscale/instances/{key}/serve` | `tailscale:write` | 인스턴스의 Serve / Funnel 규칙을 저장하고 적용 |
 | GET | `/api/tailscale/settings` | `tailscale:read` | Tailscale 프로그램 설정 읽기 |
 | PUT | `/api/tailscale/settings` | 로그인 세션 전용 | Tailscale 프로그램 설정 저장 |
 | GET | `/api/tailscale/install` | `tailscale:read` | 관리 프로그램의 설치 정보와 진행 상태 보기 |
@@ -204,6 +235,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/netbird/logs` | `netbird:read` | 모듈 실행 로그 보기 |
 | GET | `/api/netbird/logs/sources` | `netbird:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/netbird/logs/export` | `netbird:read` | 모듈 로그 내보내기 |
+| GET | `/api/netbird/logs/context` | `netbird:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/netbird/logs/stats` | `netbird:read` | 모듈 로그 이상 개요 |
+| GET | `/api/netbird/logs/debug` | `netbird:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/netbird/logs/debug` | `netbird:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/netbird/logs/debug` | `netbird:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/netbird/logs` | `netbird:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/netbird/instances` | `netbird:read` | NetBird 인스턴스 목록 조회 |
 | POST | `/api/netbird/instances` | `netbird:write` | NetBird 인스턴스 추가 |
@@ -237,6 +273,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/easytier/logs` | `easytier:read` | 모듈 실행 로그 보기 |
 | GET | `/api/easytier/logs/sources` | `easytier:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/easytier/logs/export` | `easytier:read` | 모듈 로그 내보내기 |
+| GET | `/api/easytier/logs/context` | `easytier:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/easytier/logs/stats` | `easytier:read` | 모듈 로그 이상 개요 |
+| GET | `/api/easytier/logs/debug` | `easytier:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/easytier/logs/debug` | `easytier:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/easytier/logs/debug` | `easytier:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/easytier/logs` | `easytier:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/easytier/instances` | `easytier:read` | EasyTier 인스턴스 목록 조회 |
 | POST | `/api/easytier/instances` | `easytier:write` | EasyTier 인스턴스 추가 |
@@ -262,6 +303,38 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | DELETE | `/api/easytier/install/backups/{id}` | `easytier:write` | 저장된 이전 버전 삭제 |
 | POST | `/api/easytier/reset` | `easytier:write` | 모듈 기본 설정 복원 |
 
+## WireGuard 네트워크
+
+| 메서드 | 경로 | 필요 권한 | 설명 |
+| --- | --- | --- | --- |
+| GET | `/api/wireguard/logs` | `wireguard:read` | 모듈 실행 로그 보기 |
+| GET | `/api/wireguard/logs/sources` | `wireguard:read` | 모듈 로그의 모든 소스 목록 |
+| GET | `/api/wireguard/logs/export` | `wireguard:read` | 모듈 로그 내보내기 |
+| GET | `/api/wireguard/logs/context` | `wireguard:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/wireguard/logs/stats` | `wireguard:read` | 모듈 로그 이상 개요 |
+| GET | `/api/wireguard/logs/debug` | `wireguard:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/wireguard/logs/debug` | `wireguard:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/wireguard/logs/debug` | `wireguard:write` | 모듈 로그의 임시 디버그 종료 |
+| DELETE | `/api/wireguard/logs` | `wireguard:write` | 모듈 실행 로그 비우기 |
+| GET | `/api/wireguard/instances` | `wireguard:read` | WireGuard 인터페이스 목록 조회 |
+| POST | `/api/wireguard/instances` | `wireguard:write` | WireGuard 인터페이스 추가 |
+| POST | `/api/wireguard/instances/{key}/copy` | `wireguard:write` | WireGuard 인터페이스 복제 |
+| PUT | `/api/wireguard/instances/{key}` | `wireguard:write` | WireGuard 인터페이스 수정 |
+| DELETE | `/api/wireguard/instances/{key}` | `wireguard:write` | WireGuard 인터페이스 삭제 |
+| PUT | `/api/wireguard/instances/{key}/enable` | `wireguard:write` | WireGuard 인터페이스 사용 설정/해제 |
+| PUT | `/api/wireguard/instances-order` | `wireguard:write` | WireGuard 인터페이스 순서 변경 |
+| PUT | `/api/wireguard/instances-enable` | `wireguard:write` | WireGuard 인터페이스 일괄 사용/사용 안 함 |
+| POST | `/api/wireguard/instances-delete` | `wireguard:write` | WireGuard 인터페이스 일괄 삭제 |
+| PUT | `/api/wireguard/instances-group` | `wireguard:write` | WireGuard 인터페이스 그룹 일괄 설정 |
+| GET | `/api/wireguard/instances/{key}/secrets` | `wireguard:write` | 비밀 값 평문 보기 |
+| GET | `/api/wireguard/status` | `wireguard:read` | 모든 WireGuard 인터페이스의 실행 상태 보기 |
+| GET | `/api/wireguard/instances/{key}/status` | `wireguard:read` | WireGuard 인터페이스의 실행 상태 보기 |
+| POST | `/api/wireguard/instances/{key}/restart` | `wireguard:write` | WireGuard 인터페이스 재생성 |
+| GET | `/api/wireguard/instances/{key}/peers/{peer}/config` | `wireguard:write` | 피어 설정 파일 내보내기 |
+| POST | `/api/wireguard/keypair` | `wireguard:write` | WireGuard 키 쌍 생성 |
+| POST | `/api/wireguard/psk` | `wireguard:write` | 사전 공유 키 생성 |
+| POST | `/api/wireguard/reset` | `wireguard:write` | 모듈 기본 설정 복원 |
+
 ## frp 내부망 터널링
 
 | 메서드 | 경로 | 필요 권한 | 설명 |
@@ -269,6 +342,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/frp/logs` | `frp:read` | 모듈 실행 로그 보기 |
 | GET | `/api/frp/logs/sources` | `frp:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/frp/logs/export` | `frp:read` | 모듈 로그 내보내기 |
+| GET | `/api/frp/logs/context` | `frp:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/frp/logs/stats` | `frp:read` | 모듈 로그 이상 개요 |
+| GET | `/api/frp/logs/debug` | `frp:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/frp/logs/debug` | `frp:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/frp/logs/debug` | `frp:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/frp/logs` | `frp:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/frp/clients` | `frp:read` | frp 클라이언트 목록 조회 |
 | POST | `/api/frp/clients` | `frp:write` | frp 클라이언트 추가 |
@@ -325,6 +403,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/cloudflared/logs` | `cloudflared:read` | 모듈 실행 로그 보기 |
 | GET | `/api/cloudflared/logs/sources` | `cloudflared:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/cloudflared/logs/export` | `cloudflared:read` | 모듈 로그 내보내기 |
+| GET | `/api/cloudflared/logs/context` | `cloudflared:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/cloudflared/logs/stats` | `cloudflared:read` | 모듈 로그 이상 개요 |
+| GET | `/api/cloudflared/logs/debug` | `cloudflared:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/cloudflared/logs/debug` | `cloudflared:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/cloudflared/logs/debug` | `cloudflared:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/cloudflared/logs` | `cloudflared:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/cloudflared/tunnels` | `cloudflared:read` | Cloudflare 터널 목록 조회 |
 | POST | `/api/cloudflared/tunnels` | `cloudflared:write` | Cloudflare 터널 추가 |
@@ -357,6 +440,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/ssl/logs` | `ssl:read` | 모듈 실행 로그 보기 |
 | GET | `/api/ssl/logs/sources` | `ssl:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/ssl/logs/export` | `ssl:read` | 모듈 로그 내보내기 |
+| GET | `/api/ssl/logs/context` | `ssl:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/ssl/logs/stats` | `ssl:read` | 모듈 로그 이상 개요 |
+| GET | `/api/ssl/logs/debug` | `ssl:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/ssl/logs/debug` | `ssl:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/ssl/logs/debug` | `ssl:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/ssl/logs` | `ssl:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/ssl/certs` | `ssl:read` | 인증서 목록 조회 |
 | POST | `/api/ssl/certs` | `ssl:write` | 인증서 추가 |
@@ -386,6 +474,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/waf/logs` | `waf:read` | 모듈 실행 로그 보기 |
 | GET | `/api/waf/logs/sources` | `waf:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/waf/logs/export` | `waf:read` | 모듈 로그 내보내기 |
+| GET | `/api/waf/logs/context` | `waf:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/waf/logs/stats` | `waf:read` | 모듈 로그 이상 개요 |
+| GET | `/api/waf/logs/debug` | `waf:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/waf/logs/debug` | `waf:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/waf/logs/debug` | `waf:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/waf/logs` | `waf:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/waf/instances` | `waf:read` | WAF 인스턴스 목록 조회 |
 | POST | `/api/waf/instances` | `waf:write` | WAF 인스턴스 추가 |
@@ -408,6 +501,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/logs` | `webservice:read` | 모듈 실행 로그 보기 |
 | GET | `/api/webservice/logs/sources` | `webservice:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/webservice/logs/export` | `webservice:read` | 모듈 로그 내보내기 |
+| GET | `/api/webservice/logs/context` | `webservice:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/webservice/logs/stats` | `webservice:read` | 모듈 로그 이상 개요 |
+| GET | `/api/webservice/logs/debug` | `webservice:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/webservice/logs/debug` | `webservice:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/webservice/logs/debug` | `webservice:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/webservice/logs` | `webservice:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/webservice/listeners` | `webservice:read` | Web 서비스 수신 대기 목록 조회 |
 | POST | `/api/webservice/listeners` | `webservice:write` | Web 서비스 수신 대기 추가 |
@@ -467,6 +565,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/stats` | `webservice:read` | 사이트 분 단위 통계 (?listener=&site=&minutes=) |
 | GET | `/api/webservice/metrics` | `webservice:read` | Prometheus 텍스트 형식 지표 |
 | GET | `/api/webservice/topology` | `webservice:read` | Web 서비스 토폴로지 스냅숏 |
+| GET | `/api/webservice/route-match` | `webservice:read` | 요청 라우팅 시험 매칭: 접속 주소(?url=&method=&listener=&ip=)를 주면 요청이 들어갈 리스너, 사이트, 경로 규칙과 이유를 반환합니다. 결과는 실행 중인 리스너에서 가져오므로 실제 처리와 일치하며, 방문자 주소나 로그인 상태 등에 따라 달라지는 단계는 런타임에 결정됨으로 표시됩니다 |
+| GET | `/api/webservice/cert-impact` | `webservice:read,ssl:read` | 인증서 변경 영향(?cert=인증서key): 현재 해당 인증서로 HTTPS를 제공하는 사이트 도메인과, 삭제 또는 비활성화 후 핸드셰이크에 대신 사용될 인증서를 나열합니다(대체가 없으면 비어 있음) |
+| GET | `/api/webservice/site-templates` | `webservice:read` | 기존 사이트를 템플릿으로 사용합니다. 리버스 프록시 사이트에서 그대로 쓸 수 있는 설정(site, 구조는 사이트 설정과 동일)을 나열하며, key, 이름, 도메인, 백엔드, 비고, 계정과 비밀번호, 공유 링크, 경로별 백엔드, 사용자별 분배, 아웃바운드 프록시, 사이트 아이콘, 허용 입구는 제외됩니다. omitted는 사이트에 설정되어 있지만 템플릿에 포함되지 않은 필드입니다 |
 | GET | `/api/webservice/visitors` | `webservice:read` | 방문자 감사 목록 |
 | GET | `/api/webservice/visitors/detail` | `webservice:read` | 방문자 한 명의 감사 기록 |
 | POST | `/api/webservice/visitors/delete` | `webservice:write` | 방문자 감사 기록 삭제 |
@@ -478,6 +579,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/loginpage` | `webservice:read` | 웹 인증 페이지(로그인, 비밀번호 변경, Passkey 관리)의 외관 설정과 내장 스타일 목록 조회 |
 | PUT | `/api/webservice/loginpage` | `webservice:write` | 웹 인증 페이지의 외관 저장: 스타일, 강조 색상, 배경 이미지, 로고, 제목, 설명, 바닥글 브랜드 표시, 사용자 정의 CSS |
 | POST | `/api/webservice/loginpage/preview` | `webservice:write` | (저장 전이어도 되는) 외관 설정으로 로그인 페이지 미리보기를 생성합니다. styles가 비어 있으면 기본 스타일과 모든 내장 스타일을 생성합니다 |
+| POST | `/api/webservice/diagnose` | `webservice:write` | 사이트 점검 |
 | GET | `/api/webservice/connections` | `webservice:read` | 사이트의 진행 중인 요청과 최근 종료된 장시간 요청 (?listener=&site=&q=) |
 | POST | `/api/webservice/connections/close` | `webservice:write` | 사이트에서 진행 중인 요청을 끊고 출발지 주소를 함께 차단할 수 있음(banSeconds가 -1이면 영구) |
 | GET | `/api/webservice/bans` | `webservice:read` | 현재 차단된 IP |
@@ -495,6 +597,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/guard/logs` | `guard:read` | 모듈 실행 로그 보기 |
 | GET | `/api/guard/logs/sources` | `guard:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/guard/logs/export` | `guard:read` | 모듈 로그 내보내기 |
+| GET | `/api/guard/logs/context` | `guard:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/guard/logs/stats` | `guard:read` | 모듈 로그 이상 개요 |
+| GET | `/api/guard/logs/debug` | `guard:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/guard/logs/debug` | `guard:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/guard/logs/debug` | `guard:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/guard/logs` | `guard:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/guard/jails` | `guard:read` | 침입 방지 규칙 목록 조회 |
 | POST | `/api/guard/jails` | `guard:write` | 침입 방지 규칙 추가 |
@@ -523,6 +630,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/knock/logs` | `knock:read` | 모듈 실행 로그 보기 |
 | GET | `/api/knock/logs/sources` | `knock:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/knock/logs/export` | `knock:read` | 모듈 로그 내보내기 |
+| GET | `/api/knock/logs/context` | `knock:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/knock/logs/stats` | `knock:read` | 모듈 로그 이상 개요 |
+| GET | `/api/knock/logs/debug` | `knock:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/knock/logs/debug` | `knock:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/knock/logs/debug` | `knock:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/knock/logs` | `knock:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/knock/rules` | `knock:read` | 포트 노킹 규칙 목록 조회 |
 | POST | `/api/knock/rules` | `knock:write` | 포트 노킹 규칙 추가 |
@@ -548,6 +660,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/wol/logs` | `wol:read` | 모듈 실행 로그 보기 |
 | GET | `/api/wol/logs/sources` | `wol:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/wol/logs/export` | `wol:read` | 모듈 로그 내보내기 |
+| GET | `/api/wol/logs/context` | `wol:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/wol/logs/stats` | `wol:read` | 모듈 로그 이상 개요 |
+| GET | `/api/wol/logs/debug` | `wol:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/wol/logs/debug` | `wol:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/wol/logs/debug` | `wol:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/wol/logs` | `wol:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/wol/devices` | `wol:read` | 장치 깨우기 목록 조회 |
 | POST | `/api/wol/devices` | `wol:write,webterminal:write` | 장치 깨우기 추가 |
@@ -583,6 +700,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webterminal/logs` | `webterminal:read` | 모듈 실행 로그 보기 |
 | GET | `/api/webterminal/logs/sources` | `webterminal:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/webterminal/logs/export` | `webterminal:read` | 모듈 로그 내보내기 |
+| GET | `/api/webterminal/logs/context` | `webterminal:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/webterminal/logs/stats` | `webterminal:read` | 모듈 로그 이상 개요 |
+| GET | `/api/webterminal/logs/debug` | `webterminal:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/webterminal/logs/debug` | `webterminal:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/webterminal/logs/debug` | `webterminal:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/webterminal/logs` | `webterminal:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/webterminal/connections` | `webterminal:read` | 터미널 연결 목록 조회 |
 | POST | `/api/webterminal/connections` | `webterminal:write` | 터미널 연결 추가 |
@@ -652,6 +774,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/cron/logs` | `cron:read` | 모듈 실행 로그 보기 |
 | GET | `/api/cron/logs/sources` | `cron:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/cron/logs/export` | `cron:read` | 모듈 로그 내보내기 |
+| GET | `/api/cron/logs/context` | `cron:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/cron/logs/stats` | `cron:read` | 모듈 로그 이상 개요 |
+| GET | `/api/cron/logs/debug` | `cron:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/cron/logs/debug` | `cron:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/cron/logs/debug` | `cron:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/cron/logs` | `cron:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/cron/tasks` | `cron:read` | 예약 작업 목록 조회 |
 | POST | `/api/cron/tasks` | `cron:write` | 예약 작업 추가 |
@@ -664,7 +791,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/cron/tasks-delete` | `cron:write` | 예약 작업 일괄 삭제 |
 | PUT | `/api/cron/tasks-group` | `cron:write` | 예약 작업 그룹 일괄 설정 |
 | POST | `/api/cron/tasks/{key}/run` | `cron:write` | 예약 작업 즉시 실행 |
-| POST | `/api/cron/test` | `cron:write` | (저장 전이어도 되는) 작업 설정으로 한 번 테스트 실행(기록 안 함, 재시도 없음)하고 변수 값과 요청·응답 또는 명령 출력을 반환 |
+| POST | `/api/cron/test` | 로그인 세션 전용 | (저장 전이어도 되는) 작업 설정으로 한 번 테스트 실행(기록 안 함, 재시도 없음)하고 변수 값과 요청·응답 또는 명령 출력을 반환 |
 | POST | `/api/cron/parse` | `cron:write` | Cron 표현식 파싱 및 미리보기 |
 
 ## Docker 관리
@@ -674,6 +801,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/docker/logs` | `docker:read` | 모듈 실행 로그 보기 |
 | GET | `/api/docker/logs/sources` | `docker:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/docker/logs/export` | `docker:read` | 모듈 로그 내보내기 |
+| GET | `/api/docker/logs/context` | `docker:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/docker/logs/stats` | `docker:read` | 모듈 로그 이상 개요 |
+| GET | `/api/docker/logs/debug` | `docker:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/docker/logs/debug` | `docker:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/docker/logs/debug` | `docker:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/docker/logs` | `docker:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/docker/tasks` | `docker:read` | 백그라운드 작업 목록 조회 |
 | GET | `/api/docker/tasks/{id}` | `docker:read` | 백그라운드 작업 진행 상황 및 출력 보기 |
@@ -748,6 +880,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webdav/logs` | `webdav:read` | 모듈 실행 로그 보기 |
 | GET | `/api/webdav/logs/sources` | `webdav:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/webdav/logs/export` | `webdav:read` | 모듈 로그 내보내기 |
+| GET | `/api/webdav/logs/context` | `webdav:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/webdav/logs/stats` | `webdav:read` | 모듈 로그 이상 개요 |
+| GET | `/api/webdav/logs/debug` | `webdav:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/webdav/logs/debug` | `webdav:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/webdav/logs/debug` | `webdav:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/webdav/logs` | `webdav:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/webdav/settings` | `webdav:read` | WebDAV 설정 읽기 |
 | GET | `/api/webdav/settings/secrets` | `webdav:write` | 로컬 사용자 비밀번호 평문 보기 |
@@ -762,6 +899,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/ftp/logs` | `ftp:read` | 모듈 실행 로그 보기 |
 | GET | `/api/ftp/logs/sources` | `ftp:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/ftp/logs/export` | `ftp:read` | 모듈 로그 내보내기 |
+| GET | `/api/ftp/logs/context` | `ftp:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/ftp/logs/stats` | `ftp:read` | 모듈 로그 이상 개요 |
+| GET | `/api/ftp/logs/debug` | `ftp:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/ftp/logs/debug` | `ftp:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/ftp/logs/debug` | `ftp:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/ftp/logs` | `ftp:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/ftp/settings` | `ftp:read` | FTP 설정 읽기 |
 | GET | `/api/ftp/settings/secrets` | `ftp:write` | 로컬 사용자 비밀번호 평문 보기 |
@@ -776,6 +918,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/smb/logs` | `smb:read` | 모듈 실행 로그 보기 |
 | GET | `/api/smb/logs/sources` | `smb:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/smb/logs/export` | `smb:read` | 모듈 로그 내보내기 |
+| GET | `/api/smb/logs/context` | `smb:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/smb/logs/stats` | `smb:read` | 모듈 로그 이상 개요 |
+| GET | `/api/smb/logs/debug` | `smb:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/smb/logs/debug` | `smb:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/smb/logs/debug` | `smb:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/smb/logs` | `smb:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/smb/settings` | `smb:read` | SMB 설정 조회 |
 | GET | `/api/smb/settings/secrets` | `smb:write` | 로컬 사용자 비밀번호 평문 보기 |
@@ -790,6 +937,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/filebrowser/logs` | `filebrowser:read` | 모듈 실행 로그 보기 |
 | GET | `/api/filebrowser/logs/sources` | `filebrowser:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/filebrowser/logs/export` | `filebrowser:read` | 모듈 로그 내보내기 |
+| GET | `/api/filebrowser/logs/context` | `filebrowser:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/filebrowser/logs/stats` | `filebrowser:read` | 모듈 로그 이상 개요 |
+| GET | `/api/filebrowser/logs/debug` | `filebrowser:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/filebrowser/logs/debug` | `filebrowser:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/filebrowser/logs/debug` | `filebrowser:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/filebrowser/logs` | `filebrowser:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/filebrowser/instances` | `filebrowser:read` | File Browser 인스턴스 목록 조회 |
 | POST | `/api/filebrowser/instances` | `filebrowser:write` | File Browser 인스턴스 추가 |
@@ -820,6 +972,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/storage/logs` | `storage:read` | 모듈 실행 로그 보기 |
 | GET | `/api/storage/logs/sources` | `storage:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/storage/logs/export` | `storage:read` | 모듈 로그 내보내기 |
+| GET | `/api/storage/logs/context` | `storage:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/storage/logs/stats` | `storage:read` | 모듈 로그 이상 개요 |
+| GET | `/api/storage/logs/debug` | `storage:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/storage/logs/debug` | `storage:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/storage/logs/debug` | `storage:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/storage/logs` | `storage:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/storage/mounts` | `storage:read` | 스토리지 마운트 목록 조회 |
 | POST | `/api/storage/mounts` | `storage:write` | 스토리지 마운트 추가 |
@@ -865,6 +1022,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/notify/logs` | `notify:read` | 모듈 실행 로그 보기 |
 | GET | `/api/notify/logs/sources` | `notify:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/notify/logs/export` | `notify:read` | 모듈 로그 내보내기 |
+| GET | `/api/notify/logs/context` | `notify:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/notify/logs/stats` | `notify:read` | 모듈 로그 이상 개요 |
+| GET | `/api/notify/logs/debug` | `notify:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/notify/logs/debug` | `notify:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/notify/logs/debug` | `notify:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/notify/logs` | `notify:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/notify/channels` | `notify:read` | 알림 채널 목록 조회 |
 | POST | `/api/notify/channels` | `notify:write` | 알림 채널 추가 |
@@ -892,7 +1054,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/notify/event-types` | `notify:read` | 구독 가능한 이벤트 유형 |
 | GET | `/api/notify/history` | `notify:read` | 최근 전달 기록 |
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | 채널로 테스트 알림 전송 |
-| POST | `/api/notify/channels/test-webhook` | `notify:write` | (저장 전이어도 되는) Webhook 채널 설정으로 테스트 알림을 한 번 보내고 변수 값, 렌더링된 요청과 응답을 반환 |
+| POST | `/api/notify/channels/test-webhook` | 로그인 세션 전용 | (저장 전이어도 되는) Webhook 채널 설정으로 테스트 알림을 한 번 보내고 변수 값, 렌더링된 요청과 응답을 반환 |
 | GET | `/api/notify/pending` | `notify:read` | 재전송 대기 알림 |
 | DELETE | `/api/notify/pending` | `notify:write` | 재전송 대기 알림 비우기 |
 
@@ -903,6 +1065,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/ntfy/logs` | `ntfy:read` | 모듈 실행 로그 보기 |
 | GET | `/api/ntfy/logs/sources` | `ntfy:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/ntfy/logs/export` | `ntfy:read` | 모듈 로그 내보내기 |
+| GET | `/api/ntfy/logs/context` | `ntfy:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/ntfy/logs/stats` | `ntfy:read` | 모듈 로그 이상 개요 |
+| GET | `/api/ntfy/logs/debug` | `ntfy:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/ntfy/logs/debug` | `ntfy:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/ntfy/logs/debug` | `ntfy:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/ntfy/logs` | `ntfy:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/ntfy/server` | `ntfy:read` | ntfy 서버 설정과 실행 상태 조회 |
 | PUT | `/api/ntfy/server` | `ntfy:write` | ntfy 서버 설정을 저장하고 필요에 따라 시작·중지 |
@@ -925,6 +1092,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/perf/logs` | `perf:read` | 모듈 실행 로그 보기 |
 | GET | `/api/perf/logs/sources` | `perf:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/perf/logs/export` | `perf:read` | 모듈 로그 내보내기 |
+| GET | `/api/perf/logs/context` | `perf:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/perf/logs/stats` | `perf:read` | 모듈 로그 이상 개요 |
+| GET | `/api/perf/logs/debug` | `perf:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/perf/logs/debug` | `perf:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/perf/logs/debug` | `perf:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/perf/logs` | `perf:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/perf/rules` | `perf:read` | 성능 경보 규칙 목록 조회 |
 | POST | `/api/perf/rules` | `perf:write` | 성능 경보 규칙 추가 |
@@ -942,6 +1114,46 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/perf/alerts` | `perf:read` | 진행 중인 경보(대기 중과 경보 중) |
 | GET | `/api/perf/processes` | `perf:read` | 관리 프로세스(frpc, tailscaled 등)의 현재 및 최근 약 60초 리소스 사용량 |
 
+## 가용성 모니터링
+
+| 메서드 | 경로 | 필요 권한 | 설명 |
+| --- | --- | --- | --- |
+| GET | `/api/uptime/logs` | `uptime:read` | 모듈 실행 로그 보기 |
+| GET | `/api/uptime/logs/sources` | `uptime:read` | 모듈 로그의 모든 소스 목록 |
+| GET | `/api/uptime/logs/export` | `uptime:read` | 모듈 로그 내보내기 |
+| GET | `/api/uptime/logs/context` | `uptime:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/uptime/logs/stats` | `uptime:read` | 모듈 로그 이상 개요 |
+| GET | `/api/uptime/logs/debug` | `uptime:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/uptime/logs/debug` | `uptime:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/uptime/logs/debug` | `uptime:write` | 모듈 로그의 임시 디버그 종료 |
+| DELETE | `/api/uptime/logs` | `uptime:write` | 모듈 실행 로그 비우기 |
+| GET | `/api/uptime/monitors` | `uptime:read` | 가용성 모니터링 대상 목록 조회 |
+| POST | `/api/uptime/monitors` | `uptime:write` | 가용성 모니터링 대상 추가 |
+| POST | `/api/uptime/monitors/{key}/copy` | `uptime:write` | 가용성 모니터링 대상 복제 |
+| PUT | `/api/uptime/monitors/{key}` | `uptime:write` | 가용성 모니터링 대상 수정 |
+| DELETE | `/api/uptime/monitors/{key}` | `uptime:write` | 가용성 모니터링 대상 삭제 |
+| PUT | `/api/uptime/monitors/{key}/enable` | `uptime:write` | 가용성 모니터링 대상 사용 설정/해제 |
+| PUT | `/api/uptime/monitors-order` | `uptime:write` | 가용성 모니터링 대상 순서 변경 |
+| PUT | `/api/uptime/monitors-enable` | `uptime:write` | 가용성 모니터링 대상 일괄 사용/사용 안 함 |
+| POST | `/api/uptime/monitors-delete` | `uptime:write` | 가용성 모니터링 대상 일괄 삭제 |
+| PUT | `/api/uptime/monitors-group` | `uptime:write` | 가용성 모니터링 대상 그룹 일괄 설정 |
+| GET | `/api/uptime/windows` | `uptime:read` | 점검 시간대 목록 조회 |
+| POST | `/api/uptime/windows` | `uptime:write` | 점검 시간대 추가 |
+| POST | `/api/uptime/windows/{key}/copy` | `uptime:write` | 점검 시간대 복제 |
+| PUT | `/api/uptime/windows/{key}` | `uptime:write` | 점검 시간대 수정 |
+| DELETE | `/api/uptime/windows/{key}` | `uptime:write` | 점검 시간대 삭제 |
+| PUT | `/api/uptime/windows/{key}/enable` | `uptime:write` | 점검 시간대 사용 설정/해제 |
+| PUT | `/api/uptime/windows-order` | `uptime:write` | 점검 시간대 순서 변경 |
+| PUT | `/api/uptime/windows-enable` | `uptime:write` | 점검 시간대 일괄 사용/사용 안 함 |
+| POST | `/api/uptime/windows-delete` | `uptime:write` | 점검 시간대 일괄 삭제 |
+| GET | `/api/uptime/settings` | `uptime:read` | 가용성 모니터링 설정 읽기 |
+| PUT | `/api/uptime/settings` | `uptime:write` | 가용성 모니터링 설정 저장 |
+| GET | `/api/uptime/status` | `uptime:read` | 가용성 모니터링 전체 상태 |
+| GET | `/api/uptime/monitors/{key}/samples` | `uptime:read` | 모니터링의 샘플 기록 |
+| POST | `/api/uptime/monitors/{key}/check` | `uptime:write` | 지금 한 번 확인 |
+| GET | `/api/uptime/incidents` | `uptime:read` | 최근 장애 및 복구 기록 |
+| POST | `/api/uptime/test` | `uptime:write` | 저장하지 않은 설정으로 한 번 테스트 |
+
 ## 네트워크 진단
 
 | 메서드 | 경로 | 필요 권한 | 설명 |
@@ -949,6 +1161,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/nettools/logs` | `nettools:read` | 모듈 실행 로그 보기 |
 | GET | `/api/nettools/logs/sources` | `nettools:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/nettools/logs/export` | `nettools:read` | 모듈 로그 내보내기 |
+| GET | `/api/nettools/logs/context` | `nettools:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/nettools/logs/stats` | `nettools:read` | 모듈 로그 이상 개요 |
+| GET | `/api/nettools/logs/debug` | `nettools:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/nettools/logs/debug` | `nettools:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/nettools/logs/debug` | `nettools:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/nettools/logs` | `nettools:write` | 모듈 실행 로그 비우기 |
 | POST | `/api/nettools/run` | `nettools:write` | 진단 도구를 실행하고 작업을 반환합니다 (tool: ping / traceroute / tcp / dns / speed / scan) |
 | GET | `/api/nettools/tasks` | `nettools:read` | 최근 진단 작업 |
@@ -965,6 +1182,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/backup/logs` | `backup:read` | 모듈 실행 로그 보기 |
 | GET | `/api/backup/logs/sources` | `backup:read` | 모듈 로그의 모든 소스 목록 |
 | GET | `/api/backup/logs/export` | `backup:read` | 모듈 로그 내보내기 |
+| GET | `/api/backup/logs/context` | `backup:read` | 모듈 로그의 전후 보기 |
+| GET | `/api/backup/logs/stats` | `backup:read` | 모듈 로그 이상 개요 |
+| GET | `/api/backup/logs/debug` | `backup:read` | 모듈 로그의 임시 디버그 상태 조회 |
+| POST | `/api/backup/logs/debug` | `backup:write` | 모듈 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/backup/logs/debug` | `backup:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/backup/logs` | `backup:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/backup/targets` | `backup:read` | 백업 대상 목록 조회 |
 | POST | `/api/backup/targets` | `backup:write` | 백업 대상 추가 |
@@ -985,6 +1207,22 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/backup/local` | 로그인 세션 전용 | 로컬 백업 파일 목록 |
 | GET | `/api/backup/local/{name}` | 로그인 세션 전용 | 로컬 백업 파일 다운로드 |
 
+## DNS 공급자 자격 증명
+
+| 메서드 | 경로 | 필요 권한 | 설명 |
+| --- | --- | --- | --- |
+| GET | `/api/dnscreds/credentials` | `dnscreds:read` | DNS 공급자 자격 증명 목록 가져오기 |
+| POST | `/api/dnscreds/credentials` | `dnscreds:write` | DNS 공급자 자격 증명 추가 |
+| POST | `/api/dnscreds/credentials/{key}/copy` | `dnscreds:write` | DNS 공급자 자격 증명 복제 |
+| PUT | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | DNS 공급자 자격 증명 수정 |
+| DELETE | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | DNS 공급자 자격 증명 삭제 |
+| PUT | `/api/dnscreds/credentials/{key}/enable` | `dnscreds:write` | DNS 공급자 자격 증명 사용 설정/해제 |
+| PUT | `/api/dnscreds/credentials-order` | `dnscreds:write` | DNS 공급자 자격 증명 순서 변경 |
+| PUT | `/api/dnscreds/credentials-enable` | `dnscreds:write` | DNS 공급자 자격 증명 일괄 사용/사용 안 함 |
+| POST | `/api/dnscreds/credentials-delete` | `dnscreds:write` | DNS 공급자 자격 증명 일괄 삭제 |
+| GET | `/api/dnscreds/credentials/{key}/secrets` | `dnscreds:write` | 비밀 값 평문 보기 |
+| GET | `/api/dnscreds/providers` | `dnscreds:read` | DNS 공급자 목록 가져오기 |
+
 ## 파일 서비스 공유 사용자
 
 | 메서드 | 경로 | 필요 권한 | 설명 |
@@ -997,6 +1235,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | 메서드 | 경로 | 필요 권한 | 설명 |
 | --- | --- | --- | --- |
+| GET | `/api/health` | 로그인 없음 | 헬스 체크 |
 | GET | `/api/session` | 유효한 모든 토큰 | 현재 인증된 ID 보기 |
 | GET | `/api/status` | `status:read` | 시스템 및 각 모듈 상태 보기 |
 | PUT | `/api/system/server-name` | 로그인 세션 전용 | 서버 이름 설정 |
@@ -1005,6 +1244,22 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/logs` | `logs:read` | 시스템 로그 보기 |
 | GET | `/api/logs/sources` | `logs:read` | 시스템 로그의 모든 소스 목록 |
 | GET | `/api/logs/export` | `logs:read` | 시스템 로그 내보내기 |
+| GET | `/api/logs/context` | `logs:read` | 시스템 로그의 전후 보기 |
+| GET | `/api/logs/multi` | `logs:read` | 여러 모듈의 실행 로그 조회 |
+| GET | `/api/logs/multi/export` | `logs:read` | 모듈 간 실행 로그 내보내기 |
+| GET | `/api/logs/stats` | `logs:read` | 시스템 로그 이상 개요 |
+| GET | `/api/logs/storage` | `logs:read` | 실행 로그의 저장 상태 조회 |
+| GET | `/api/logs/debug` | `logs:read` | 시스템 로그의 임시 디버그 상태 조회 |
+| POST | `/api/logs/debug` | `logs:write` | 시스템 로그의 디버그 수준을 임시로 켜기 |
+| DELETE | `/api/logs/debug` | `logs:write` | 시스템 로그의 임시 디버그 종료 |
+| POST | `/api/logs/redact` | `logs:read` | 로그 조각 마스킹 |
+| GET | `/api/logs/timeline` | `logs:read` | 장애 타임라인 조회 |
+| GET | `/api/logs/timeline/objects` | `logs:read` | 장애 타임라인에서 선택할 수 있는 객체 나열 |
+| GET | `/api/instances` | `instances:read` | 인스턴스 즐겨찾기 읽기 |
+| PUT | `/api/instances` | `instances:write` | 인스턴스 즐겨찾기 저장 |
+| GET | `/api/instances/status` | `instances:read` | 연결된 인스턴스의 상태 요약 |
+| PUT | `/api/instances/{key}/binding` | 로그인 세션 전용 | 인스턴스에 읽기 전용 토큰 연결 |
+| DELETE | `/api/instances/{key}/binding` | 로그인 세션 전용 | 인스턴스 연결 해제 |
 | GET | `/api/system/settings` | 로그인 세션 전용 | 전역 설정 읽기 |
 | PUT | `/api/system/settings` | 로그인 세션 전용 | 전역 설정 저장 |
 | GET | `/api/system/settings/secrets` | 로그인 세션 전용 | 서드파티 로그인 Client Secret 평문 보기 |
@@ -1024,8 +1279,10 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/metrics` | `metrics:read` | Prometheus 전역 지표 |
 | GET | `/api/history` | 로그인 세션 전용 | 설정 기록 버전 목록 조회 |
 | GET | `/api/history/{name}/{id}/diff` | 로그인 세션 전용 | 기록 버전과 현재 설정 비교 |
+| GET | `/api/history/{name}/{id}/changes` | 로그인 세션 전용 | 과거 버전으로 롤백할 때의 개체 단위 변경 |
 | POST | `/api/history/{name}/{id}/restore` | 로그인 세션 전용 | 설정을 기록 버전으로 롤백 |
 | POST | `/api/system/restore` | 로그인 세션 전용 | 백업에서 설정 복원 |
+| POST | `/api/system/restore/check` | 로그인 세션 전용 | 복원 사전 점검 |
 | POST | `/api/system/restart` | 로그인 세션 전용 | Gately 재시작 |
 | GET | `/api/system/confirm` | 로그인 세션 전용 | 확인 대기 중인 설정 변경 보기 |
 | GET | `/api/system/confirm/connect` | 로그인 세션 전용 | 설정 변경 확인 |
@@ -1035,8 +1292,10 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/system/changeset/apply` | 로그인 세션 전용 | 일괄 변경 모두 적용 |
 | POST | `/api/system/changeset/discard` | 로그인 세션 전용 | 일괄 변경 취소 |
 | GET | `/api/system/access-path` | 로그인 세션 전용 | 현재 접속 경로 보기 |
+| GET | `/api/system/refs/{kind}/{key}` | 로그인 세션 전용 | 개체의 참조 및 변경 영향 보기 |
 | POST | `/api/system/access-path/check` | 로그인 세션 전용 | 변경이 현재 접속 경로에 영향을 주는지 확인 |
 | POST | `/api/system/selfcheck` | 로그인 세션 전용 | 네트워크 및 설정 자가 점검 |
+| PUT | `/api/system/selfcheck/ignore` | 로그인 세션 전용 | 자가 점검 항목 무시 또는 복원 |
 | GET | `/api/system/public-ip` | `status:read` | 공인 IP 주소 보기 |
 | POST | `/api/system/public-ip` | 로그인 세션 전용 | 공인 IP 주소 조회 |
 | GET | `/api/system/onboarding` | 로그인 세션 전용 | 첫 실행 안내 상태 |
@@ -1092,6 +1351,12 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/account/totp/disable` | 로그인 세션 전용 | 2단계 인증 끄기 |
 
 ## 데이터 구조
+
+### app.healthResp
+
+| 필드 | 타입 |
+| --- | --- |
+| `status` | string |
 
 ### backup.LocalFile
 
@@ -1240,6 +1505,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `group` | string |
 | `key` | string |
 | `line` | string |
+| `proxied` | boolean |
 | `remark` | string |
 | `sub` | string |
 | `ttl` | integer |
@@ -1261,6 +1527,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | 필드 | 타입 |
 | --- | --- |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `enable` | boolean |
 | `forceInterval` | integer |
@@ -1296,6 +1563,17 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `records` | Array of string |
 | `task` | `ddns.Task` |
 
+### dnscreds.Credential
+
+| 필드 | 타입 |
+| --- | --- |
+| `credentials` | `dnsprovider.Credentials` |
+| `enable` | boolean |
+| `key` | string |
+| `name` | string |
+| `provider` | string |
+| `remark` | string |
+
 ### dnsprovider.Credentials
 
 | 필드 | 타입 |
@@ -1303,6 +1581,40 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `extra` | Map of string |
 | `id` | string |
 | `secret` | string |
+
+### dnsprovider.Field
+
+| 필드 | 타입 |
+| --- | --- |
+| `key` | string |
+| `label` | string |
+| `multiline` | boolean |
+| `options` | Array of `dnsprovider.Option` |
+| `placeholder` | string |
+| `required` | boolean |
+
+### dnsprovider.Meta
+
+| 필드 | 타입 |
+| --- | --- |
+| `docUrl` | string |
+| `extra` | Array of `dnsprovider.Field` |
+| `idLabel` | string |
+| `name` | string |
+| `secretLabel` | string |
+| `supportsAcme` | boolean |
+| `supportsDelete` | boolean |
+| `supportsLine` | boolean |
+| `supportsProxied` | boolean |
+| `supportsRemark` | boolean |
+| `title` | string |
+
+### dnsprovider.Option
+
+| 필드 | 타입 |
+| --- | --- |
+| `label` | string |
+| `value` | string |
 
 ### easytier.Instance
 
@@ -1723,6 +2035,15 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `size` | integer |
 | `type` | string |
 
+### guard.AllowHostStatus
+
+| 필드 | 타입 |
+| --- | --- |
+| `addresses` | Array of string |
+| `error` | string |
+| `host` | string |
+| `updatedAt` | 시간 (RFC 3339) |
+
 ### guard.BanView
 
 | 필드 | 타입 |
@@ -1809,6 +2130,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | 필드 | 타입 |
 | --- | --- |
+| `allowHosts` | Array of `guard.AllowHostStatus` |
 | `bans` | integer |
 | `firewall` | `guard.FirewallStatus` |
 | `platform` | `guard.Platform` |
@@ -1866,11 +2188,22 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `sample` | boolean |
 | `value` | string |
 
+### ipsource.DHCPv6Device
+
+| 필드 | 타입 |
+| --- | --- |
+| `address` | string |
+| `addrs` | Array of string |
+| `duid` | string |
+| `hostname` | string |
+| `interface` | string |
+
 ### ipsource.Source
 
 | 필드 | 타입 |
 | --- | --- |
 | `command` | string |
+| `duid` | string |
 | `enable` | boolean |
 | `interface` | string |
 | `regex` | string |
@@ -2157,6 +2490,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `error` | string |
 | `ok` | boolean |
 | `queued` | boolean |
+| `rid` | string |
 | `rule` | string |
 | `time` | 시간 (RFC 3339) |
 | `title` | string |
@@ -2439,12 +2773,62 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `timedOut` | boolean |
 | `truncated` | boolean |
 
+### sitediag.Check
+
+| 필드 | 타입 |
+| --- | --- |
+| `at` | 시간 (RFC 3339) |
+| `durationMs` | integer |
+| `evidence` | Array of `sitediag.Evidence` |
+| `id` | string |
+| `links` | Array of `sitediag.Link` |
+| `status` | string |
+
+### sitediag.Evidence
+
+| 필드 | 타입 |
+| --- | --- |
+| `code` | string |
+| `params` | Map of string |
+| `status` | string |
+
+### sitediag.External
+
+| 필드 | 타입 |
+| --- | --- |
+| `configured` | boolean |
+| `evidence` | Array of `sitediag.Evidence` |
+
+### sitediag.Link
+
+| 필드 | 타입 |
+| --- | --- |
+| `kind` | string |
+| `query` | string |
+
+### sitediag.Report
+
+| 필드 | 타입 |
+| --- | --- |
+| `checks` | Array of `sitediag.Check` |
+| `domain` | string |
+| `domains` | Array of string |
+| `external` | `sitediag.External` |
+| `finishedAt` | 시간 (RFC 3339) |
+| `listener` | string |
+| `site` | string |
+| `startedAt` | 시간 (RFC 3339) |
+| `status` | string |
+| `trust` | Array of string |
+| `vantage` | string |
+
 ### ssl.ACMEConfig
 
 | 필드 | 타입 |
 | --- | --- |
 | `ca` | string |
 | `challenge` | string |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `directoryUrl` | string |
 | `disableAuthoritativeCheck` | boolean |
@@ -2487,6 +2871,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `updatedAt` | 시간 (RFC 3339) |
 | `urlHeaders` | string |
 | `urlProxy` | string |
+
+### ssl.CertMatch
+
+| 필드 | 타입 |
+| --- | --- |
+| `key` | string |
+| `name` | string |
 
 ### ssl.Deploy
 
@@ -2687,6 +3078,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `name` | string |
 | `port` | integer |
 | `remark` | string |
+| `serves` | Array of `tailscale.ServeRule` |
 | `socket` | string |
 | `socks5` | string |
 | `stateDir` | string |
@@ -2710,6 +3102,57 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `routes` | Array of string |
 | `rxBytes` | integer |
 | `txBytes` | integer |
+
+### tailscale.ServeApplied
+
+| 필드 | 타입 |
+| --- | --- |
+| `funnel` | boolean |
+| `host` | string |
+| `path` | string |
+| `port` | integer |
+| `proto` | string |
+| `target` | string |
+
+### tailscale.ServeRule
+
+| 필드 | 타입 |
+| --- | --- |
+| `enable` | boolean |
+| `funnel` | boolean |
+| `id` | string |
+| `path` | string |
+| `port` | integer |
+| `proto` | string |
+| `remark` | string |
+| `target` | string |
+
+### tailscale.ServeRuleView
+
+| 필드 | 타입 |
+| --- | --- |
+| `active` | boolean |
+| `enable` | boolean |
+| `error` | string |
+| `funnel` | boolean |
+| `id` | string |
+| `path` | string |
+| `port` | integer |
+| `proto` | string |
+| `remark` | string |
+| `target` | string |
+| `url` | string |
+
+### tailscale.ServeView
+
+| 필드 | 타입 |
+| --- | --- |
+| `applied` | Array of `tailscale.ServeApplied` |
+| `busy` | boolean |
+| `dnsName` | string |
+| `error` | string |
+| `rules` | Array of `tailscale.ServeRuleView` |
+| `running` | boolean |
 
 ### tailscale.Settings
 
@@ -2757,6 +3200,106 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `name` | string |
 | `proxy` | string |
 | `type` | string |
+
+### uptime.Incident
+
+| 필드 | 타입 |
+| --- | --- |
+| `afterMaintenance` | boolean |
+| `monitor` | string |
+| `name` | string |
+| `notified` | boolean |
+| `reason` | string |
+| `state` | string |
+| `suppressed` | boolean |
+| `time` | 시간 (RFC 3339) |
+
+### uptime.Monitor
+
+| 필드 | 타입 |
+| --- | --- |
+| `enable` | boolean |
+| `expectStatus` | string |
+| `group` | string |
+| `ignoreTLS` | boolean |
+| `interval` | integer |
+| `key` | string |
+| `keyword` | string |
+| `method` | string |
+| `name` | string |
+| `notify` | boolean |
+| `remark` | string |
+| `retries` | integer |
+| `target` | string |
+| `timeout` | integer |
+| `type` | string |
+
+### uptime.Result
+
+| 필드 | 타입 |
+| --- | --- |
+| `code` | integer |
+| `err` | string |
+| `ms` | integer |
+| `ok` | boolean |
+
+### uptime.Sample
+
+| 필드 | 타입 |
+| --- | --- |
+| `code` | integer |
+| `err` | string |
+| `k` | string |
+| `m` | boolean |
+| `ms` | integer |
+| `ok` | boolean |
+| `t` | 시간 (RFC 3339) |
+
+### uptime.SamplesResp
+
+| 필드 | 타입 |
+| --- | --- |
+| `samples` | Array of `uptime.Sample` |
+| `truncated` | boolean |
+
+### uptime.Settings
+
+| 필드 | 타입 |
+| --- | --- |
+| `concurrency` | integer |
+| `enable` | boolean |
+| `maxStorageMB` | integer |
+| `retentionDays` | integer |
+
+### uptime.StatusSummary
+
+| 필드 | 타입 |
+| --- | --- |
+| `activeWindows` | Array of string |
+| `down` | integer |
+| `enable` | boolean |
+| `offset` | string |
+| `paused` | integer |
+| `running` | boolean |
+| `storageBytes` | integer |
+| `timezone` | string |
+| `total` | integer |
+| `up` | integer |
+
+### uptime.Window
+
+| 필드 | 타입 |
+| --- | --- |
+| `days` | Array of integer |
+| `duration` | integer |
+| `enable` | boolean |
+| `end` | string |
+| `key` | string |
+| `kind` | string |
+| `monitors` | Array of string |
+| `name` | string |
+| `remark` | string |
+| `start` | string |
 
 ### waf.Instance
 
@@ -2908,6 +3451,27 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `enabled` | boolean |
 | `entries` | integer |
 | `maxBytes` | integer |
+
+### webservice.CertImpact
+
+| 필드 | 타입 |
+| --- | --- |
+| `cert` | string |
+| `revision` | string |
+| `sites` | Array of `webservice.CertImpactSite` |
+
+### webservice.CertImpactSite
+
+| 필드 | 타입 |
+| --- | --- |
+| `alternative` | `ssl.CertMatch` |
+| `default` | boolean |
+| `domain` | string |
+| `enabled` | boolean |
+| `listener` | string |
+| `listenerName` | string |
+| `site` | string |
+| `siteName` | string |
 
 ### webservice.ClientTimeouts
 
@@ -3097,6 +3661,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `accessPort` | integer |
 | `accessScheme` | string |
 | `autoFirewall` | boolean |
+| `countries` | Array of string |
+| `countryMode` | string |
 | `default` | `webservice.Site` |
 | `ech` | `webservice.ECHSettings` |
 | `enable` | boolean |
@@ -3122,6 +3688,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `accessPort` | integer |
 | `accessScheme` | string |
 | `autoFirewall` | boolean |
+| `countries` | Array of string |
+| `countryMode` | string |
 | `default` | `webservice.Site` |
 | `ech` | `webservice.ECHSettings` |
 | `enable` | boolean |
@@ -3150,6 +3718,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | 필드 | 타입 |
 | --- | --- |
+| `deny` | string |
 | `prefix` | string |
 | `requestHeaders` | Array of string |
 | `stripPrefix` | boolean |
@@ -3438,6 +4007,59 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `redirect` | boolean |
 | `to` | string |
 
+### webservice.RouteMatchListener
+
+| 필드 | 타입 |
+| --- | --- |
+| `cert` | `webservice.SiteCert` |
+| `entry` | string |
+| `error` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `location` | string |
+| `outcome` | string |
+| `port` | integer |
+| `redirectTo` | string |
+| `rule` | string |
+| `running` | boolean |
+| `site` | `webservice.RouteMatchSite` |
+| `status` | integer |
+| `steps` | Array of `webservice.RouteMatchStep` |
+
+### webservice.RouteMatchResult
+
+| 필드 | 타입 |
+| --- | --- |
+| `candidates` | Array of `webservice.RouteMatchListener` |
+| `clientIp` | string |
+| `host` | string |
+| `method` | string |
+| `path` | string |
+| `port` | integer |
+| `revision` | string |
+| `scheme` | string |
+| `url` | string |
+
+### webservice.RouteMatchSite
+
+| 필드 | 타입 |
+| --- | --- |
+| `default` | boolean |
+| `domain` | string |
+| `key` | string |
+| `matchKind` | string |
+| `name` | string |
+| `type` | string |
+
+### webservice.RouteMatchStep
+
+| 필드 | 타입 |
+| --- | --- |
+| `code` | string |
+| `params` | Map of string |
+| `runtime` | boolean |
+| `verdict` | string |
+
 ### webservice.Settings
 
 | 필드 | 타입 |
@@ -3447,6 +4069,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `authUsers` | Array of `webservice.AuthUser` |
 | `autoBanSeconds` | integer |
 | `enable` | boolean |
+| `lanCidrs` | Array of string |
 | `oauthCallbackBase` | string |
 | `oauthProviders` | Array of `thirdauth.Provider` |
 | `oidc` | `webservice.OIDCSettings` |
@@ -3551,6 +4174,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `waf` | string |
 | `webAuth` | boolean |
 
+### webservice.SiteBatchCountry
+
+| 필드 | 타입 |
+| --- | --- |
+| `countries` | Array of string |
+| `mode` | string |
+
 ### webservice.SiteBatchOptions
 
 | 필드 | 타입 |
@@ -3558,6 +4188,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `accessLog` | boolean |
 | `compress` | boolean |
 | `cors` | boolean |
+| `country` | `webservice.SiteBatchCountry` |
 | `denyClose` | boolean |
 | `errorPage` | `webservice.ErrorPageStyle` |
 | `forwardedHeaders` | boolean |
@@ -3634,6 +4265,17 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `topCountries` | Array of `webservice.TopItem` |
 | `topIps` | Array of `webservice.TopItem` |
 | `upstreams` | Array of `webservice.UpstreamStatus` |
+
+### webservice.SiteTemplateView
+
+| 필드 | 타입 |
+| --- | --- |
+| `key` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `name` | string |
+| `omitted` | Array of string |
+| `site` | Map of 모두 |
 
 ### webservice.SunPanelIconStats
 
@@ -3885,6 +4527,15 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `banKey` | string |
 | `closed` | integer |
 
+### webservice.diagnoseRequest
+
+| 필드 | 타입 |
+| --- | --- |
+| `domain` | string |
+| `listener` | string |
+| `publicIps` | Array of string |
+| `site` | string |
+
 ### webservice.geoipDownload
 
 | 필드 | 타입 |
@@ -3985,6 +4636,86 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `timeout` | integer |
 | `username` | string |
 
+### wireguard.Instance
+
+| 필드 | 타입 |
+| --- | --- |
+| `addresses` | string |
+| `autoFirewall` | boolean |
+| `driver` | string |
+| `enable` | boolean |
+| `forward` | boolean |
+| `group` | string |
+| `ifName` | string |
+| `key` | string |
+| `listenPort` | integer |
+| `masquerade` | boolean |
+| `mtu` | integer |
+| `name` | string |
+| `peers` | Array of `wireguard.Peer` |
+| `privateKey` | string |
+| `publicEndpoint` | string |
+| `remark` | string |
+
+### wireguard.KeyPair
+
+| 필드 | 타입 |
+| --- | --- |
+| `privateKey` | string |
+| `publicKey` | string |
+
+### wireguard.Peer
+
+| 필드 | 타입 |
+| --- | --- |
+| `allowedIPs` | string |
+| `clientAllowedIPs` | string |
+| `clientDNS` | string |
+| `enable` | boolean |
+| `endpoint` | string |
+| `keepalive` | integer |
+| `name` | string |
+| `presharedKey` | string |
+| `privateKey` | string |
+| `publicKey` | string |
+| `remark` | string |
+
+### wireguard.PeerConfigView
+
+| 필드 | 타입 |
+| --- | --- |
+| `config` | string |
+| `name` | string |
+
+### wireguard.PeerStatus
+
+| 필드 | 타입 |
+| --- | --- |
+| `endpoint` | string |
+| `lastHandshake` | 시간 (RFC 3339) |
+| `name` | string |
+| `online` | boolean |
+| `publicKey` | string |
+| `rx` | integer |
+| `tx` | integer |
+
+### wireguard.StatusView
+
+| 필드 | 타입 |
+| --- | --- |
+| `enable` | boolean |
+| `error` | string |
+| `iface` | string |
+| `key` | string |
+| `kind` | string |
+| `listenPort` | integer |
+| `name` | string |
+| `notes` | Array of string |
+| `online` | integer |
+| `peers` | Array of `wireguard.PeerStatus` |
+| `publicKey` | string |
+| `status` | string |
+
 ### wol.AgentInfo
 
 | 필드 | 타입 |
@@ -4021,6 +4752,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `bemfaTopic` | string |
 | `broadcastIps` | Array of string |
 | `checkAddr` | string |
+| `checkMode` | string |
 | `enable` | boolean |
 | `group` | string |
 | `key` | string |

@@ -12,6 +12,13 @@ Cada clique em "Iniciar" cria uma tarefa em segundo plano. A API retorna o ID da
 - Uma tarefa em execução pode ser cancelada com "Parar". "Tarefas recentes", na parte inferior da página, lista as tarefas anteriores, e clicar em uma mostra a sua saída;
 - Estados da tarefa: em execução, concluída, com falha, cancelada.
 
+## Resultados de diagnóstico e logs de execução
+
+Os resultados de diagnóstico e os logs de execução do módulo são guardados separadamente:
+
+- **Resultados de diagnóstico**: a saída linha a linha e os hosts encontrados ficam apenas na tarefa e são vistos no cartão de resultado. "Copiar relatório", no cartão de resultado, copia um relatório em texto simples com título, status, horários de início e fim (com fuso horário), duração, erro, toda a saída e a tabela de hosts encontrados; não fica disponível enquanto a tarefa está em execução;
+- **Logs de execução**: cada diagnóstico grava só duas entradas, o início e o resultado (concluída, com falha ou cancelada), com os campos de ferramenta, duração e resultado e o ID da tarefa como ID de correlação. "Registros relacionados", no cartão de resultado, abre só essas duas entradas do diagnóstico; o cartão de logs de execução na parte inferior da página lista o início e o resultado de todos os diagnósticos, pode ser filtrado e exportado, e administradores podem esvaziá-lo.
+
 ## Ping
 
 Envia requisições ICMP echo ao destino e exibe cada tempo de ida e volta, a taxa de perda de pacotes e a latência mínima / média / máxima.
@@ -101,13 +108,14 @@ O botão "Autodiagnóstico" na página de visão geral (também disponível no a
 | Verificação | Descrição |
 | --- | --- |
 | Endereço público | Obtém o IPv4 / IPv6 de saída pelas URLs de consulta de IP público usadas pelo DDNS |
-| NAT | Se o host tem diretamente um IPv4 / IPv6 público; quando uma interface de rede tem um endereço em 100.64.0.0/10, avisa que pode haver NAT da operadora (interfaces de redes overlay como o Tailscale são ignoradas) |
+| NAT | Se o host tem diretamente um IPv4 / IPv6 público; quando uma interface de rede tem um endereço em 100.64.0.0/10, avisa que pode haver NAT da operadora (interfaces de redes overlay como o Tailscale são ignoradas); se o host tem um IPv6 público e só o IPv4 está atrás de NAT, os dois são informados separadamente |
 | Hora do sistema | Estima o desvio do relógio pelo horário de resposta do serviço de consulta; mais de 60 segundos fazem falhar os códigos de dois fatores e a validação de certificados |
-| Portas 80 / 443 | Se estão livres, já ocupadas ou sem permissão para escutar |
-| Resolução DDNS | Se o domínio dos registros com endereço dinâmico resolve atualmente para o endereço de saída deste host. Primeiro consulta o DNS local; se ele não retornar o endereço deste host, consulta também DNS públicos (223.5.5.5, 119.29.29.29, 1.1.1.1, 8.8.8.8) e a verificação passa se qualquer um retornar, evitando alertas falsos por timeout ocasional ou cache antigo do DNS local. Quando nenhum DNS responde, indica falha na consulta, separada de registro inexistente |
+| Portas 80 / 443 | Se estão livres, em uso pelo Gately, em uso por outro programa ou sem permissão para escutar |
+| Resolução DDNS | Se o domínio dos registros com endereço dinâmico resolve atualmente para o endereço de saída deste host. Primeiro consulta o DNS local; se ele não retornar o endereço deste host, consulta também DNS públicos (223.5.5.5, 119.29.29.29, 1.1.1.1, 8.8.8.8) e a verificação passa se qualquer um retornar, evitando alertas falsos por timeout ocasional ou cache antigo do DNS local. Quando nenhum DNS responde, indica falha na consulta, separada de registro inexistente. Registros com o proxy do Cloudflare ativado resolvem para endereços da CDN, o que é normal e não conta como problema. Se o domínio está atrás de outra CDN (como o Alibaba Cloud ESA) ou a rede local altera a resolução, clique em "Ignorar" ao lado do item: ele deixa de contar como item a verificar, e "Deixar de ignorar" o traz de volta |
 | Certificados | Certificados expirados ou que expiram em até 14 dias |
 | Certificados dos sites HTTPS | Em listeners HTTPS ativados, quais sites têm domínios sem certificado correspondente (esses domínios falham no handshake TLS) |
 | Conflitos do frp | Proxies com nome repetido no frpc e conflitos de nome de proxy, domínio ou porta remota relatados pelo frps nos logs dos últimos 30 minutos (comum quando vários dispositivos copiam a mesma configuração do frpc) |
+| Proxies do frpc | Lê o status de cada frpc em execução e relata os proxies rejeitados pelo frps (porta não permitida, porta em uso) ou com falha na verificação de saúde, com o motivo; com vários clientes, o nome da instância vai como prefixo; proxies já relatados como conflito de porta não aparecem duas vezes |
 | Estado dos módulos | Módulos em estado de aviso ou erro na visão geral |
 
 O autodiagnóstico acessa os serviços de consulta de IP público configurados, só roda quando você clica e não está disponível para contas somente leitura nem tokens de API.

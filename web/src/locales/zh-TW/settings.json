@@ -60,7 +60,9 @@
     "maxFailures": "連續失敗上限",
     "maxFailuresHelp": "同一來源連續輸錯密碼達到次數後鎖定，0 使用預設值",
     "lockMinutes": "鎖定時長",
-    "lockMinutesHelp": "分鐘，0 使用預設值"
+    "lockMinutesHelp": "分鐘，0 使用預設值",
+    "totpTrustDays": "兩步驟驗證有效期",
+    "totpTrustDaysHelp": "天，0 表示每次登入都要求驗證碼。登入時勾選信任此裝置後，在有效期內用密碼登入不再輸入驗證碼；修改密碼、重新設定兩步驟驗證或登出所有裝置後需要重新驗證。"
   },
   "thirdLogin": {
     "title": "第三方登入",
@@ -331,5 +333,9 @@
     "setSuccess": "儲存密碼保護已更新",
     "unlockSuccess": "儲存密碼已解鎖",
     "obfuscatedOnly": "僅混淆"
+  },
+  "anchors": {
+    "label": "本頁設定項",
+    "dirty": "此處有未儲存的修改"
   }
 }

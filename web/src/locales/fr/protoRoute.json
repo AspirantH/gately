@@ -114,7 +114,7 @@
   },
   "routeMinecraftPlaceholder": "Adresses du serveur, une par ligne : mc.example.com, *.example.com ou *. Laisser vide pour toutes les connexions Minecraft",
   "ipAccessNote": "Vérifié avant la détection du protocole ; les connexions refusées ne sont pas lues et ne comptent pas comme des correspondances de route. Modifier la liste n'interrompt pas l'écoute.",
-  "autoFirewallHelp": "Autorise dans le pare-feu local (nftables / iptables / ip6tables) uniquement les ports sur lesquels cette règle écoute, les ports consécutifs étant regroupés en une seule règle et limités à l’adresse d’écoute si elle est renseignée ; retiré quand la règle est désactivée ou supprimée. Pour Gately sur un routeur comme OpenWrt ou un hôte Linux avec pare-feu",
+  "autoFirewallHelp": "Autorise dans le pare-feu local (nftables / iptables / ip6tables, pare-feu système de fnOS) uniquement les ports sur lesquels cette règle écoute, les ports consécutifs étant regroupés en une seule règle et limités à l’adresse d’écoute si elle est renseignée ; retiré quand la règle est désactivée ou supprimée. Pour Gately sur un routeur comme OpenWrt ou un hôte Linux avec pare-feu",
   "protoSpaShort": "Frappe",
   "spaTarget": "Port knocking",
   "routeKnock": "Frappe requise",
@@ -125,5 +125,11 @@
   "targetWebText": "Web local {name}",
   "targetWebDisabled": "(désactivé)",
   "targetWebMissing": "(introuvable)",
-  "targetWebHelp": "Les connexions sont remises à cette écoute web au sein du processus, sans socket de bouclage, sans port supplémentaire pour le service web ni protocole PROXY ; les sites voient l'adresse réelle du visiteur. Aucune adresse cible, port ou protocole PROXY n'est nécessaire. Si l'écoute n'est pas en cours d'exécution, la connexion est fermée."
+  "targetWebHelp": "Les connexions sont remises à cette écoute web au sein du processus, sans socket de bouclage, sans port supplémentaire pour le service web ni protocole PROXY ; les sites voient l'adresse réelle du visiteur. Aucune adresse cible, port ou protocole PROXY n'est nécessaire. Si l'écoute n'est pas en cours d'exécution, la connexion est fermée.",
+  "protocolRequired": "Sélectionnez au moins un protocole",
+  "listenPortsRequired": "Saisissez les ports d'écoute, par ex. 443 ou 8000-8010",
+  "sectionBehavior": "Comportement",
+  "routeMoveUp": "Monter la route",
+  "routeMoveDown": "Descendre la route",
+  "routeRemove": "Supprimer la route"
 }

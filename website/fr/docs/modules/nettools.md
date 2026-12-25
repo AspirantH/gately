@@ -12,6 +12,13 @@ Chaque clic sur « Démarrer » crée une tâche en arrière-plan. L'API renvoie
 - Une tâche en cours peut être annulée avec « Arrêter ». « Tâches récentes » en bas de la page liste les tâches passées, et un clic sur l'une d'elles affiche sa sortie ;
 - États des tâches : en cours, terminé, échec, annulé.
 
+## Résultats de diagnostic et journaux d'exécution
+
+Les résultats de diagnostic et les journaux d'exécution du module sont conservés séparément :
+
+- **Résultats de diagnostic** : la sortie ligne par ligne et les hôtes détectés ne sont conservés que dans la tâche et se consultent dans la carte de résultat. « Copier le rapport », dans la carte de résultat, copie un rapport en texte brut contenant le titre, l'état, les heures de début et de fin (avec le fuseau horaire), la durée, l'erreur, toute la sortie et le tableau des hôtes détectés ; il est indisponible tant que la tâche s'exécute ;
+- **Journaux d'exécution** : chaque diagnostic n'écrit que deux entrées, le début et le résultat (terminé, échec ou annulé), avec les champs outil, durée et résultat et l'ID de la tâche comme ID de corrélation. « Enregistrements liés », dans la carte de résultat, n'ouvre que ces deux entrées du diagnostic ; la carte des journaux d'exécution en bas de page liste le début et le résultat de tous les diagnostics, peut être filtrée et exportée, et les administrateurs peuvent la vider.
+
 ## Ping
 
 Envoie des requêtes ICMP echo à la cible et affiche chaque temps d'aller-retour, le taux de perte de paquets et la latence minimale / moyenne / maximale.
@@ -101,13 +108,14 @@ Le bouton « Auto-diagnostic » de la page « Vue d'ensemble » (également acce
 | Vérification | Description |
 | --- | --- |
 | Adresse publique | Obtient l'IPv4 / IPv6 de sortie via les adresses de consultation d'IP publique utilisées par DDNS |
-| NAT | Indique si la machine détient directement une IPv4 / IPv6 publique ; une adresse en 100.64.0.0/10 sur une interface signale un possible NAT opérateur (les interfaces de réseaux superposés comme Tailscale sont exclues) |
+| NAT | Indique si la machine détient directement une IPv4 / IPv6 publique ; une adresse en 100.64.0.0/10 sur une interface signale un possible NAT opérateur (les interfaces de réseaux superposés comme Tailscale sont exclues) ; si la machine détient une IPv6 publique et que seul l'IPv4 est derrière un NAT, les deux sont indiqués séparément |
 | Heure système | Estime le décalage d'horloge à partir de l'heure de réponse des services de consultation ; au-delà de 60 secondes, les codes à deux facteurs et la validation des certificats échouent |
-| Ports 80 / 443 | Libres, déjà utilisés ou sans permission d'écoute |
-| Résolution DDNS | Vérifie que le domaine de chaque enregistrement à adresse dynamique se résout actuellement vers l'adresse de sortie de la machine. Le DNS local est interrogé d'abord ; s'il ne renvoie pas l'adresse de la machine, les DNS publics (223.5.5.5, 119.29.29.29, 1.1.1.1, 8.8.8.8) sont aussi interrogés et la vérification réussit si l'un d'eux la renvoie, afin qu'un délai dépassé ponctuel ou un cache périmé du DNS local ne produise pas de fausse alerte. Si aucun DNS ne répond, une requête échouée est signalée, distincte d'un enregistrement absent |
+| Ports 80 / 443 | Libres, utilisés par Gately, utilisés par un autre programme ou sans permission d'écoute |
+| Résolution DDNS | Vérifie que le domaine de chaque enregistrement à adresse dynamique se résout actuellement vers l'adresse de sortie de la machine. Le DNS local est interrogé d'abord ; s'il ne renvoie pas l'adresse de la machine, les DNS publics (223.5.5.5, 119.29.29.29, 1.1.1.1, 8.8.8.8) sont aussi interrogés et la vérification réussit si l'un d'eux la renvoie, afin qu'un délai dépassé ponctuel ou un cache périmé du DNS local ne produise pas de fausse alerte. Si aucun DNS ne répond, une requête échouée est signalée, distincte d'un enregistrement absent. Les enregistrements dont le proxy Cloudflare est activé se résolvent vers des adresses du CDN, ce qui est normal et n'est pas signalé comme un problème. Si le domaine passe par un autre CDN (comme Alibaba Cloud ESA) ou si votre réseau local modifie sa résolution, cliquez sur « Ignorer » à côté de l'élément : il n'est plus compté parmi les points à vérifier, et « Ne plus ignorer » le rétablit |
 | Certificats | Certificats expirés ou expirant dans les 14 jours |
 | Certificats des sites HTTPS | Sur les écouteurs HTTPS activés, les sites dont des domaines n'ont aucun certificat correspondant (ces domaines échouent lors de la négociation TLS) |
 | Conflits frp | Proxys frpc portant le même nom, et conflits de nom de proxy, de domaine ou de port distant signalés par frps dans les journaux des 30 dernières minutes (fréquent quand plusieurs appareils copient la même configuration frpc) |
+| Proxys frpc | Lit l’état de chaque frpc en cours d’exécution et signale les proxys refusés par frps (port non autorisé, port déjà utilisé) ou dont le contrôle de santé échoue, avec la raison ; avec plusieurs clients, le nom de l’instance est placé devant ; les proxys déjà signalés comme conflits de port ne sont pas listés deux fois |
 | État des modules | Modules en état d'avertissement ou d'erreur dans la vue d'ensemble |
 
 L'auto-diagnostic interroge les services d'IP publique configurés, ne s'exécute que lors d'un clic et n'est pas disponible pour les comptes en lecture seule ni les jetons d'API.

@@ -17,6 +17,8 @@
   "repeat": "Wiederholungen",
   "checkPlaceholder": "Optional, z. B. 192.168.1.10:3389",
   "checkHelp": "Öffnet regelmäßig eine TCP-Verbindung zu dieser Adresse, um zu prüfen, ob das Gerät online ist",
+  "checkPlaceholderIcmp": "Optional, z. B. 192.168.1.10 (nur Host, kein Port)",
+  "checkHelpIcmp": "Sendet regelmäßig einen ICMP-Ping an diesen Host, um zu prüfen, ob das Gerät online ist. Im Container ist die Fähigkeit NET_RAW oder net.ipv4.ping_group_range erforderlich, sonst wird immer „offline“ angezeigt",
   "noCheck": "Keine Prüfung eingerichtet",
   "online": "Online",
   "offline": "Offline",
@@ -112,5 +114,11 @@
   "httpBody": "Body",
   "httpBodyPlaceholder": "Optional, z. B. {'{'}\"entity_id\": \"button.pc_shutdown\"{'}'}",
   "httpInsecure": "Zertifikat nicht prüfen",
-  "httpInsecureHelp": "Aktivieren, wenn das Ziel ein selbstsigniertes Zertifikat verwendet; nur Geräte im lokalen Netzwerk"
+  "httpInsecureHelp": "Aktivieren, wenn das Ziel ein selbstsigniertes Zertifikat verwendet; nur Geräte im lokalen Netzwerk",
+  "sectionPower": "Fernabschaltung",
+  "nameRequired": "Gerätenamen eingeben",
+  "macRequired": "Mindestens eine MAC-Adresse eingeben",
+  "connRequired": "SSH-Verbindung für das Herunterfahren wählen",
+  "commandRequired": "Befehl zum Herunterfahren eingeben",
+  "httpURLRequired": "URL der Abschaltanfrage eingeben"
 }

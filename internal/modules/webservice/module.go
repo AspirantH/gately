@@ -151,6 +151,13 @@ func (m *Module) Init(env module.Env) error {
 		m.realIP.set(from, headers, port)
 	}
 	m.auth.shared.set(m.cfg.Settings.AuthUsers, m.cfg.Settings.SSODomains)
+	// 手工编辑配置填入无效或过宽的内网网段时不启用，避免所有访客都被当作内网
+	if _, _, err := normalizeLANCIDRs(m.cfg.Settings.LANCIDRs); err != nil {
+		m.logs.Logger("").Errorf("全局内网网段无效，未启用: %v", err)
+		m.auth.setLANNets(nil)
+	} else {
+		m.auth.setLANNets(m.cfg.Settings.LANCIDRs)
+	}
 	m.refreshAdminPass()
 	// 手工编辑配置填入过短的认证标记密钥时不启用，避免弱密钥被猜出后伪造标记
 	if k := m.cfg.Settings.AuthMarkerKey; k != "" && len(k) < minAuthMarkerKey {
@@ -373,6 +380,8 @@ func (m *Module) restartLocked(key string) {
 	}) {
 		return
 	}
+	// 先按新名称刷新日志标签，本次热更新的日志就用新名称；改名或删除可能改变同名监听器的区分后缀，全部刷新
+	m.relabelLocked()
 	// 站点表替换后再按新配置检查一次敲门放行：saveLocked 里的检查发生在替换之前，期间旧站点表上登录的
 	// 已删除用户或旧凭据仍可能登记放行，替换后不再有这样的请求
 	defer m.syncKnockLocked()
@@ -400,6 +409,15 @@ func (m *Module) restartLocked(key string) {
 	for _, l := range m.cfg.Listeners {
 		if l.Key == key && l.Enable {
 			m.startLocked(l)
+		}
+	}
+}
+
+// relabelLocked 按当前配置刷新运行中监听的日志来源标签（监听器改名后无需重启监听），已写入的日志保持原名称。
+func (m *Module) relabelLocked() {
+	for _, l := range m.cfg.Listeners {
+		if r, ok := m.runners[l.Key]; ok {
+			r.log.SetSource(listenerLogLabel(l, m.cfg.Listeners))
 		}
 	}
 }
@@ -574,6 +592,12 @@ func (m *Module) Routes(r module.Router) {
 	module.DocOf(r, "GET /stats", module.Doc{Summary: "站点分钟级统计（?listener=&site=&minutes=）", Resp: &SiteStatsView{}})
 	module.DocOf(r, "GET /metrics", module.Doc{Summary: "Prometheus 文本格式指标"})
 	r.HandleFunc("GET /topology", m.handleTopology)
+	r.HandleFunc("GET /route-match", m.handleRouteMatch)
+	r.HandleFunc("GET /cert-impact", m.handleCertImpact)
+	r.HandleFunc("GET /site-templates", m.handleSiteTemplates)
+	module.DocOf(r, "GET /site-templates", module.Doc{Summary: "以现有站点为模板：列出反向代理站点可沿用的设置（site，结构与站点配置相同），去掉 key、名称、域名、后端、备注、账号密码、分享链接、分路径、按用户分流、出站代理、站点图标与放行入口；omitted 为该站点设置了但模板未带上的字段", Resp: []SiteTemplateView{}})
+	module.DocOf(r, "GET /cert-impact", module.Doc{Summary: "证书变更影响（?cert=证书key）：列出当前由该证书提供 HTTPS 的站点域名，以及删除或停用它之后握手会改用的证书（没有替代时为空）", Resp: &CertImpact{}})
+	module.DocOf(r, "GET /route-match", module.Doc{Summary: "请求路由试匹配：给定访问地址（?url=&method=&listener=&ip=），返回会进入的监听、站点、路径规则与原因；结果取自运行中的监听，与实际处理一致，依赖访客地址、登录状态等的环节标为运行时决定", Resp: &RouteMatchResult{}})
 	// 访客审计
 	r.HandleFunc("GET /visitors", m.handleVisitors)
 	r.HandleFunc("GET /visitors/detail", m.handleVisitorDetail)
@@ -582,6 +606,7 @@ func (m *Module) Routes(r module.Router) {
 	r.HandleFunc("PUT /visitors/settings", m.handlePutVisitorSettings)
 	m.registerReplay(r)
 	m.registerLoginPage(r)
+	m.registerDiagnose(r)
 	module.DocOf(r, "GET /topology", module.Doc{Summary: "拓扑视图快照：监听、站点、后端与监听级动作的实时速率、计数与活动 IP（?focus=节点编号&ip=地址&window=均值秒数）", Resp: &TopologyView{}})
 	r.HandleFunc("GET /connections", m.handleConns)
 	r.HandleFunc("POST /connections/close", m.handleCloseConn)
@@ -648,6 +673,12 @@ func (m *Module) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "%v", err)
 		return
 	}
+	lanCIDRs, _, err := normalizeLANCIDRs(s.LANCIDRs)
+	if err != nil {
+		httpx.Error(w, http.StatusBadRequest, "%v", err)
+		return
+	}
+	s.LANCIDRs = lanCIDRs
 	from, headers, err := normalizeRealIP(s.RealIPFrom, s.RealIPHeaders)
 	if err != nil {
 		httpx.Error(w, http.StatusBadRequest, "%v", err)
@@ -757,6 +788,8 @@ func (m *Module) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	// 真实 IP 在每个请求进入时判断，替换设置即可生效，不需要重新监听
 	m.realIP.set(s.RealIPFrom, s.RealIPHeaders, s.RealPortHeader)
+	// 全局内网网段同样在每个请求判断时读取，替换即生效
+	m.auth.setLANNets(s.LANCIDRs)
 	// 可信代理在监听层校验 PROXY 协议来源，变化时接收 PROXY 协议的监听器需要重新监听；
 	// 其余设置只需热替换站点表，避免断开正经由这些监听器访问的管理界面（包括本次保存请求）
 	trustedChanged := !slices.Equal(old.TrustedProxies, s.TrustedProxies)

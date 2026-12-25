@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/wangwanjie/gately/internal/auth"
@@ -60,6 +61,17 @@ type instRuntime struct {
 	// cache 缓存最近一次状态，避免总览页与状态页频繁轮询时反复执行命令；由模块锁保护
 	cache   StatusView
 	cacheAt time.Time
+
+	// serveCtx 在运行时停止时取消，终止进行中的 serve / funnel 命令
+	serveCtx  context.Context
+	serveStop context.CancelFunc
+	// serveRun 串行化规则的应用，serveGen 让被后来的修改取代的应用提前结束
+	serveRun sync.Mutex
+	serveGen atomic.Int64
+	// serveMu 保护 serveRules 与 serve；应用协程不能使用模块锁（停止流程持有模块锁等待它退出）
+	serveMu    sync.Mutex
+	serveRules []ServeRule
+	serve      serveState
 }
 
 func (rt *instRuntime) putErr(msg string) {
@@ -188,6 +200,9 @@ func (m *Module) Stop() error {
 
 // stopRuntime 取消进行中的 up 并停止托管的 tailscaled。调用方持有模块锁。
 func stopRuntime(rt *instRuntime) {
+	if rt.serveStop != nil {
+		rt.serveStop()
+	}
 	if rt.upCancel != nil {
 		rt.upCancel()
 		<-rt.upDone
@@ -223,6 +238,8 @@ func (m *Module) signature(in *Instance) string {
 	v := *in
 	// 自动放行只影响防火墙，切换开关不重启 tailscaled
 	v.Group, v.Remark, v.AutoFirewall = "", "", false
+	// Serve / Funnel 规则通过命令热应用，修改不重启 tailscaled
+	v.Serves = nil
 	b, _ := json.Marshal(struct {
 		Instance
 		TailscaledPath string
@@ -259,6 +276,7 @@ func (m *Module) syncLocked(force func(key string) bool) {
 	}
 	for key, rt := range m.runs {
 		if !keep[key] {
+			m.resetServeLocked(rt)
 			stopRuntime(rt)
 			delete(m.runs, key)
 			m.fw.Want(key, nil, nil)
@@ -287,16 +305,22 @@ func (m *Module) restartLocked(key string) {
 func (m *Module) runInstanceLocked(in *Instance, sig, conflict string) {
 	rt := m.runs[in.Key]
 	if rt != nil {
+		if sig == "" {
+			// 实例停用：先撤销它应用过的 Serve / Funnel
+			m.resetServeLocked(rt)
+		}
 		stopRuntime(rt)
 	}
 	// 名称可能被修改，重建托管器以使用新的日志来源
-	rt = &instRuntime{daemon: proc.New(m.logs.Logger(daemonSource(in.Name))), sig: sig, conflict: conflict, inst: *in}
+	rt = &instRuntime{daemon: proc.New(m.logs.Logger(daemonSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key})), sig: sig, conflict: conflict, inst: *in}
+	rt.serveCtx, rt.serveStop = context.WithCancel(context.Background())
+	rt.serveRules = append([]ServeRule(nil), in.Serves...)
 	m.runs[in.Key] = rt
 	if sig == "" {
 		m.fw.Want(in.Key, nil, nil)
 		return
 	}
-	log := m.logs.Logger(cliSource(in.Name))
+	log := m.logs.Logger(cliSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key})
 	fail := func(msg string) {
 		rt.putErr(msg)
 		log.Errorf("%s", msg)
@@ -345,6 +369,10 @@ func (m *Module) runInstanceLocked(in *Instance, sig, conflict string) {
 	go func() {
 		defer close(done)
 		bringUp(ctx, rt, log, cli, inst, dir)
+		// 登录完成后应用 Serve / Funnel 规则
+		if ctx.Err() == nil && rt.getErr() == "" {
+			rt.runServe(rt.serveCtx, log, cli, inst.CLIArgs(dir), rt.serveGen.Add(1), false)
+		}
 	}()
 }
 
@@ -354,7 +382,7 @@ func (m *Module) syncFirewallLocked(in *Instance) {
 		m.fw.Want(in.Key, nil, nil)
 		return
 	}
-	m.fw.Want(in.Key, in.firewallPorts(), m.logs.Logger(daemonSource(in.Name)))
+	m.fw.Want(in.Key, in.firewallPorts(), m.logs.Logger(daemonSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key}))
 }
 
 // bringUp 等待 tailscaled 就绪后执行 tailscale up。未提供认证密钥时 up 会一直等待，
@@ -632,6 +660,9 @@ func (m *Module) instanceView(in *Instance) InstanceView {
 	if v.AdvertiseRoutes == nil {
 		v.AdvertiseRoutes = []string{}
 	}
+	if v.Serves == nil {
+		v.Serves = []ServeRule{}
+	}
 	if rt := m.runs[in.Key]; rt != nil {
 		v.State = rt.daemon.State()
 		v.Error = rt.getErr()
@@ -673,11 +704,15 @@ func (m *Module) Routes(r module.Router) {
 			crud.KeepSecret(old.AuthKey, &updated.AuthKey)
 			// 是否沿用旧版默认状态目录由服务端维护
 			updated.LegacyStateDir = old.LegacyStateDir
+			// 规则通过专门的接口维护，实例表单不带规则，保存时沿用原有的
+			updated.Serves = old.Serves
 		},
 		Copy: func(src, dst *Instance) {
 			crud.KeepSecret(src.AuthKey, &dst.AuthKey)
 			// 副本使用自己的默认状态目录，不与模板共用节点身份
 			dst.LegacyStateDir = false
+			// 副本不带规则：同样的端口与路径会与模板抢占 tailnet 上的同一个入口
+			dst.Serves = nil
 		},
 		View:    func(in *Instance) any { return m.instanceView(in) },
 		Secrets: func(in *Instance) map[string]string { return map[string]string{"authKey": in.AuthKey} },
@@ -751,10 +786,12 @@ func (m *Module) Routes(r module.Router) {
 			httpx.Error(w, http.StatusInternalServerError, "退出登录失败: %s", strings.TrimSpace(string(out)))
 			return
 		}
-		m.logs.Logger(cliSource(inst.Name)).Infof("已退出 tailnet 登录")
+		m.logs.Logger(cliSource(inst.Name)).With(logbuf.Fields{logbuf.FieldObj: inst.Key}).Infof("已退出 tailnet 登录")
 		httpx.OK(w, map[string]bool{"ok": true})
 	}))
 	module.DocOf(r, "POST /instances/{key}/logout", module.Doc{Summary: "退出实例的 tailnet 登录"})
+
+	m.serveRoutes(r, withInstance)
 
 	r.HandleFunc("GET /settings", func(w http.ResponseWriter, req *http.Request) {
 		m.mu.Lock()
@@ -815,7 +852,7 @@ func (m *Module) logoutLocked(rt *instRuntime) {
 		return
 	}
 	if out, err := proc.Output(15*time.Second, cli, append(in.CLIArgs(dir), "logout"), nil); err != nil {
-		m.logs.Logger(cliSource(in.Name)).Warnf("退出 tailnet 登录失败: %s", strings.TrimSpace(string(out)))
+		m.logs.Logger(cliSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key}).Warnf("退出 tailnet 登录失败: %s", strings.TrimSpace(string(out)))
 	}
 }
 
@@ -847,6 +884,8 @@ func (m *Module) removeLocked(key string) {
 		return
 	}
 	in := rt.inst
+	// 先撤销 Serve / Funnel：系统自带的 tailscaled 与自定义状态目录不会随删除一起清掉
+	m.resetServeLocked(rt)
 	if in.StateDir == "" && !in.LegacyStateDir {
 		m.logoutLocked(rt)
 	}

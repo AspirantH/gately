@@ -43,6 +43,7 @@ export const sidebarGroups: SidebarGroup[] = [
       'guide/configuration',
       'guide/lists',
       'guide/cli-mcp',
+      'guide/high-availability',
       'guide/migration',
       'guide/benchmarks',
       'guide/faq'
@@ -68,11 +69,12 @@ export const sidebarGroups: SidebarGroup[] = [
       'modules/nettools',
       'modules/notify',
       'modules/perf',
+      'modules/uptime',
       'modules/backup',
       'modules/tools'
     ]
   },
-  { id: 'security', slugs: ['guide/security', 'guide/audit', 'guide/hardening', 'guide/verify'] },
+  { id: 'security', slugs: ['guide/security', 'guide/audit', 'guide/timeline', 'guide/hardening', 'guide/verify'] },
   {
     id: 'reference',
     slugs: [

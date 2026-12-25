@@ -34,17 +34,29 @@ Alibaba Cloud, Cloudflare, Tencent Cloud, DNSPod, Huawei Cloud, GoDaddy, Porkbun
 | Namecheap | Contraseña de Dynamic DNS del dominio (solo registros A) | No |
 | DynDNS2 | Usuario, contraseña y URL de actualización; para No-IP, Dynu y otros servicios compatibles con el protocolo dyndns2 | No |
 
+## Credenciales guardadas {#saved-credentials}
+
+Guarda una vez las credenciales de un proveedor DNS y reutilízalas en tareas DDNS, certificados y Sitio rápido. Añádelas en «Más → Credenciales DNS» de la página DNS dinámico o en «Credenciales DNS» de la página Certificados SSL, con un nombre, el proveedor y las credenciales API.
+
+- Al editar una tarea DDNS o un certificado, elige «Credencial guardada» en «Credencial» y selecciona una; el proveedor sigue a la credencial elegida. «Escribir a mano» mantiene los campos en el formulario, como antes.
+- Cuando hay credenciales, las nuevas tareas, certificados y Sitio rápido preseleccionan la primera utilizable. Los certificados y Sitio rápido solo muestran proveedores con validación DNS.
+- En modo manual, «Guardar como credencial» guarda lo introducido (incluido un secreto ya guardado) como credencial y cambia el formulario a ella.
+- Al modificar una credencial, las tareas DDNS que la usan se resincronizan con ella de inmediato y los certificados la usan en su próxima emisión o renovación. El «Estado del proxy» de Cloudflare a nivel de tarea también se guarda en la credencial.
+- La lista muestra cuántas tareas o certificados usan cada credencial. Una credencial en uso no se puede eliminar ni cambiar de proveedor.
+- Las credenciales se guardan en `dnscreds.json` en el directorio de configuración y se incluyen en las copias de seguridad. Los tokens API necesitan el permiso `dnscreds` para leerlas o modificarlas; ver un secreto requiere permiso de escritura.
+
 ## TTL, estado del proxy de Cloudflare y callback personalizado {#ttl}
 
 - **TTL**: con TTL 0, los registros nuevos reciben el valor predeterminado del proveedor (varía según el proveedor, por ejemplo 1, es decir «Automático», en Cloudflare), y las actualizaciones conservan el TTL existente o usan el predeterminado según la API del proveedor; con TTL 0, un registro cuyo valor no ha cambiado no se reescribe solo porque su TTL sea distinto en el proveedor.
-- **Estado del proxy de Cloudflare**: con Cloudflare como proveedor, «Estado del proxy» admite `true` o `false`, y cada sincronización pone el proxy (nube naranja) de los registros existentes en ese valor; vacío deja sin tocar el estado del proxy de los registros existentes, y los registros nuevos se crean sin proxy. Los registros con proxy usan siempre TTL 1 (Automático).
+- **Estado del proxy de Cloudflare**: con Cloudflare como proveedor, «Estado del proxy» en la pestaña Básico ofrece «No cambiar», «Con proxy (nube naranja)» y «Solo DNS (nube gris)». Con proxy o Solo DNS pone los registros existentes en ese estado en cada sincronización; «No cambiar» deja sin tocar el estado del proxy de los registros existentes, y los nuevos se crean sin proxy. En la pestaña Registros cada registro A, AAAA o CNAME puede ponerse además en Con proxy o Solo DNS, por encima del ajuste de la tarea; el valor predeterminado es «Según tarea». Con el proxy activo los visitantes llegan a Cloudflare y solo funcionan los puertos HTTP/HTTPS habituales; para un NAS personal lo normal es Solo DNS. Tras cambiarlo y guardar, la siguiente comprobación vuelve a sincronizar. Los registros con proxy usan siempre TTL 1 (Automático).
 - **Callback personalizado**: la dirección de callback, las cabeceras y el cuerpo pueden usar las variables `{ip}`, `{domain}` (dominio completo), `{subDomain}` (registro de host), `{zone}` (dominio raíz), `{recordType}`, `{ttl}` (600 cuando el TTL es 0) y `{timestamp}` (hora Unix actual en segundos); los valores que van en la dirección se codifican como URL.
 
 ## Cómo se obtiene la IP
 
 - **URL**: solicita una dirección de consulta de IP pública (sustitúyela por el servicio que prefieras o aloja el tuyo);
 - **Interfaz de red**: lee directamente la dirección de una interfaz de red concreta, adecuado para dispositivos que tienen IP pública;
-- **Comando**: ejecuta un comando y usa su salida, adecuado para configuraciones de red poco habituales.
+- **Comando**: ejecuta un comando y usa su salida, adecuado para configuraciones de red poco habituales;
+- **Concesión DHCPv6** (solo IPv6): cuando Gately se ejecuta en un router OpenWrt, toma la dirección IPv6 actual de un dispositivo de la LAN de las concesiones DHCPv6 de odhcpd según su DUID, para crear registros AAAA de dispositivos de la LAN. Al editar la tarea, elige el dispositivo en la lista de concesiones (muestra nombre de host, DUID y dirección actual) o introduce el DUID directamente si el dispositivo está desconectado. Las concesiones se leen primero con `ubus call dhcp ipv6leases` y, si no es posible, del archivo de concesiones de odhcpd (`dhcp.odhcpd.leasefile`, por defecto `/tmp/odhcpd.leases`). Con la expresión regular de filtro vacía solo se usan direcciones públicas; para usar una ULA (`fd00::/8`) o una dirección de enlace local, selecciónala con una expresión como `^fd`. Si el dispositivo tiene varias direcciones, se prefiere la de mayor vigencia restante.
 
 Se admiten tanto IPv4 como IPv6.
 
@@ -107,7 +119,7 @@ El estado predeterminado de la casilla se define en Ajustes globales.
 
 ## Ajustes globales {#settings}
 
-Los Ajustes globales de la cabecera de la página contienen:
+Los Ajustes globales del menú «Más» de la cabecera de la página contienen:
 
 - **Activar módulo**: mientras está desactivado no se comprueba la IP ni se actualiza ningún registro DNS;
 - **Eliminar también en el proveedor**: estado predeterminado de la casilla «Eliminar también en el proveedor DNS» al borrar un registro o una tarea. Está desmarcada por defecto y se puede cambiar cada vez.

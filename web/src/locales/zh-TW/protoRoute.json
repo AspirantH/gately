@@ -114,7 +114,7 @@
   },
   "routeMinecraftPlaceholder": "伺服器位址，每行一個：mc.example.com、*.example.com 或 *；留空比對全部 Minecraft 連線",
   "ipAccessNote": "在識別協定之前判斷，被拒絕的連線不會讀取資料，也不計入路由命中。修改名單不會中斷監聽。",
-  "autoFirewallHelp": "在本機防火牆（nftables / iptables / ip6tables）只放行本規則監聽成功的連接埠，連續連接埠合併為一條規則，填寫了監聽位址時只放行該位址；規則停用或刪除時撤銷。適用於 Gately 執行在 OpenWrt 等路由器或開啟了防火牆的 Linux 主機上",
+  "autoFirewallHelp": "在本機防火牆（nftables / iptables / ip6tables、飛牛 fnOS 系統防火牆）只放行本規則監聽成功的連接埠，連續連接埠合併為一條規則，填寫了監聽位址時只放行該位址；規則停用或刪除時撤銷。適用於 Gately 執行在 OpenWrt 等路由器或開啟了防火牆的 Linux 主機上",
   "protoSpaShort": "敲門",
   "spaTarget": "連接埠敲門",
   "routeKnock": "需要敲門",
@@ -125,5 +125,11 @@
   "targetWebText": "本機 Web {name}",
   "targetWebDisabled": "（已停用）",
   "targetWebMissing": "（不存在）",
-  "targetWebHelp": "連線經行程內通道直接交給該 Web 監聽，不經迴環通訊端，也不必為 Web 服務另開連接埠或設定 PROXY 協定，站點看到的來源就是訪客位址。選擇後無須填寫目標位址、連接埠與 PROXY 協定；該監聽未執行時連線會被中斷。"
+  "targetWebHelp": "連線經行程內通道直接交給該 Web 監聽，不經迴環通訊端，也不必為 Web 服務另開連接埠或設定 PROXY 協定，站點看到的來源就是訪客位址。選擇後無須填寫目標位址、連接埠與 PROXY 協定；該監聽未執行時連線會被中斷。",
+  "protocolRequired": "至少選擇一種協定",
+  "listenPortsRequired": "請填寫監聽連接埠，如 443 或 8000-8010",
+  "sectionBehavior": "行為選項",
+  "routeMoveUp": "上移路由",
+  "routeMoveDown": "下移路由",
+  "routeRemove": "刪除路由"
 }

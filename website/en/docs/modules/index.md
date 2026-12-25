@@ -2,7 +2,7 @@
 
 Every Gately capability is an independent module. Each can be enabled, disabled and configured on its own, and each saves its configuration as a plain-text JSON file.
 
-You can turn off a whole module under "Settings → Modules". A disabled module still loads its configuration but starts no services, serves no admin API (its endpoints return 403) and is hidden from the UI; its configuration is kept and comes back when you turn it on again. Modules that others depend on cannot be turned off, and changes take effect after a restart.
+You can turn off a whole module under "Settings → Modules". A disabled module still loads its configuration but starts no services, serves no admin API (its endpoints return 403) and is hidden from the UI; its configuration is kept and comes back when you turn it on again. Modules that others depend on cannot be turned off, and changes take effect after a restart. When you save and some modules are newly turned off, they are listed first and you are asked to confirm.
 
 ## Custom builds {#custom-build}
 
@@ -23,10 +23,12 @@ For modules not compiled into a custom build, the configuration files stay untou
 | Intrusion Prevention | Log jails (fail2ban-style), trap ports and port-scan detection, with bans synced to nftables | [View](/en/docs/modules/guard) |
 | Port Knocking | fwknop-compatible single packet authorization (SPA): firewall blocking of ports such as SSH, with Port Forwarding, Protocol Routing and STUN opening by knock | [View](/en/docs/modules/knock) |
 | Tailscale / NetBird / EasyTier / frp / cloudflared | Networking and NAT traversal with managed official binaries | [View](/en/docs/modules/tunnels) |
+| WireGuard | Built-in WireGuard interface, as a server or client, connecting servers, routers and multi-site internal networks | [View](/en/docs/modules/tunnels#wireguard) |
 | Docker | Container creation and editing, logs and terminal, Compose, image updates and upgrades, networks and volumes | [View](/en/docs/modules/docker) |
 | Web Terminal | SSH, Telnet, local shell, SFTP file manager, persistent sessions | [View](/en/docs/modules/terminal) |
 | Network Diagnostics | Ping, traceroute, port probe, DNS lookup, speed test, LAN scan | [View](/en/docs/modules/nettools) |
 | Notification Center | Multi-channel event push and rules | [View](/en/docs/modules/notify) |
 | Performance | Trends for the host, the process and sites (including time to first byte), alerts on threshold plus duration | [View](/en/docs/modules/perf) |
+| Uptime Monitoring | HTTP, TCP and ICMP availability checks, failure threshold, maintenance windows and recovery notices | [View](/en/docs/modules/uptime) |
 | Configuration Backup | Encrypted backups, retention policy, scheduled backup and restore | [View](/en/docs/modules/backup) |
 | File and Ops Tools | WebDAV, FTP, SMB, File Browser, storage mounts, Wake-on-LAN, scheduled tasks | [View](/en/docs/modules/tools) |

@@ -33,6 +33,7 @@
       "guide/configuration": "Configuration et options d'exécution",
       "guide/lists": "Groupes, tri, opérations en lot et duplication",
       "guide/cli-mcp": "Ligne de commande et MCP",
+      "guide/high-availability": "Haute disponibilité",
       "guide/migration": "Guide de migration",
       "guide/benchmarks": "Comparatif de performances",
       "guide/faq": "FAQ",
@@ -53,16 +54,18 @@
       "modules/waf": "Pare-feu WAF",
       "modules/guard": "Prévention d'intrusion",
       "modules/knock": "Port Knocking",
-      "modules/tunnels": "Tailscale / NetBird / EasyTier / frp / cloudflared",
+      "modules/tunnels": "Tailscale / NetBird / EasyTier / WireGuard / frp / cloudflared",
       "modules/docker": "Gestion de Docker",
       "modules/terminal": "Terminal Web",
       "modules/nettools": "Diagnostic réseau",
       "modules/notify": "Centre de notifications",
       "modules/perf": "Performances",
+      "modules/uptime": "Surveillance de disponibilité",
       "modules/backup": "Sauvegarde de la configuration",
       "modules/tools": "Outils de fichiers et d'exploitation",
       "guide/security": "Modèle de sécurité et engagement de confidentialité",
       "guide/audit": "Audit et historique de configuration",
+      "guide/timeline": "Chronologie des incidents et instances favorites",
       "guide/hardening": "Guide de durcissement",
       "guide/verify": "Vérifier les versions",
       "reference/api": "Jetons d'API et OpenAPI",
@@ -98,14 +101,15 @@
   "home": {
     "pill": "Gratuit et open source · Apache-2.0",
     "announce": {
-      "text": "v0.7.5 : installation par apt et Homebrew, configuration supplémentaire des programmes gérés, répertoire de projet Compose, interface d'administration en PWA →",
-      "link": "/fr/news/v0.7.5"
+      "text": "v0.8.1 disponible : filtre pays de l'écouteur, backends par chemin pour les sites statiques, identifiants DNS réutilisables →",
+      "link": "/fr/news/v0.8.1"
     },
     "titleLine1": "Une seule entrée pour vos services auto-hébergés",
     "titleLine2": "Reverse proxy, HTTPS, DDNS, traversée de NAT, WAF et bannissements, en un seul binaire",
     "lead": "Gately se place à l'entrée d'un réseau domestique ou d'un serveur et prend en charge le chemin d'internet jusqu'à vos services : il garde votre domaine pointé vers une IP qui change, obtient et renouvelle les certificats, fait passer tous les services par un seul port 443, place une authentification et un WAF devant eux, et bannit les adresses qui sondent. Installez-le sur un NAS, un routeur ou un serveur cloud et configurez tout dans le navigateur.",
     "ctaStart": "Démarrage rapide",
     "ctaDownload": "Télécharger",
+    "ctaDemo": "Démo en ligne",
     "product": {
       "overview": "Vue d'ensemble",
       "tour": "Voir la visite de 2 minutes",
@@ -154,7 +158,7 @@
         {
           "from": "frpc, cloudflared et tailscaled lancés à la main",
           "module": "Réseaux et tunnels",
-          "text": "frp, Cloudflare Tunnel, Tailscale, NetBird et EasyTier gérés, avec installation, mise à jour et retour arrière"
+          "text": "WireGuard intégré, ainsi que frp, Cloudflare Tunnel, Tailscale, NetBird et EasyTier gérés, avec installation, mise à jour et retour arrière"
         },
         {
           "from": "Les solutions de perçage NAT sans IPv4 publique",
@@ -192,7 +196,7 @@
       },
       {
         "title": "Réseaux et tunnels",
-        "text": "Supervise Tailscale, NetBird, EasyTier, frp (frpc / frps) et les tunnels cloudflared comme processus gérés, avec installation, mise à jour, retour arrière et désinstallation en ligne."
+        "text": "WireGuard intégré. Supervise Tailscale, NetBird, EasyTier, frp (frpc / frps) et les tunnels cloudflared comme processus gérés, avec installation, mise à jour, retour arrière et désinstallation en ligne."
       },
       {
         "title": "Gestion de Docker",
@@ -224,7 +228,7 @@
       },
       {
         "title": "Centre de notifications",
-        "text": "Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu et e-mail ; modèles de règles intégrés, avec mise en sourdine et déduplication."
+        "text": "Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WPush, WeCom, DingTalk, Feishu et e-mail ; modèles de règles intégrés, avec mise en sourdine et déduplication."
       },
       {
         "title": "Sauvegarde de la configuration",

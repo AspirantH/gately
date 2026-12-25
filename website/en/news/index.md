@@ -7,6 +7,30 @@ description: Release announcements and notes for each Gately version.
 
 Announcements for major releases are listed below. See [GitHub Releases](https://github.com/wangwanjie/gately/releases) for the full changes and downloads of every version.
 
+## [v0.8.1](/en/news/v0.8.1)
+
+December 24, 2026 · The Web service gains a listener-level country filter that closes connections before the TLS handshake; static file sites support path backends; DNS provider credentials are saved once and reused in DDNS, certificates and Quick site; the topology merges identical backends; third-party sign-in callbacks are no longer requested twice.
+
+## [v0.8.0](/en/news/v0.8.0)
+
+December 23, 2026 · Runtime logs overhauled: context, cross-module viewing and export, redacted sharing, temporary debugging and object logs; Docker and Web terminal reworked, with more reliable phone input; the admin interface refined, with lower memory use and a smaller binary.
+
+## [v0.7.9](/en/news/v0.7.9)
+
+December 20, 2026 · New uptime monitoring module and incident timeline; site diagnosis checks domain, certificate, backends and authentication in one click; request route testing; references and impact listed before deleting, disabling or restoring configuration; edit dialogs guard against lost changes and read-only accounts can view all configuration; phone lists, batch actions and global search are easier to use.
+
+## [v0.7.8](/en/news/v0.7.8)
+
+December 19, 2026 · Built-in WireGuard networking module; DDNS can set the Cloudflare proxy status per record; new WPush notification channel; automatic opening for the fnOS system firewall; GeoIP shows Chinese names for provinces and cities; admins who enter through admin sign-in bypass are treated as signed-in users; auth users become a tab on the Web services page, and Docker tasks can be stopped again.
+
+## [v0.7.7](/en/news/v0.7.7)
+
+December 14, 2026 · Tailscale instances can manage Serve / Funnel rules; DDNS can take the IPv6 address of a LAN device from the DHCPv6 leases on OpenWrt; the Web service gains global LAN ranges; Wake-on-LAN supports ICMP online checks; the Docker and storage pages are easier to use; fixes security issues such as the unlimited number of STUN UDP sessions, as well as the nft crash under Docker 29, duplicate third-party sign-in callbacks and more.
+
+## [v0.7.6](/en/news/v0.7.6)
+
+December 9, 2026 · New health check endpoint and an active-standby high availability guide; EasyTier and Tailscale open the firewall automatically, with firewalld support; WebDAV, FTP and navigation panel links can be discovered on the LAN; frp shows proxy and connection status; webhooks and scripts can be tested before saving; the security score can dismiss hardening reminders; fixes false wildcard DDNS self-check reports, X-Forwarded-Port behind several proxy layers, and more.
+
 ## [v0.7.5](/en/news/v0.7.5)
 
 December 7, 2026 · New Homebrew and apt (Debian / Ubuntu) installation methods, and the admin interface can be installed as an app (PWA); frp, File Browser, ntfy and cloudflared accept extra configuration; Docker Compose projects can use a chosen directory; the navigation panel gains visitor display options and search engines visible after sign-in; email notifications support a sender name; fixes WAF drop returning 200, the app showing as stopped after an fnOS reboot, and more.

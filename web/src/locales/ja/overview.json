@@ -57,5 +57,21 @@
   "peakRate": "ピーク ↓{rx} ↑{tx}",
   "trafficStats": "トラフィック統計",
   "serverNameEdit": "サーバー名を編集（概要・通知・メール・バックアップで共通に使用。Webhook テンプレートでは {'{'}server{'}'} が使えます）",
-  "serverNameHostname": "システムのホスト名: {host}"
+  "serverNameHostname": "システムのホスト名: {host}",
+  "needsAction": "対応が必要（{count}）",
+  "levelError": "エラー",
+  "levelWarn": "警告",
+  "attnItem": "{label}：{value}",
+  "attnMore": "ほか {count} 件",
+  "attnLess": "折りたたむ",
+  "attnIgnore": "無視",
+  "attnIgnoreTip": "この項目を表示しません。内容が変わったとき、または復旧後に再発したときは再び表示されます",
+  "attnIgnored": "{count} 件を無視中",
+  "attnRestore": "再表示",
+  "attnNone": "対応が必要な項目はありません",
+  "allClear": "すべて正常",
+  "allClearHint": "有効なサービスはすべて正常に動作しています。対応が必要な項目はありません",
+  "recentEvents": "最近のイベント",
+  "recentEventsEmpty": "過去 24 時間に警告やエラーはありません",
+  "viewAll": "すべて表示"
 }

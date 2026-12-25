@@ -1,6 +1,6 @@
 # Notification Center
 
-The Notification Center subscribes to Gately's internal event bus and, according to your rules, pushes events such as DDNS changes, certificate expiry, WAF blocks and process failures to Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu and email. The management UI is under the sidebar "Automation" group → "Notifications".
+The Notification Center subscribes to Gately's internal event bus and, according to your rules, pushes events such as DDNS changes, certificate expiry, WAF blocks and process failures to Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WPush, WeCom, DingTalk, Feishu and email. The management UI is under the sidebar "Automation" group → "Notifications".
 
 ## How it works
 
@@ -50,6 +50,7 @@ Click "Add channel", choose a type and fill in the fields. Every channel has a n
 | Slack | Webhook URL | None |
 | ServerChan | SendKey | None |
 | PushPlus | Token | None |
+| WPush | API Key | Receiving channels (empty means wechat; pick several such as app, dingtalk, feishu) |
 
 URL fields need a full address starting with `http://` or `https://`.
 
@@ -154,6 +155,14 @@ Click "Add rule":
 WAF blocks and upstream state changes can happen frequently. For rules covering them, set a silence time of 300 seconds or more.
 :::
 
+### References before deleting or disabling a channel
+
+Before deleting or disabling a channel, the confirmation dialog lists the rules that use it. If the rule has other enabled channels, it simply loses this one; if this is the only enabled channel of the rule, events matching that rule no longer send any notification. When disabling, the dialog appears only if there are references. The references are checked once more on confirmation; if the configuration changed in between, the list is refreshed and a second confirmation is required. The endpoint is `GET /api/system/refs/channel/<channel key>`.
+
+### Impact before deleting or disabling a rule
+
+Before deleting or disabling a rule, the confirmation dialog lists the events that no rule will push any more: based on each event's typical level, these are the events this rule pushes and none of the other enabled rules with an enabled channel would. When disabling, the dialog only appears if there are such events; if the rule is already disabled or has no enabled channel, it pushes nothing now and no events are listed. The endpoint is `GET /api/system/refs/notifyRule/<rule key>`.
+
 ## Rule templates
 
 When creating a rule, click a template to prefill the events, level and silence time, then pick channels and save:
@@ -213,4 +222,4 @@ The "Test" button on a channel card sends a message titled "Test notification" d
 
 The matching API is `POST /api/notify/channels/{key}/test`, which can be called with the `notify:write` scope of an [API token](/en/docs/reference/api).
 
-The webhook channel's edit dialog also has **Send test**: it sends a test notification with what is filled in now (no need to save first), and the result window lists the values of `{title}` and the other variables, the request actually sent and the response, and points out variable names in the template that don't exist; this test is not added to recent deliveries. The endpoint is `POST /api/notify/channels/test-webhook`.
+The webhook channel's edit dialog also has **Send test**: it sends a test notification with what is filled in now (no need to save first), and the result window lists the values of `{title}` and the other variables, the request actually sent and the response, and points out variable names in the template that don't exist; this test is not added to recent deliveries. The endpoint is `POST /api/notify/channels/test-webhook` (login sessions only; API tokens get 403).

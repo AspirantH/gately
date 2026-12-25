@@ -114,7 +114,7 @@
   },
   "routeMinecraftPlaceholder": "Direcciones del servidor, una por línea: mc.example.com, *.example.com o *. Déjalo vacío para todas las conexiones de Minecraft",
   "ipAccessNote": "Se comprueba antes de detectar el protocolo; las conexiones rechazadas no se leen ni cuentan como aciertos de ruta. Editar la lista no interrumpe la escucha.",
-  "autoFirewallHelp": "Permite en el cortafuegos local (nftables / iptables / ip6tables) solo los puertos en los que esta regla escucha, con los puertos consecutivos unidos en una sola regla y limitado a la dirección de escucha si se indica; se retira al desactivar o eliminar la regla. Para Gately en un router como OpenWrt o en un host Linux con cortafuegos",
+  "autoFirewallHelp": "Permite en el cortafuegos local (nftables / iptables / ip6tables, cortafuegos del sistema de fnOS) solo los puertos en los que esta regla escucha, con los puertos consecutivos unidos en una sola regla y limitado a la dirección de escucha si se indica; se retira al desactivar o eliminar la regla. Para Gately en un router como OpenWrt o en un host Linux con cortafuegos",
   "protoSpaShort": "Llamada",
   "spaTarget": "Port knocking",
   "routeKnock": "Requiere llamada",
@@ -125,5 +125,11 @@
   "targetWebText": "Web local {name}",
   "targetWebDisabled": "(desactivado)",
   "targetWebMissing": "(no existe)",
-  "targetWebHelp": "Las conexiones se entregan a esta escucha web dentro del proceso, sin socket de loopback, sin puerto adicional para el servicio web y sin protocolo PROXY; los sitios ven la dirección real del visitante. No hace falta dirección de destino, puerto ni protocolo PROXY. Si la escucha no está en marcha, la conexión se cierra."
+  "targetWebHelp": "Las conexiones se entregan a esta escucha web dentro del proceso, sin socket de loopback, sin puerto adicional para el servicio web y sin protocolo PROXY; los sitios ven la dirección real del visitante. No hace falta dirección de destino, puerto ni protocolo PROXY. Si la escucha no está en marcha, la conexión se cierra.",
+  "protocolRequired": "Selecciona al menos un protocolo",
+  "listenPortsRequired": "Introduce los puertos de escucha, p. ej. 443 o 8000-8010",
+  "sectionBehavior": "Comportamiento",
+  "routeMoveUp": "Subir ruta",
+  "routeMoveDown": "Bajar ruta",
+  "routeRemove": "Eliminar ruta"
 }

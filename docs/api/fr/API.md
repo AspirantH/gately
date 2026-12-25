@@ -38,6 +38,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `tailscale` | Réseau Tailscale | `tailscale:read`、`tailscale:write` |
 | `netbird` | Réseau NetBird | `netbird:read`、`netbird:write` |
 | `easytier` | Réseau EasyTier | `easytier:read`、`easytier:write` |
+| `wireguard` | Réseau WireGuard | `wireguard:read`、`wireguard:write` |
 | `frp` | Traversée de réseau frp | `frp:read`、`frp:write` |
 | `cloudflared` | Tunnel Cloudflare | `cloudflared:read`、`cloudflared:write` |
 | `ssl` | Certificat SSL | `ssl:read`、`ssl:write` |
@@ -57,6 +58,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `notify` | Centre de notifications | `notify:read`、`notify:write` |
 | `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | Performances | `perf:read`、`perf:write` |
+| `uptime` | Surveillance de disponibilité | `uptime:read`、`uptime:write` |
 | `nettools` | Diagnostic réseau | `nettools:read`、`nettools:write` |
 | `backup` | Sauvegarde de configuration | `backup:read`、`backup:write` |
 | `status` | État du système | `status:read` |
@@ -64,6 +66,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `metrics` | Métriques (Prometheus) | `metrics:read` |
 | `import` | Import de configuration Lucky | `import:write` |
 | `fileusers` | Utilisateurs partagés des services de fichiers | `fileusers:read`、`fileusers:write` |
+| `dnscreds` | Identifiants des fournisseurs DNS | `dnscreds:read`、`dnscreds:write` |
 
 Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `*:write` ou `*` la lecture et l'écriture sur tous les modules.
 
@@ -74,6 +77,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/portforward/logs` | `portforward:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/portforward/logs/sources` | `portforward:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/portforward/logs/export` | `portforward:read` | Exporter les journaux du module |
+| GET | `/api/portforward/logs/context` | `portforward:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/portforward/logs/stats` | `portforward:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/portforward/logs/debug` | `portforward:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/portforward/logs/debug` | `portforward:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/portforward/logs/debug` | `portforward:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/portforward/logs` | `portforward:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/portforward/rules` | `portforward:read` | Lister Règle de redirection de ports |
 | POST | `/api/portforward/rules` | `portforward:write` | Ajouter Règle de redirection de ports |
@@ -95,6 +103,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/protoroute/logs` | `protoroute:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/protoroute/logs/sources` | `protoroute:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/protoroute/logs/export` | `protoroute:read` | Exporter les journaux du module |
+| GET | `/api/protoroute/logs/context` | `protoroute:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/protoroute/logs/stats` | `protoroute:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/protoroute/logs/debug` | `protoroute:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/protoroute/logs/debug` | `protoroute:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/protoroute/logs/debug` | `protoroute:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/protoroute/logs` | `protoroute:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/protoroute/rules` | `protoroute:read` | Lister règle de routage par protocole |
 | POST | `/api/protoroute/rules` | `protoroute:write` | Ajouter règle de routage par protocole |
@@ -116,6 +129,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/ddns/logs` | `ddns:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/ddns/logs/sources` | `ddns:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/ddns/logs/export` | `ddns:read` | Exporter les journaux du module |
+| GET | `/api/ddns/logs/context` | `ddns:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/ddns/logs/stats` | `ddns:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/ddns/logs/debug` | `ddns:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/ddns/logs/debug` | `ddns:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/ddns/logs/debug` | `ddns:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/ddns/logs` | `ddns:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/ddns/tasks` | `ddns:read` | Lister Tâche DDNS |
 | POST | `/api/ddns/tasks` | `ddns:write` | Ajouter Tâche DDNS |
@@ -134,8 +152,9 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | PUT | `/api/ddns/tasks/{key}/records-layout` | `ddns:write` | Réordonner et grouper les enregistrements DNS d'une tâche |
 | GET | `/api/ddns/providers` | `ddns:read` | Lister les fournisseurs DNS pris en charge et leurs paramètres requis |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | Lister les cartes réseau de cette machine et leurs adresses |
+| GET | `/api/ddns/dhcpv6-leases` | `ddns:read` | Lister les appareils ayant un bail DHCPv6 odhcpd en cours sur OpenWrt (regroupés par DUID) |
 | POST | `/api/ddns/iptest` | `ddns:write` | Tester l'obtention de l'IP publique |
-| POST | `/api/ddns/test-webhook` | `ddns:write` | Appelle une fois le webhook avec la configuration (éventuellement non enregistrée) de la tâche ; renvoie les valeurs des variables, la requête générée et la réponse |
+| POST | `/api/ddns/test-webhook` | Session connectée uniquement | Appelle une fois le webhook avec la configuration (éventuellement non enregistrée) de la tâche ; renvoie les valeurs des variables, la requête générée et la réponse |
 | GET | `/api/ddns/defaults` | `ddns:read` | Lire les valeurs par défaut DDNS |
 | GET | `/api/ddns/settings` | `ddns:read` | Lire les paramètres globaux DDNS |
 | PUT | `/api/ddns/settings` | `ddns:write` | Enregistrer les paramètres globaux DDNS |
@@ -147,6 +166,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/stun/logs` | `stun:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/stun/logs/sources` | `stun:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/stun/logs/export` | `stun:read` | Exporter les journaux du module |
+| GET | `/api/stun/logs/context` | `stun:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/stun/logs/stats` | `stun:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/stun/logs/debug` | `stun:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/stun/logs/debug` | `stun:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/stun/logs/debug` | `stun:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/stun/logs` | `stun:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/stun/rules` | `stun:read` | Lister Règle STUN |
 | POST | `/api/stun/rules` | `stun:write` | Ajouter Règle STUN |
@@ -162,7 +186,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/stun/netinterfaces` | `stun:read` | Lister les cartes réseau de cette machine et leurs adresses |
 | GET | `/api/stun/settings` | `stun:read` | Lire les paramètres globaux STUN |
 | PUT | `/api/stun/settings` | `stun:write` | Enregistrer les paramètres globaux STUN |
-| POST | `/api/stun/test-hook` | `stun:write` | Appelle une fois le webhook ou exécute une fois le script avec une configuration (éventuellement non enregistrée) ; renvoie les valeurs des variables et la requête et la réponse ou la sortie du script |
+| POST | `/api/stun/test-hook` | Session connectée uniquement | Appelle une fois le webhook ou exécute une fois le script avec une configuration (éventuellement non enregistrée) ; renvoie les valeurs des variables et la requête et la réponse ou la sortie du script |
 
 ## Réseau Tailscale
 
@@ -171,6 +195,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/tailscale/logs` | `tailscale:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/tailscale/logs/sources` | `tailscale:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/tailscale/logs/export` | `tailscale:read` | Exporter les journaux du module |
+| GET | `/api/tailscale/logs/context` | `tailscale:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/tailscale/logs/stats` | `tailscale:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/tailscale/logs/debug` | `tailscale:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/tailscale/logs/debug` | `tailscale:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/tailscale/logs/debug` | `tailscale:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/tailscale/logs` | `tailscale:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/tailscale/instances` | `tailscale:read` | Lister instance Tailscale |
 | POST | `/api/tailscale/instances` | `tailscale:write` | Ajouter une instance Tailscale |
@@ -187,6 +216,8 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/tailscale/instances/{key}/status` | `tailscale:read` | Voir l'état de connexion d'une instance Tailscale |
 | POST | `/api/tailscale/instances/{key}/restart` | `tailscale:write` | Redémarrer une instance Tailscale |
 | POST | `/api/tailscale/instances/{key}/logout` | `tailscale:write` | Déconnecter une instance Tailscale |
+| GET | `/api/tailscale/instances/{key}/serve` | `tailscale:read` | Afficher les règles Serve / Funnel d'une instance et leur état |
+| PUT | `/api/tailscale/instances/{key}/serve` | `tailscale:write` | Enregistrer et appliquer les règles Serve / Funnel d'une instance |
 | GET | `/api/tailscale/settings` | `tailscale:read` | Lire les paramètres du programme Tailscale |
 | PUT | `/api/tailscale/settings` | Session connectée uniquement | Enregistrer les paramètres du programme Tailscale |
 | GET | `/api/tailscale/install` | `tailscale:read` | Voir les informations d'installation et la progression d'un programme géré |
@@ -204,6 +235,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/netbird/logs` | `netbird:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/netbird/logs/sources` | `netbird:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/netbird/logs/export` | `netbird:read` | Exporter les journaux du module |
+| GET | `/api/netbird/logs/context` | `netbird:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/netbird/logs/stats` | `netbird:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/netbird/logs/debug` | `netbird:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/netbird/logs/debug` | `netbird:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/netbird/logs/debug` | `netbird:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/netbird/logs` | `netbird:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/netbird/instances` | `netbird:read` | Lister Instance NetBird |
 | POST | `/api/netbird/instances` | `netbird:write` | Ajouter une instance NetBird |
@@ -237,6 +273,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/easytier/logs` | `easytier:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/easytier/logs/sources` | `easytier:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/easytier/logs/export` | `easytier:read` | Exporter les journaux du module |
+| GET | `/api/easytier/logs/context` | `easytier:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/easytier/logs/stats` | `easytier:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/easytier/logs/debug` | `easytier:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/easytier/logs/debug` | `easytier:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/easytier/logs/debug` | `easytier:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/easytier/logs` | `easytier:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/easytier/instances` | `easytier:read` | Lister Instance EasyTier |
 | POST | `/api/easytier/instances` | `easytier:write` | Ajouter une instance EasyTier |
@@ -262,6 +303,38 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | DELETE | `/api/easytier/install/backups/{id}` | `easytier:write` | Supprimer une version précédente conservée |
 | POST | `/api/easytier/reset` | `easytier:write` | Rétablir les paramètres par défaut du module |
 
+## Réseau WireGuard
+
+| Méthode | Chemin | Permission requise | Description |
+| --- | --- | --- | --- |
+| GET | `/api/wireguard/logs` | `wireguard:read` | Consulter les journaux d'exécution d'un module |
+| GET | `/api/wireguard/logs/sources` | `wireguard:read` | Lister toutes les sources des journaux du module |
+| GET | `/api/wireguard/logs/export` | `wireguard:read` | Exporter les journaux du module |
+| GET | `/api/wireguard/logs/context` | `wireguard:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/wireguard/logs/stats` | `wireguard:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/wireguard/logs/debug` | `wireguard:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/wireguard/logs/debug` | `wireguard:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/wireguard/logs/debug` | `wireguard:write` | Terminer le débogage temporaire des journaux du module |
+| DELETE | `/api/wireguard/logs` | `wireguard:write` | Vider les journaux d'exécution d'un module |
+| GET | `/api/wireguard/instances` | `wireguard:read` | Lister Interface WireGuard |
+| POST | `/api/wireguard/instances` | `wireguard:write` | Ajouter une interface WireGuard |
+| POST | `/api/wireguard/instances/{key}/copy` | `wireguard:write` | Dupliquer Interface WireGuard |
+| PUT | `/api/wireguard/instances/{key}` | `wireguard:write` | Modifier Interface WireGuard |
+| DELETE | `/api/wireguard/instances/{key}` | `wireguard:write` | Supprimer Interface WireGuard |
+| PUT | `/api/wireguard/instances/{key}/enable` | `wireguard:write` | Activer ou désactiver Interface WireGuard |
+| PUT | `/api/wireguard/instances-order` | `wireguard:write` | Réordonner Interface WireGuard |
+| PUT | `/api/wireguard/instances-enable` | `wireguard:write` | Activer ou désactiver en lot : Interface WireGuard |
+| POST | `/api/wireguard/instances-delete` | `wireguard:write` | Supprimer en lot : Interface WireGuard |
+| PUT | `/api/wireguard/instances-group` | `wireguard:write` | Définir le groupe de plusieurs éléments : Interface WireGuard |
+| GET | `/api/wireguard/instances/{key}/secrets` | `wireguard:write` | Afficher les secrets en clair |
+| GET | `/api/wireguard/status` | `wireguard:read` | Voir l'état d'exécution de toutes les interfaces WireGuard |
+| GET | `/api/wireguard/instances/{key}/status` | `wireguard:read` | Voir l'état d'exécution d'une interface WireGuard |
+| POST | `/api/wireguard/instances/{key}/restart` | `wireguard:write` | Recréer l'interface WireGuard |
+| GET | `/api/wireguard/instances/{key}/peers/{peer}/config` | `wireguard:write` | Exporter le fichier de configuration d'un pair |
+| POST | `/api/wireguard/keypair` | `wireguard:write` | Générer une paire de clés WireGuard |
+| POST | `/api/wireguard/psk` | `wireguard:write` | Générer une clé pré-partagée |
+| POST | `/api/wireguard/reset` | `wireguard:write` | Rétablir les paramètres par défaut du module |
+
 ## Traversée de réseau frp
 
 | Méthode | Chemin | Permission requise | Description |
@@ -269,6 +342,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/frp/logs` | `frp:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/frp/logs/sources` | `frp:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/frp/logs/export` | `frp:read` | Exporter les journaux du module |
+| GET | `/api/frp/logs/context` | `frp:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/frp/logs/stats` | `frp:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/frp/logs/debug` | `frp:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/frp/logs/debug` | `frp:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/frp/logs/debug` | `frp:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/frp/logs` | `frp:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/frp/clients` | `frp:read` | Lister Client frp |
 | POST | `/api/frp/clients` | `frp:write` | Ajouter Client frp |
@@ -325,6 +403,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/cloudflared/logs` | `cloudflared:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/cloudflared/logs/sources` | `cloudflared:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/cloudflared/logs/export` | `cloudflared:read` | Exporter les journaux du module |
+| GET | `/api/cloudflared/logs/context` | `cloudflared:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/cloudflared/logs/stats` | `cloudflared:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/cloudflared/logs/debug` | `cloudflared:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/cloudflared/logs/debug` | `cloudflared:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/cloudflared/logs/debug` | `cloudflared:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/cloudflared/logs` | `cloudflared:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/cloudflared/tunnels` | `cloudflared:read` | Lister Tunnel Cloudflare |
 | POST | `/api/cloudflared/tunnels` | `cloudflared:write` | Ajouter Tunnel Cloudflare |
@@ -357,6 +440,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/ssl/logs` | `ssl:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/ssl/logs/sources` | `ssl:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/ssl/logs/export` | `ssl:read` | Exporter les journaux du module |
+| GET | `/api/ssl/logs/context` | `ssl:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/ssl/logs/stats` | `ssl:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/ssl/logs/debug` | `ssl:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/ssl/logs/debug` | `ssl:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/ssl/logs/debug` | `ssl:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/ssl/logs` | `ssl:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/ssl/certs` | `ssl:read` | Lister Certificat |
 | POST | `/api/ssl/certs` | `ssl:write` | Ajouter Certificat |
@@ -386,6 +474,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/waf/logs` | `waf:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/waf/logs/sources` | `waf:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/waf/logs/export` | `waf:read` | Exporter les journaux du module |
+| GET | `/api/waf/logs/context` | `waf:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/waf/logs/stats` | `waf:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/waf/logs/debug` | `waf:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/waf/logs/debug` | `waf:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/waf/logs/debug` | `waf:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/waf/logs` | `waf:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/waf/instances` | `waf:read` | Lister Instance WAF |
 | POST | `/api/waf/instances` | `waf:write` | Ajouter Instance WAF |
@@ -408,6 +501,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/webservice/logs` | `webservice:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/webservice/logs/sources` | `webservice:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/webservice/logs/export` | `webservice:read` | Exporter les journaux du module |
+| GET | `/api/webservice/logs/context` | `webservice:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/webservice/logs/stats` | `webservice:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/webservice/logs/debug` | `webservice:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/webservice/logs/debug` | `webservice:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/webservice/logs/debug` | `webservice:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/webservice/logs` | `webservice:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/webservice/listeners` | `webservice:read` | Lister Écoute du service Web |
 | POST | `/api/webservice/listeners` | `webservice:write` | Ajouter Écoute du service Web |
@@ -467,6 +565,9 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/webservice/stats` | `webservice:read` | Statistiques par minute du site (?listener=&site=&minutes=) |
 | GET | `/api/webservice/metrics` | `webservice:read` | Métriques au format texte Prometheus |
 | GET | `/api/webservice/topology` | `webservice:read` | Instantané de la topologie des services Web |
+| GET | `/api/webservice/route-match` | `webservice:read` | Test de correspondance de route d'une requête : à partir d'une adresse d'accès (?url=&method=&listener=&ip=), renvoie l'écouteur, le site, la règle de chemin et la raison de l'acheminement ; le résultat provient des écouteurs en cours d'exécution et correspond au traitement réel, et les étapes qui dépendent de l'adresse du visiteur, de l'état de connexion, etc. sont marquées comme décidées à l'exécution |
+| GET | `/api/webservice/cert-impact` | `webservice:read,ssl:read` | Impact d'un changement de certificat (?cert=key du certificat) : énumère les domaines de sites servis en HTTPS par ce certificat et les certificats que le handshake utiliserait après sa suppression ou désactivation (vide s'il n'y a pas de remplaçant) |
+| GET | `/api/webservice/site-templates` | `webservice:read` | Utilise un site existant comme modèle : énumère les réglages qu'un site de proxy inverse peut reprendre (site, même structure que la configuration du site), sans la key, le nom, les domaines, les backends, les remarques, les comptes et mots de passe, les liens de partage, les backends par chemin, la répartition par utilisateur, le proxy sortant, l'icône du site ni l'entrée « Autoriser après connexion » ; omitted liste les champs définis par le site mais absents du modèle |
 | GET | `/api/webservice/visitors` | `webservice:read` | Liste de l'audit des visiteurs |
 | GET | `/api/webservice/visitors/detail` | `webservice:read` | Enregistrement d'audit d'un visiteur |
 | POST | `/api/webservice/visitors/delete` | `webservice:write` | Supprimer des enregistrements de l'audit des visiteurs |
@@ -478,6 +579,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/webservice/loginpage` | `webservice:read` | Lire l’apparence des pages d’authentification web (connexion, changement de mot de passe, gestion des Passkeys) et la liste des styles intégrés |
 | PUT | `/api/webservice/loginpage` | `webservice:write` | Enregistrer l’apparence des pages d’authentification web : style, couleur principale, image de fond, logo, titre, description, mention en pied de page et CSS personnalisé |
 | POST | `/api/webservice/loginpage/preview` | `webservice:write` | Générer des aperçus de la page de connexion pour une apparence (même non enregistrée) ; si styles est vide, le style par défaut et tous les styles intégrés sont générés |
+| POST | `/api/webservice/diagnose` | `webservice:write` | Diagnostic du site |
 | GET | `/api/webservice/connections` | `webservice:read` | Requêtes en cours et longues requêtes récemment terminées d’un site (?listener=&site=&q=) |
 | POST | `/api/webservice/connections/close` | `webservice:write` | Fermer une requête en cours sur un site, en bloquant éventuellement son adresse source (banSeconds -1 signifie permanent) |
 | GET | `/api/webservice/bans` | `webservice:read` | IP actuellement bannies |
@@ -495,6 +597,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/guard/logs` | `guard:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/guard/logs/sources` | `guard:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/guard/logs/export` | `guard:read` | Exporter les journaux du module |
+| GET | `/api/guard/logs/context` | `guard:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/guard/logs/stats` | `guard:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/guard/logs/debug` | `guard:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/guard/logs/debug` | `guard:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/guard/logs/debug` | `guard:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/guard/logs` | `guard:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/guard/jails` | `guard:read` | Lister règle de prévention des intrusions |
 | POST | `/api/guard/jails` | `guard:write` | Ajouter règle de prévention des intrusions |
@@ -523,6 +630,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/knock/logs` | `knock:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/knock/logs/sources` | `knock:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/knock/logs/export` | `knock:read` | Exporter les journaux du module |
+| GET | `/api/knock/logs/context` | `knock:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/knock/logs/stats` | `knock:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/knock/logs/debug` | `knock:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/knock/logs/debug` | `knock:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/knock/logs/debug` | `knock:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/knock/logs` | `knock:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/knock/rules` | `knock:read` | Lister Règles de port knocking |
 | POST | `/api/knock/rules` | `knock:write` | Ajouter Règles de port knocking |
@@ -548,6 +660,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/wol/logs` | `wol:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/wol/logs/sources` | `wol:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/wol/logs/export` | `wol:read` | Exporter les journaux du module |
+| GET | `/api/wol/logs/context` | `wol:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/wol/logs/stats` | `wol:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/wol/logs/debug` | `wol:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/wol/logs/debug` | `wol:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/wol/logs/debug` | `wol:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/wol/logs` | `wol:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/wol/devices` | `wol:read` | Lister Réveiller l'appareil |
 | POST | `/api/wol/devices` | `wol:write,webterminal:write` | Ajouter Réveiller l'appareil |
@@ -583,6 +700,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/webterminal/logs` | `webterminal:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/webterminal/logs/sources` | `webterminal:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/webterminal/logs/export` | `webterminal:read` | Exporter les journaux du module |
+| GET | `/api/webterminal/logs/context` | `webterminal:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/webterminal/logs/stats` | `webterminal:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/webterminal/logs/debug` | `webterminal:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/webterminal/logs/debug` | `webterminal:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/webterminal/logs/debug` | `webterminal:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/webterminal/logs` | `webterminal:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/webterminal/connections` | `webterminal:read` | Lister Connexion de terminal |
 | POST | `/api/webterminal/connections` | `webterminal:write` | Ajouter Connexion de terminal |
@@ -652,6 +774,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/cron/logs` | `cron:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/cron/logs/sources` | `cron:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/cron/logs/export` | `cron:read` | Exporter les journaux du module |
+| GET | `/api/cron/logs/context` | `cron:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/cron/logs/stats` | `cron:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/cron/logs/debug` | `cron:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/cron/logs/debug` | `cron:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/cron/logs/debug` | `cron:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/cron/logs` | `cron:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/cron/tasks` | `cron:read` | Lister Tâche planifiée |
 | POST | `/api/cron/tasks` | `cron:write` | Ajouter Tâche planifiée |
@@ -664,7 +791,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | POST | `/api/cron/tasks-delete` | `cron:write` | Supprimer en lot : Tâche planifiée |
 | PUT | `/api/cron/tasks-group` | `cron:write` | Définir le groupe de plusieurs éléments : Tâche planifiée |
 | POST | `/api/cron/tasks/{key}/run` | `cron:write` | Exécuter immédiatement une tâche planifiée |
-| POST | `/api/cron/test` | `cron:write` | Exécute une fois à titre de test une tâche (éventuellement non enregistrée), sans historique ni nouvelle tentative ; renvoie les valeurs des variables et la requête et la réponse ou la sortie de la commande |
+| POST | `/api/cron/test` | Session connectée uniquement | Exécute une fois à titre de test une tâche (éventuellement non enregistrée), sans historique ni nouvelle tentative ; renvoie les valeurs des variables et la requête et la réponse ou la sortie de la commande |
 | POST | `/api/cron/parse` | `cron:write` | Analyser et prévisualiser une expression Cron |
 
 ## Gestion Docker
@@ -674,6 +801,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/docker/logs` | `docker:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/docker/logs/sources` | `docker:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/docker/logs/export` | `docker:read` | Exporter les journaux du module |
+| GET | `/api/docker/logs/context` | `docker:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/docker/logs/stats` | `docker:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/docker/logs/debug` | `docker:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/docker/logs/debug` | `docker:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/docker/logs/debug` | `docker:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/docker/logs` | `docker:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/docker/tasks` | `docker:read` | Lister les tâches d'arrière-plan |
 | GET | `/api/docker/tasks/{id}` | `docker:read` | Consulter la progression et la sortie d'une tâche d'arrière-plan |
@@ -748,6 +880,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/webdav/logs` | `webdav:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/webdav/logs/sources` | `webdav:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/webdav/logs/export` | `webdav:read` | Exporter les journaux du module |
+| GET | `/api/webdav/logs/context` | `webdav:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/webdav/logs/stats` | `webdav:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/webdav/logs/debug` | `webdav:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/webdav/logs/debug` | `webdav:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/webdav/logs/debug` | `webdav:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/webdav/logs` | `webdav:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/webdav/settings` | `webdav:read` | Lire les paramètres WebDAV |
 | GET | `/api/webdav/settings/secrets` | `webdav:write` | Afficher en clair les mots de passe des utilisateurs locaux |
@@ -762,6 +899,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/ftp/logs` | `ftp:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/ftp/logs/sources` | `ftp:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/ftp/logs/export` | `ftp:read` | Exporter les journaux du module |
+| GET | `/api/ftp/logs/context` | `ftp:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/ftp/logs/stats` | `ftp:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/ftp/logs/debug` | `ftp:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/ftp/logs/debug` | `ftp:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/ftp/logs/debug` | `ftp:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/ftp/logs` | `ftp:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/ftp/settings` | `ftp:read` | Lire les paramètres FTP |
 | GET | `/api/ftp/settings/secrets` | `ftp:write` | Afficher en clair les mots de passe des utilisateurs locaux |
@@ -776,6 +918,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/smb/logs` | `smb:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/smb/logs/sources` | `smb:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/smb/logs/export` | `smb:read` | Exporter les journaux du module |
+| GET | `/api/smb/logs/context` | `smb:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/smb/logs/stats` | `smb:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/smb/logs/debug` | `smb:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/smb/logs/debug` | `smb:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/smb/logs/debug` | `smb:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/smb/logs` | `smb:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/smb/settings` | `smb:read` | Lire les paramètres SMB |
 | GET | `/api/smb/settings/secrets` | `smb:write` | Afficher en clair les mots de passe des utilisateurs locaux |
@@ -790,6 +937,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/filebrowser/logs` | `filebrowser:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/filebrowser/logs/sources` | `filebrowser:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/filebrowser/logs/export` | `filebrowser:read` | Exporter les journaux du module |
+| GET | `/api/filebrowser/logs/context` | `filebrowser:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/filebrowser/logs/stats` | `filebrowser:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/filebrowser/logs/debug` | `filebrowser:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/filebrowser/logs/debug` | `filebrowser:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/filebrowser/logs/debug` | `filebrowser:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/filebrowser/logs` | `filebrowser:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/filebrowser/instances` | `filebrowser:read` | Lister Instance File Browser |
 | POST | `/api/filebrowser/instances` | `filebrowser:write` | Ajouter Instance File Browser |
@@ -820,6 +972,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/storage/logs` | `storage:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/storage/logs/sources` | `storage:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/storage/logs/export` | `storage:read` | Exporter les journaux du module |
+| GET | `/api/storage/logs/context` | `storage:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/storage/logs/stats` | `storage:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/storage/logs/debug` | `storage:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/storage/logs/debug` | `storage:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/storage/logs/debug` | `storage:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/storage/logs` | `storage:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/storage/mounts` | `storage:read` | Lister Montages de stockage |
 | POST | `/api/storage/mounts` | `storage:write` | Ajouter Montages de stockage |
@@ -865,6 +1022,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/notify/logs` | `notify:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/notify/logs/sources` | `notify:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/notify/logs/export` | `notify:read` | Exporter les journaux du module |
+| GET | `/api/notify/logs/context` | `notify:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/notify/logs/stats` | `notify:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/notify/logs/debug` | `notify:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/notify/logs/debug` | `notify:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/notify/logs/debug` | `notify:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/notify/logs` | `notify:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/notify/channels` | `notify:read` | Lister Canaux de notification |
 | POST | `/api/notify/channels` | `notify:write` | Ajouter Canaux de notification |
@@ -892,7 +1054,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/notify/event-types` | `notify:read` | Types d'événements auxquels s'abonner |
 | GET | `/api/notify/history` | `notify:read` | Dernières livraisons |
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | Envoyer une notification de test au canal |
-| POST | `/api/notify/channels/test-webhook` | `notify:write` | Envoie une notification de test avec la configuration (éventuellement non enregistrée) d'un canal webhook ; renvoie les valeurs des variables, la requête générée et la réponse |
+| POST | `/api/notify/channels/test-webhook` | Session connectée uniquement | Envoie une notification de test avec la configuration (éventuellement non enregistrée) d'un canal webhook ; renvoie les valeurs des variables, la requête générée et la réponse |
 | GET | `/api/notify/pending` | `notify:read` | Notifications en attente |
 | DELETE | `/api/notify/pending` | `notify:write` | Vider les notifications en attente |
 
@@ -903,6 +1065,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/ntfy/logs` | `ntfy:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/ntfy/logs/sources` | `ntfy:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/ntfy/logs/export` | `ntfy:read` | Exporter les journaux du module |
+| GET | `/api/ntfy/logs/context` | `ntfy:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/ntfy/logs/stats` | `ntfy:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/ntfy/logs/debug` | `ntfy:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/ntfy/logs/debug` | `ntfy:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/ntfy/logs/debug` | `ntfy:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/ntfy/logs` | `ntfy:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/ntfy/server` | `ntfy:read` | Lire la configuration et l'état du serveur ntfy |
 | PUT | `/api/ntfy/server` | `ntfy:write` | Enregistrer la configuration du serveur ntfy et le démarrer ou l'arrêter selon le cas |
@@ -925,6 +1092,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/perf/logs` | `perf:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/perf/logs/sources` | `perf:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/perf/logs/export` | `perf:read` | Exporter les journaux du module |
+| GET | `/api/perf/logs/context` | `perf:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/perf/logs/stats` | `perf:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/perf/logs/debug` | `perf:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/perf/logs/debug` | `perf:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/perf/logs/debug` | `perf:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/perf/logs` | `perf:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/perf/rules` | `perf:read` | Lister Règles d'alerte de performances |
 | POST | `/api/perf/rules` | `perf:write` | Ajouter Règles d'alerte de performances |
@@ -942,6 +1114,46 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/perf/alerts` | `perf:read` | Alertes en cours (en attente et déclenchées) |
 | GET | `/api/perf/processes` | `perf:read` | Processus gérés (frpc, tailscaled, etc.) avec leur consommation de ressources actuelle et des 60 dernières secondes environ |
 
+## Surveillance de disponibilité
+
+| Méthode | Chemin | Permission requise | Description |
+| --- | --- | --- | --- |
+| GET | `/api/uptime/logs` | `uptime:read` | Consulter les journaux d'exécution d'un module |
+| GET | `/api/uptime/logs/sources` | `uptime:read` | Lister toutes les sources des journaux du module |
+| GET | `/api/uptime/logs/export` | `uptime:read` | Exporter les journaux du module |
+| GET | `/api/uptime/logs/context` | `uptime:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/uptime/logs/stats` | `uptime:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/uptime/logs/debug` | `uptime:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/uptime/logs/debug` | `uptime:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/uptime/logs/debug` | `uptime:write` | Terminer le débogage temporaire des journaux du module |
+| DELETE | `/api/uptime/logs` | `uptime:write` | Vider les journaux d'exécution d'un module |
+| GET | `/api/uptime/monitors` | `uptime:read` | Lister Cibles de la surveillance de disponibilité |
+| POST | `/api/uptime/monitors` | `uptime:write` | Ajouter Cibles de la surveillance de disponibilité |
+| POST | `/api/uptime/monitors/{key}/copy` | `uptime:write` | Dupliquer Cibles de la surveillance de disponibilité |
+| PUT | `/api/uptime/monitors/{key}` | `uptime:write` | Modifier Cibles de la surveillance de disponibilité |
+| DELETE | `/api/uptime/monitors/{key}` | `uptime:write` | Supprimer Cibles de la surveillance de disponibilité |
+| PUT | `/api/uptime/monitors/{key}/enable` | `uptime:write` | Activer ou désactiver Cibles de la surveillance de disponibilité |
+| PUT | `/api/uptime/monitors-order` | `uptime:write` | Réordonner Cibles de la surveillance de disponibilité |
+| PUT | `/api/uptime/monitors-enable` | `uptime:write` | Activer ou désactiver en lot : Cibles de la surveillance de disponibilité |
+| POST | `/api/uptime/monitors-delete` | `uptime:write` | Supprimer en lot : Cibles de la surveillance de disponibilité |
+| PUT | `/api/uptime/monitors-group` | `uptime:write` | Définir le groupe de plusieurs éléments : Cibles de la surveillance de disponibilité |
+| GET | `/api/uptime/windows` | `uptime:read` | Lister Fenêtre de maintenance |
+| POST | `/api/uptime/windows` | `uptime:write` | Ajouter Fenêtre de maintenance |
+| POST | `/api/uptime/windows/{key}/copy` | `uptime:write` | Dupliquer Fenêtre de maintenance |
+| PUT | `/api/uptime/windows/{key}` | `uptime:write` | Modifier Fenêtre de maintenance |
+| DELETE | `/api/uptime/windows/{key}` | `uptime:write` | Supprimer Fenêtre de maintenance |
+| PUT | `/api/uptime/windows/{key}/enable` | `uptime:write` | Activer ou désactiver Fenêtre de maintenance |
+| PUT | `/api/uptime/windows-order` | `uptime:write` | Réordonner Fenêtre de maintenance |
+| PUT | `/api/uptime/windows-enable` | `uptime:write` | Activer ou désactiver en lot : Fenêtre de maintenance |
+| POST | `/api/uptime/windows-delete` | `uptime:write` | Supprimer en lot : Fenêtre de maintenance |
+| GET | `/api/uptime/settings` | `uptime:read` | Lire les paramètres de la surveillance de disponibilité |
+| PUT | `/api/uptime/settings` | `uptime:write` | Enregistrer les paramètres de la surveillance de disponibilité |
+| GET | `/api/uptime/status` | `uptime:read` | État global de la surveillance de disponibilité |
+| GET | `/api/uptime/monitors/{key}/samples` | `uptime:read` | Enregistrements d'échantillons de la surveillance |
+| POST | `/api/uptime/monitors/{key}/check` | `uptime:write` | Vérifier maintenant |
+| GET | `/api/uptime/incidents` | `uptime:read` | Enregistrements récents des pannes et rétablissements |
+| POST | `/api/uptime/test` | `uptime:write` | Tester une fois avec la configuration non enregistrée |
+
 ## Diagnostic réseau
 
 | Méthode | Chemin | Permission requise | Description |
@@ -949,6 +1161,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/nettools/logs` | `nettools:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/nettools/logs/sources` | `nettools:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/nettools/logs/export` | `nettools:read` | Exporter les journaux du module |
+| GET | `/api/nettools/logs/context` | `nettools:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/nettools/logs/stats` | `nettools:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/nettools/logs/debug` | `nettools:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/nettools/logs/debug` | `nettools:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/nettools/logs/debug` | `nettools:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/nettools/logs` | `nettools:write` | Vider les journaux d'exécution d'un module |
 | POST | `/api/nettools/run` | `nettools:write` | Exécuter un outil de diagnostic et renvoyer la tâche (tool : ping / traceroute / tcp / dns / speed / scan) |
 | GET | `/api/nettools/tasks` | `nettools:read` | Dernières tâches de diagnostic |
@@ -965,6 +1182,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/backup/logs` | `backup:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/backup/logs/sources` | `backup:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/backup/logs/export` | `backup:read` | Exporter les journaux du module |
+| GET | `/api/backup/logs/context` | `backup:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/backup/logs/stats` | `backup:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/backup/logs/debug` | `backup:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/backup/logs/debug` | `backup:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/backup/logs/debug` | `backup:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/backup/logs` | `backup:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/backup/targets` | `backup:read` | Lister Destination de sauvegarde |
 | POST | `/api/backup/targets` | `backup:write` | Ajouter Destination de sauvegarde |
@@ -985,6 +1207,22 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/backup/local` | Session connectée uniquement | Liste des fichiers de sauvegarde locaux |
 | GET | `/api/backup/local/{name}` | Session connectée uniquement | Télécharger un fichier de sauvegarde local |
 
+## Identifiants des fournisseurs DNS
+
+| Méthode | Chemin | Permission requise | Description |
+| --- | --- | --- | --- |
+| GET | `/api/dnscreds/credentials` | `dnscreds:read` | Lister les identifiants des fournisseurs DNS |
+| POST | `/api/dnscreds/credentials` | `dnscreds:write` | Ajouter Identifiants des fournisseurs DNS |
+| POST | `/api/dnscreds/credentials/{key}/copy` | `dnscreds:write` | Dupliquer Identifiants des fournisseurs DNS |
+| PUT | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | Modifier un identifiant de fournisseur DNS |
+| DELETE | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | Supprimer un identifiant de fournisseur DNS |
+| PUT | `/api/dnscreds/credentials/{key}/enable` | `dnscreds:write` | Activer ou désactiver Identifiants des fournisseurs DNS |
+| PUT | `/api/dnscreds/credentials-order` | `dnscreds:write` | Réordonner Identifiants des fournisseurs DNS |
+| PUT | `/api/dnscreds/credentials-enable` | `dnscreds:write` | Activer ou désactiver en lot : Identifiants des fournisseurs DNS |
+| POST | `/api/dnscreds/credentials-delete` | `dnscreds:write` | Supprimer en lot : Identifiants des fournisseurs DNS |
+| GET | `/api/dnscreds/credentials/{key}/secrets` | `dnscreds:write` | Afficher les secrets en clair |
+| GET | `/api/dnscreds/providers` | `dnscreds:read` | Lister les fournisseurs DNS |
+
 ## Utilisateurs partagés des services de fichiers
 
 | Méthode | Chemin | Permission requise | Description |
@@ -997,6 +1235,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 
 | Méthode | Chemin | Permission requise | Description |
 | --- | --- | --- | --- |
+| GET | `/api/health` | Sans connexion | Contrôle de santé |
 | GET | `/api/session` | Tout jeton valide | Consulter l'identité authentifiée actuelle |
 | GET | `/api/status` | `status:read` | Consulter l'état du système et des modules |
 | PUT | `/api/system/server-name` | Session connectée uniquement | Définir le nom du serveur |
@@ -1005,6 +1244,22 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/logs` | `logs:read` | Consulter les journaux système |
 | GET | `/api/logs/sources` | `logs:read` | Lister toutes les sources des journaux système |
 | GET | `/api/logs/export` | `logs:read` | Exporter les journaux système |
+| GET | `/api/logs/context` | `logs:read` | Consulter le contexte d'une entrée de journal système |
+| GET | `/api/logs/multi` | `logs:read` | Interroger les journaux d'exécution entre modules |
+| GET | `/api/logs/multi/export` | `logs:read` | Exporter les journaux d'exécution de plusieurs modules |
+| GET | `/api/logs/stats` | `logs:read` | Aperçu des anomalies des journaux système |
+| GET | `/api/logs/storage` | `logs:read` | Consulter l'état de stockage des journaux d'exécution |
+| GET | `/api/logs/debug` | `logs:read` | Consulter l'état du débogage temporaire des journaux système |
+| POST | `/api/logs/debug` | `logs:write` | Activer temporairement le niveau de débogage des journaux système |
+| DELETE | `/api/logs/debug` | `logs:write` | Terminer le débogage temporaire des journaux système |
+| POST | `/api/logs/redact` | `logs:read` | Masquer les données sensibles d'extraits de journal |
+| GET | `/api/logs/timeline` | `logs:read` | Consulter la chronologie des incidents |
+| GET | `/api/logs/timeline/objects` | `logs:read` | Lister les objets sélectionnables pour la chronologie des incidents |
+| GET | `/api/instances` | `instances:read` | Lire les favoris d'instances |
+| PUT | `/api/instances` | `instances:write` | Enregistrer les favoris d'instances |
+| GET | `/api/instances/status` | `instances:read` | Résumer l'état des instances associées |
+| PUT | `/api/instances/{key}/binding` | Session connectée uniquement | Associer une instance avec un jeton en lecture seule |
+| DELETE | `/api/instances/{key}/binding` | Session connectée uniquement | Dissocier une instance |
 | GET | `/api/system/settings` | Session connectée uniquement | Lire les paramètres globaux |
 | PUT | `/api/system/settings` | Session connectée uniquement | Enregistrer les paramètres globaux |
 | GET | `/api/system/settings/secrets` | Session connectée uniquement | Afficher en clair les Client Secret de la connexion tierce |
@@ -1024,8 +1279,10 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/metrics` | `metrics:read` | Métriques Prometheus globales |
 | GET | `/api/history` | Session connectée uniquement | Lister les versions de l'historique de configuration |
 | GET | `/api/history/{name}/{id}/diff` | Session connectée uniquement | Comparer une version de l'historique avec la configuration actuelle |
+| GET | `/api/history/{name}/{id}/changes` | Session connectée uniquement | Changements au niveau des objets d'un retour à une version antérieure |
 | POST | `/api/history/{name}/{id}/restore` | Session connectée uniquement | Restaurer une configuration à une version de l'historique |
 | POST | `/api/system/restore` | Session connectée uniquement | Restaurer la configuration depuis une sauvegarde |
+| POST | `/api/system/restore/check` | Session connectée uniquement | Pré-vérification de la restauration |
 | POST | `/api/system/restart` | Session connectée uniquement | Redémarrer Gately |
 | GET | `/api/system/confirm` | Session connectée uniquement | Voir la modification de configuration en attente |
 | GET | `/api/system/confirm/connect` | Session connectée uniquement | Confirmer la modification de configuration |
@@ -1035,8 +1292,10 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | POST | `/api/system/changeset/apply` | Session connectée uniquement | Appliquer la série de modifications |
 | POST | `/api/system/changeset/discard` | Session connectée uniquement | Abandonner la série de modifications |
 | GET | `/api/system/access-path` | Session connectée uniquement | Voir le chemin d’accès actuel |
+| GET | `/api/system/refs/{kind}/{key}` | Session connectée uniquement | Voir les références et l'impact des modifications d'un objet |
 | POST | `/api/system/access-path/check` | Session connectée uniquement | Vérifier si une modification touche le chemin d’accès actuel |
 | POST | `/api/system/selfcheck` | Session connectée uniquement | Autodiagnostic du réseau et de la configuration |
+| PUT | `/api/system/selfcheck/ignore` | Session connectée uniquement | Ignorer ou rétablir un élément de l’auto-diagnostic |
 | GET | `/api/system/public-ip` | `status:read` | Voir les adresses IP publiques |
 | POST | `/api/system/public-ip` | Session connectée uniquement | Interroger les adresses IP publiques |
 | GET | `/api/system/onboarding` | Session connectée uniquement | État de la prise en main du premier démarrage |
@@ -1092,6 +1351,12 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | POST | `/api/account/totp/disable` | Session connectée uniquement | Désactiver l'authentification à deux facteurs |
 
 ## Structures de données
+
+### app.healthResp
+
+| Champ | Type |
+| --- | --- |
+| `status` | string |
 
 ### backup.LocalFile
 
@@ -1240,6 +1505,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `group` | string |
 | `key` | string |
 | `line` | string |
+| `proxied` | boolean |
 | `remark` | string |
 | `sub` | string |
 | `ttl` | integer |
@@ -1261,6 +1527,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 
 | Champ | Type |
 | --- | --- |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `enable` | boolean |
 | `forceInterval` | integer |
@@ -1296,6 +1563,17 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `records` | Tableau de string |
 | `task` | `ddns.Task` |
 
+### dnscreds.Credential
+
+| Champ | Type |
+| --- | --- |
+| `credentials` | `dnsprovider.Credentials` |
+| `enable` | boolean |
+| `key` | string |
+| `name` | string |
+| `provider` | string |
+| `remark` | string |
+
 ### dnsprovider.Credentials
 
 | Champ | Type |
@@ -1303,6 +1581,40 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `extra` | Table de correspondance de string |
 | `id` | string |
 | `secret` | string |
+
+### dnsprovider.Field
+
+| Champ | Type |
+| --- | --- |
+| `key` | string |
+| `label` | string |
+| `multiline` | boolean |
+| `options` | Tableau de `dnsprovider.Option` |
+| `placeholder` | string |
+| `required` | boolean |
+
+### dnsprovider.Meta
+
+| Champ | Type |
+| --- | --- |
+| `docUrl` | string |
+| `extra` | Tableau de `dnsprovider.Field` |
+| `idLabel` | string |
+| `name` | string |
+| `secretLabel` | string |
+| `supportsAcme` | boolean |
+| `supportsDelete` | boolean |
+| `supportsLine` | boolean |
+| `supportsProxied` | boolean |
+| `supportsRemark` | boolean |
+| `title` | string |
+
+### dnsprovider.Option
+
+| Champ | Type |
+| --- | --- |
+| `label` | string |
+| `value` | string |
 
 ### easytier.Instance
 
@@ -1723,6 +2035,15 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `size` | integer |
 | `type` | string |
 
+### guard.AllowHostStatus
+
+| Champ | Type |
+| --- | --- |
+| `addresses` | Tableau de string |
+| `error` | string |
+| `host` | string |
+| `updatedAt` | Heure (RFC 3339) |
+
 ### guard.BanView
 
 | Champ | Type |
@@ -1809,6 +2130,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 
 | Champ | Type |
 | --- | --- |
+| `allowHosts` | Tableau de `guard.AllowHostStatus` |
 | `bans` | integer |
 | `firewall` | `guard.FirewallStatus` |
 | `platform` | `guard.Platform` |
@@ -1866,11 +2188,22 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `sample` | boolean |
 | `value` | string |
 
+### ipsource.DHCPv6Device
+
+| Champ | Type |
+| --- | --- |
+| `address` | string |
+| `addrs` | Tableau de string |
+| `duid` | string |
+| `hostname` | string |
+| `interface` | string |
+
 ### ipsource.Source
 
 | Champ | Type |
 | --- | --- |
 | `command` | string |
+| `duid` | string |
 | `enable` | boolean |
 | `interface` | string |
 | `regex` | string |
@@ -2157,6 +2490,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `error` | string |
 | `ok` | boolean |
 | `queued` | boolean |
+| `rid` | string |
 | `rule` | string |
 | `time` | Heure (RFC 3339) |
 | `title` | string |
@@ -2439,12 +2773,62 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `timedOut` | boolean |
 | `truncated` | boolean |
 
+### sitediag.Check
+
+| Champ | Type |
+| --- | --- |
+| `at` | Heure (RFC 3339) |
+| `durationMs` | integer |
+| `evidence` | Tableau de `sitediag.Evidence` |
+| `id` | string |
+| `links` | Tableau de `sitediag.Link` |
+| `status` | string |
+
+### sitediag.Evidence
+
+| Champ | Type |
+| --- | --- |
+| `code` | string |
+| `params` | Table de correspondance de string |
+| `status` | string |
+
+### sitediag.External
+
+| Champ | Type |
+| --- | --- |
+| `configured` | boolean |
+| `evidence` | Tableau de `sitediag.Evidence` |
+
+### sitediag.Link
+
+| Champ | Type |
+| --- | --- |
+| `kind` | string |
+| `query` | string |
+
+### sitediag.Report
+
+| Champ | Type |
+| --- | --- |
+| `checks` | Tableau de `sitediag.Check` |
+| `domain` | string |
+| `domains` | Tableau de string |
+| `external` | `sitediag.External` |
+| `finishedAt` | Heure (RFC 3339) |
+| `listener` | string |
+| `site` | string |
+| `startedAt` | Heure (RFC 3339) |
+| `status` | string |
+| `trust` | Tableau de string |
+| `vantage` | string |
+
 ### ssl.ACMEConfig
 
 | Champ | Type |
 | --- | --- |
 | `ca` | string |
 | `challenge` | string |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `directoryUrl` | string |
 | `disableAuthoritativeCheck` | boolean |
@@ -2487,6 +2871,13 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `updatedAt` | Heure (RFC 3339) |
 | `urlHeaders` | string |
 | `urlProxy` | string |
+
+### ssl.CertMatch
+
+| Champ | Type |
+| --- | --- |
+| `key` | string |
+| `name` | string |
 
 ### ssl.Deploy
 
@@ -2687,6 +3078,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `name` | string |
 | `port` | integer |
 | `remark` | string |
+| `serves` | Tableau de `tailscale.ServeRule` |
 | `socket` | string |
 | `socks5` | string |
 | `stateDir` | string |
@@ -2710,6 +3102,57 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `routes` | Tableau de string |
 | `rxBytes` | integer |
 | `txBytes` | integer |
+
+### tailscale.ServeApplied
+
+| Champ | Type |
+| --- | --- |
+| `funnel` | boolean |
+| `host` | string |
+| `path` | string |
+| `port` | integer |
+| `proto` | string |
+| `target` | string |
+
+### tailscale.ServeRule
+
+| Champ | Type |
+| --- | --- |
+| `enable` | boolean |
+| `funnel` | boolean |
+| `id` | string |
+| `path` | string |
+| `port` | integer |
+| `proto` | string |
+| `remark` | string |
+| `target` | string |
+
+### tailscale.ServeRuleView
+
+| Champ | Type |
+| --- | --- |
+| `active` | boolean |
+| `enable` | boolean |
+| `error` | string |
+| `funnel` | boolean |
+| `id` | string |
+| `path` | string |
+| `port` | integer |
+| `proto` | string |
+| `remark` | string |
+| `target` | string |
+| `url` | string |
+
+### tailscale.ServeView
+
+| Champ | Type |
+| --- | --- |
+| `applied` | Tableau de `tailscale.ServeApplied` |
+| `busy` | boolean |
+| `dnsName` | string |
+| `error` | string |
+| `rules` | Tableau de `tailscale.ServeRuleView` |
+| `running` | boolean |
 
 ### tailscale.Settings
 
@@ -2757,6 +3200,106 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `name` | string |
 | `proxy` | string |
 | `type` | string |
+
+### uptime.Incident
+
+| Champ | Type |
+| --- | --- |
+| `afterMaintenance` | boolean |
+| `monitor` | string |
+| `name` | string |
+| `notified` | boolean |
+| `reason` | string |
+| `state` | string |
+| `suppressed` | boolean |
+| `time` | Heure (RFC 3339) |
+
+### uptime.Monitor
+
+| Champ | Type |
+| --- | --- |
+| `enable` | boolean |
+| `expectStatus` | string |
+| `group` | string |
+| `ignoreTLS` | boolean |
+| `interval` | integer |
+| `key` | string |
+| `keyword` | string |
+| `method` | string |
+| `name` | string |
+| `notify` | boolean |
+| `remark` | string |
+| `retries` | integer |
+| `target` | string |
+| `timeout` | integer |
+| `type` | string |
+
+### uptime.Result
+
+| Champ | Type |
+| --- | --- |
+| `code` | integer |
+| `err` | string |
+| `ms` | integer |
+| `ok` | boolean |
+
+### uptime.Sample
+
+| Champ | Type |
+| --- | --- |
+| `code` | integer |
+| `err` | string |
+| `k` | string |
+| `m` | boolean |
+| `ms` | integer |
+| `ok` | boolean |
+| `t` | Heure (RFC 3339) |
+
+### uptime.SamplesResp
+
+| Champ | Type |
+| --- | --- |
+| `samples` | Tableau de `uptime.Sample` |
+| `truncated` | boolean |
+
+### uptime.Settings
+
+| Champ | Type |
+| --- | --- |
+| `concurrency` | integer |
+| `enable` | boolean |
+| `maxStorageMB` | integer |
+| `retentionDays` | integer |
+
+### uptime.StatusSummary
+
+| Champ | Type |
+| --- | --- |
+| `activeWindows` | Tableau de string |
+| `down` | integer |
+| `enable` | boolean |
+| `offset` | string |
+| `paused` | integer |
+| `running` | boolean |
+| `storageBytes` | integer |
+| `timezone` | string |
+| `total` | integer |
+| `up` | integer |
+
+### uptime.Window
+
+| Champ | Type |
+| --- | --- |
+| `days` | Tableau de integer |
+| `duration` | integer |
+| `enable` | boolean |
+| `end` | string |
+| `key` | string |
+| `kind` | string |
+| `monitors` | Tableau de string |
+| `name` | string |
+| `remark` | string |
+| `start` | string |
 
 ### waf.Instance
 
@@ -2908,6 +3451,27 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `enabled` | boolean |
 | `entries` | integer |
 | `maxBytes` | integer |
+
+### webservice.CertImpact
+
+| Champ | Type |
+| --- | --- |
+| `cert` | string |
+| `revision` | string |
+| `sites` | Tableau de `webservice.CertImpactSite` |
+
+### webservice.CertImpactSite
+
+| Champ | Type |
+| --- | --- |
+| `alternative` | `ssl.CertMatch` |
+| `default` | boolean |
+| `domain` | string |
+| `enabled` | boolean |
+| `listener` | string |
+| `listenerName` | string |
+| `site` | string |
+| `siteName` | string |
 
 ### webservice.ClientTimeouts
 
@@ -3097,6 +3661,8 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `accessPort` | integer |
 | `accessScheme` | string |
 | `autoFirewall` | boolean |
+| `countries` | Tableau de string |
+| `countryMode` | string |
 | `default` | `webservice.Site` |
 | `ech` | `webservice.ECHSettings` |
 | `enable` | boolean |
@@ -3122,6 +3688,8 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `accessPort` | integer |
 | `accessScheme` | string |
 | `autoFirewall` | boolean |
+| `countries` | Tableau de string |
+| `countryMode` | string |
 | `default` | `webservice.Site` |
 | `ech` | `webservice.ECHSettings` |
 | `enable` | boolean |
@@ -3150,6 +3718,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 
 | Champ | Type |
 | --- | --- |
+| `deny` | string |
 | `prefix` | string |
 | `requestHeaders` | Tableau de string |
 | `stripPrefix` | boolean |
@@ -3438,6 +4007,59 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `redirect` | boolean |
 | `to` | string |
 
+### webservice.RouteMatchListener
+
+| Champ | Type |
+| --- | --- |
+| `cert` | `webservice.SiteCert` |
+| `entry` | string |
+| `error` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `location` | string |
+| `outcome` | string |
+| `port` | integer |
+| `redirectTo` | string |
+| `rule` | string |
+| `running` | boolean |
+| `site` | `webservice.RouteMatchSite` |
+| `status` | integer |
+| `steps` | Tableau de `webservice.RouteMatchStep` |
+
+### webservice.RouteMatchResult
+
+| Champ | Type |
+| --- | --- |
+| `candidates` | Tableau de `webservice.RouteMatchListener` |
+| `clientIp` | string |
+| `host` | string |
+| `method` | string |
+| `path` | string |
+| `port` | integer |
+| `revision` | string |
+| `scheme` | string |
+| `url` | string |
+
+### webservice.RouteMatchSite
+
+| Champ | Type |
+| --- | --- |
+| `default` | boolean |
+| `domain` | string |
+| `key` | string |
+| `matchKind` | string |
+| `name` | string |
+| `type` | string |
+
+### webservice.RouteMatchStep
+
+| Champ | Type |
+| --- | --- |
+| `code` | string |
+| `params` | Table de correspondance de string |
+| `runtime` | boolean |
+| `verdict` | string |
+
 ### webservice.Settings
 
 | Champ | Type |
@@ -3447,6 +4069,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `authUsers` | Tableau de `webservice.AuthUser` |
 | `autoBanSeconds` | integer |
 | `enable` | boolean |
+| `lanCidrs` | Tableau de string |
 | `oauthCallbackBase` | string |
 | `oauthProviders` | Tableau de `thirdauth.Provider` |
 | `oidc` | `webservice.OIDCSettings` |
@@ -3551,6 +4174,13 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `waf` | string |
 | `webAuth` | boolean |
 
+### webservice.SiteBatchCountry
+
+| Champ | Type |
+| --- | --- |
+| `countries` | Tableau de string |
+| `mode` | string |
+
 ### webservice.SiteBatchOptions
 
 | Champ | Type |
@@ -3558,6 +4188,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `accessLog` | boolean |
 | `compress` | boolean |
 | `cors` | boolean |
+| `country` | `webservice.SiteBatchCountry` |
 | `denyClose` | boolean |
 | `errorPage` | `webservice.ErrorPageStyle` |
 | `forwardedHeaders` | boolean |
@@ -3634,6 +4265,17 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `topCountries` | Tableau de `webservice.TopItem` |
 | `topIps` | Tableau de `webservice.TopItem` |
 | `upstreams` | Tableau de `webservice.UpstreamStatus` |
+
+### webservice.SiteTemplateView
+
+| Champ | Type |
+| --- | --- |
+| `key` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `name` | string |
+| `omitted` | Tableau de string |
+| `site` | Table de correspondance de Tous |
 
 ### webservice.SunPanelIconStats
 
@@ -3885,6 +4527,15 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `banKey` | string |
 | `closed` | integer |
 
+### webservice.diagnoseRequest
+
+| Champ | Type |
+| --- | --- |
+| `domain` | string |
+| `listener` | string |
+| `publicIps` | Tableau de string |
+| `site` | string |
+
 ### webservice.geoipDownload
 
 | Champ | Type |
@@ -3985,6 +4636,86 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `timeout` | integer |
 | `username` | string |
 
+### wireguard.Instance
+
+| Champ | Type |
+| --- | --- |
+| `addresses` | string |
+| `autoFirewall` | boolean |
+| `driver` | string |
+| `enable` | boolean |
+| `forward` | boolean |
+| `group` | string |
+| `ifName` | string |
+| `key` | string |
+| `listenPort` | integer |
+| `masquerade` | boolean |
+| `mtu` | integer |
+| `name` | string |
+| `peers` | Tableau de `wireguard.Peer` |
+| `privateKey` | string |
+| `publicEndpoint` | string |
+| `remark` | string |
+
+### wireguard.KeyPair
+
+| Champ | Type |
+| --- | --- |
+| `privateKey` | string |
+| `publicKey` | string |
+
+### wireguard.Peer
+
+| Champ | Type |
+| --- | --- |
+| `allowedIPs` | string |
+| `clientAllowedIPs` | string |
+| `clientDNS` | string |
+| `enable` | boolean |
+| `endpoint` | string |
+| `keepalive` | integer |
+| `name` | string |
+| `presharedKey` | string |
+| `privateKey` | string |
+| `publicKey` | string |
+| `remark` | string |
+
+### wireguard.PeerConfigView
+
+| Champ | Type |
+| --- | --- |
+| `config` | string |
+| `name` | string |
+
+### wireguard.PeerStatus
+
+| Champ | Type |
+| --- | --- |
+| `endpoint` | string |
+| `lastHandshake` | Heure (RFC 3339) |
+| `name` | string |
+| `online` | boolean |
+| `publicKey` | string |
+| `rx` | integer |
+| `tx` | integer |
+
+### wireguard.StatusView
+
+| Champ | Type |
+| --- | --- |
+| `enable` | boolean |
+| `error` | string |
+| `iface` | string |
+| `key` | string |
+| `kind` | string |
+| `listenPort` | integer |
+| `name` | string |
+| `notes` | Tableau de string |
+| `online` | integer |
+| `peers` | Tableau de `wireguard.PeerStatus` |
+| `publicKey` | string |
+| `status` | string |
+
 ### wol.AgentInfo
 
 | Champ | Type |
@@ -4021,6 +4752,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `bemfaTopic` | string |
 | `broadcastIps` | Tableau de string |
 | `checkAddr` | string |
+| `checkMode` | string |
 | `enable` | boolean |
 | `group` | string |
 | `key` | string |

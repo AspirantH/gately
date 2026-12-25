@@ -54,6 +54,10 @@
       "title": "EasyTier",
       "desc": "Entrar em uma rede EasyTier (P2P primeiro, relays próprios)"
     },
+    "wireguard": {
+      "title": "WireGuard",
+      "desc": "Crie interfaces WireGuard para conectar servidores, roteadores e redes internas"
+    },
     "frp": {
       "title": "frp",
       "desc": "Travessia de NAT com frpc / frps"
@@ -155,17 +159,28 @@
       "title": "Desempenho",
       "desc": "Tendências de desempenho e alertas por limite"
     },
+    "uptime": {
+      "title": "Monitoramento de disponibilidade",
+      "desc": "Status online e latência dos destinos monitorados"
+    },
     "logsHub": {
       "title": "Logs"
     },
     "logs": {
-      "title": "Logs do sistema"
+      "title": "Logs de execução"
     },
     "audit": {
       "title": "Log de auditoria"
     },
     "history": {
       "title": "Histórico de configuração"
+    },
+    "timeline": {
+      "title": "Linha do tempo de falhas"
+    },
+    "instances": {
+      "title": "Instâncias favoritas",
+      "desc": "Abra outras instâncias do Gately com um clique"
     },
     "apiTokens": {
       "title": "Tokens de API"

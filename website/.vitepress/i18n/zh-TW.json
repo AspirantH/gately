@@ -33,6 +33,7 @@
       "guide/configuration": "設定與執行參數",
       "guide/lists": "清單分組、排序、批次操作與複製",
       "guide/cli-mcp": "命令列與 MCP",
+      "guide/high-availability": "主備部署",
       "guide/migration": "遷移指南",
       "guide/benchmarks": "效能對比",
       "guide/faq": "常見問題",
@@ -53,16 +54,18 @@
       "modules/waf": "WAF 防火牆",
       "modules/guard": "入侵防護",
       "modules/knock": "連接埠敲門",
-      "modules/tunnels": "Tailscale / NetBird / EasyTier / frp / cloudflared",
+      "modules/tunnels": "Tailscale / NetBird / EasyTier / WireGuard / frp / cloudflared",
       "modules/docker": "Docker 管理",
       "modules/terminal": "Web 終端機",
       "modules/nettools": "網路診斷",
       "modules/notify": "通知中心",
       "modules/perf": "效能監控",
+      "modules/uptime": "可用性監控",
       "modules/backup": "設定備份",
       "modules/tools": "檔案與維運工具",
       "guide/security": "安全模型與隱私承諾",
       "guide/audit": "稽核與設定歷史",
+      "guide/timeline": "故障時間線與實例收藏",
       "guide/hardening": "強化建議",
       "guide/verify": "驗證發佈檔案",
       "reference/api": "API 權杖與 OpenAPI",
@@ -98,14 +101,15 @@
   "home": {
     "pill": "開源免費 · Apache-2.0",
     "announce": {
-      "text": "v0.7.5 發佈：apt 與 Homebrew 安裝、託管程式附加設定、Compose 專案目錄、管理介面 PWA →",
-      "link": "/zh-TW/news/v0.7.5"
+      "text": "v0.8.1 發佈：監聽層國家過濾、靜態站點分路徑後端、DNS 憑證重複使用 →",
+      "link": "/zh-TW/news/v0.8.1"
     },
     "titleLine1": "自架服務的統一入口",
     "titleLine2": "反向代理、憑證、動態網域、穿透、WAF 與封鎖，一個程式",
     "lead": "從公網到你家裡或伺服器上的服務，這一路要做的事 Gately 閘道都接手：網域跟著變動的 IP 走，憑證自動簽發與續期，所有服務共用一個 443 連接埠，每個站點前面可以加登入和 WAF，探測與暴力破解的位址自動封鎖。裝在 NAS、軟路由或雲端主機上，全部在瀏覽器裡設定。",
     "ctaStart": "快速開始",
     "ctaDownload": "下載",
+    "ctaDemo": "線上示範",
     "product": {
       "overview": "概覽",
       "tour": "看 2 分鐘導覽影片",
@@ -154,7 +158,7 @@
         {
           "from": "手動維護的 frpc、cloudflared、tailscaled",
           "module": "組網與穿透",
-          "text": "託管 frp、Cloudflare Tunnel、Tailscale、NetBird、EasyTier，含安裝、更新、回滾"
+          "text": "內建 WireGuard，託管 frp、Cloudflare Tunnel、Tailscale、NetBird、EasyTier，含安裝、更新、回滾"
         },
         {
           "from": "沒有公網 IPv4 時的各種打洞方案",
@@ -192,7 +196,7 @@
       },
       {
         "title": "組網與穿透",
-        "text": "以行程託管方式整合 Tailscale、NetBird、EasyTier、frp（frpc / frps）與 cloudflared 通道，支援線上安裝、更新、回滾與解除安裝。"
+        "text": "內建 WireGuard 組網；以行程託管方式整合 Tailscale、NetBird、EasyTier、frp（frpc / frps）與 cloudflared 通道，支援線上安裝、更新、回滾與解除安裝。"
       },
       {
         "title": "Docker 管理",
@@ -224,7 +228,7 @@
       },
       {
         "title": "通知中心",
-        "text": "Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、Server酱、PushPlus、企業微信、釘釘、飛書與電子郵件；內建規則範本，支援靜默去重。"
+        "text": "Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、Server酱、PushPlus、WPush、企業微信、釘釘、飛書與電子郵件；內建規則範本，支援靜默去重。"
       },
       {
         "title": "設定備份",

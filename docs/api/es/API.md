@@ -38,6 +38,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `tailscale` | Red Tailscale | `tailscale:read`、`tailscale:write` |
 | `netbird` | Red NetBird | `netbird:read`、`netbird:write` |
 | `easytier` | Red EasyTier | `easytier:read`、`easytier:write` |
+| `wireguard` | Red WireGuard | `wireguard:read`、`wireguard:write` |
 | `frp` | Traversal de red interna frp | `frp:read`、`frp:write` |
 | `cloudflared` | Túnel de Cloudflare | `cloudflared:read`、`cloudflared:write` |
 | `ssl` | Certificado SSL | `ssl:read`、`ssl:write` |
@@ -57,6 +58,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `notify` | Centro de notificaciones | `notify:read`、`notify:write` |
 | `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | Rendimiento | `perf:read`、`perf:write` |
+| `uptime` | Monitorización de disponibilidad | `uptime:read`、`uptime:write` |
 | `nettools` | Diagnóstico de red | `nettools:read`、`nettools:write` |
 | `backup` | Copia de seguridad de la configuración | `backup:read`、`backup:write` |
 | `status` | Estado del sistema | `status:read` |
@@ -64,6 +66,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `metrics` | Métricas (Prometheus) | `metrics:read` |
 | `import` | Importación de configuración de Lucky | `import:write` |
 | `fileusers` | Usuarios compartidos de los servicios de archivos | `fileusers:read`、`fileusers:write` |
+| `dnscreds` | Credenciales de proveedores DNS | `dnscreds:read`、`dnscreds:write` |
 
 Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `*` equivale a lectura y escritura en todos los módulos.
 
@@ -74,6 +77,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/portforward/logs` | `portforward:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/portforward/logs/sources` | `portforward:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/portforward/logs/export` | `portforward:read` | Exportar registros del módulo |
+| GET | `/api/portforward/logs/context` | `portforward:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/portforward/logs/stats` | `portforward:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/portforward/logs/debug` | `portforward:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/portforward/logs/debug` | `portforward:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/portforward/logs/debug` | `portforward:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/portforward/logs` | `portforward:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/portforward/rules` | `portforward:read` | Listar Regla de reenvío de puertos |
 | POST | `/api/portforward/rules` | `portforward:write` | Añadir Regla de reenvío de puertos |
@@ -95,6 +103,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/protoroute/logs` | `protoroute:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/protoroute/logs/sources` | `protoroute:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/protoroute/logs/export` | `protoroute:read` | Exportar registros del módulo |
+| GET | `/api/protoroute/logs/context` | `protoroute:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/protoroute/logs/stats` | `protoroute:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/protoroute/logs/debug` | `protoroute:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/protoroute/logs/debug` | `protoroute:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/protoroute/logs/debug` | `protoroute:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/protoroute/logs` | `protoroute:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/protoroute/rules` | `protoroute:read` | Listar regla de enrutamiento por protocolo |
 | POST | `/api/protoroute/rules` | `protoroute:write` | Añadir regla de enrutamiento por protocolo |
@@ -116,6 +129,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/ddns/logs` | `ddns:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/ddns/logs/sources` | `ddns:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/ddns/logs/export` | `ddns:read` | Exportar registros del módulo |
+| GET | `/api/ddns/logs/context` | `ddns:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/ddns/logs/stats` | `ddns:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/ddns/logs/debug` | `ddns:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/ddns/logs/debug` | `ddns:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/ddns/logs/debug` | `ddns:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/ddns/logs` | `ddns:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/ddns/tasks` | `ddns:read` | Listar Tarea DDNS |
 | POST | `/api/ddns/tasks` | `ddns:write` | Añadir Tarea DDNS |
@@ -134,8 +152,9 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | PUT | `/api/ddns/tasks/{key}/records-layout` | `ddns:write` | Reordenar y agrupar los registros DNS de una tarea |
 | GET | `/api/ddns/providers` | `ddns:read` | Listar los proveedores DNS compatibles y los parámetros que requieren |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | Listar las tarjetas de red de este equipo y sus direcciones |
+| GET | `/api/ddns/dhcpv6-leases` | `ddns:read` | Listar los dispositivos con concesiones DHCPv6 actuales de odhcpd en OpenWrt (agrupados por DUID) |
 | POST | `/api/ddns/iptest` | `ddns:write` | Probar la obtención de la IP pública |
-| POST | `/api/ddns/test-webhook` | `ddns:write` | Llama una vez al webhook con la configuración (aún sin guardar) de la tarea; devuelve los valores de las variables, la solicitud generada y la respuesta |
+| POST | `/api/ddns/test-webhook` | Solo sesión iniciada | Llama una vez al webhook con la configuración (aún sin guardar) de la tarea; devuelve los valores de las variables, la solicitud generada y la respuesta |
 | GET | `/api/ddns/defaults` | `ddns:read` | Leer los valores predeterminados de DDNS |
 | GET | `/api/ddns/settings` | `ddns:read` | Leer los ajustes globales de DDNS |
 | PUT | `/api/ddns/settings` | `ddns:write` | Guardar los ajustes globales de DDNS |
@@ -147,6 +166,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/stun/logs` | `stun:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/stun/logs/sources` | `stun:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/stun/logs/export` | `stun:read` | Exportar registros del módulo |
+| GET | `/api/stun/logs/context` | `stun:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/stun/logs/stats` | `stun:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/stun/logs/debug` | `stun:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/stun/logs/debug` | `stun:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/stun/logs/debug` | `stun:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/stun/logs` | `stun:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/stun/rules` | `stun:read` | Listar Regla STUN |
 | POST | `/api/stun/rules` | `stun:write` | Añadir Regla STUN |
@@ -162,7 +186,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/stun/netinterfaces` | `stun:read` | Listar las tarjetas de red de este equipo y sus direcciones |
 | GET | `/api/stun/settings` | `stun:read` | Leer los ajustes globales de STUN |
 | PUT | `/api/stun/settings` | `stun:write` | Guardar los ajustes globales de STUN |
-| POST | `/api/stun/test-hook` | `stun:write` | Llama una vez al webhook o ejecuta una vez el script con una configuración (aún sin guardar); devuelve los valores de las variables y la solicitud y respuesta o la salida del script |
+| POST | `/api/stun/test-hook` | Solo sesión iniciada | Llama una vez al webhook o ejecuta una vez el script con una configuración (aún sin guardar); devuelve los valores de las variables y la solicitud y respuesta o la salida del script |
 
 ## Red Tailscale
 
@@ -171,6 +195,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/tailscale/logs` | `tailscale:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/tailscale/logs/sources` | `tailscale:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/tailscale/logs/export` | `tailscale:read` | Exportar registros del módulo |
+| GET | `/api/tailscale/logs/context` | `tailscale:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/tailscale/logs/stats` | `tailscale:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/tailscale/logs/debug` | `tailscale:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/tailscale/logs/debug` | `tailscale:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/tailscale/logs/debug` | `tailscale:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/tailscale/logs` | `tailscale:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/tailscale/instances` | `tailscale:read` | Listar instancia de Tailscale |
 | POST | `/api/tailscale/instances` | `tailscale:write` | Añadir una instancia de Tailscale |
@@ -187,6 +216,8 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/tailscale/instances/{key}/status` | `tailscale:read` | Ver el estado de conexión de una instancia de Tailscale |
 | POST | `/api/tailscale/instances/{key}/restart` | `tailscale:write` | Reiniciar una instancia de Tailscale |
 | POST | `/api/tailscale/instances/{key}/logout` | `tailscale:write` | Cerrar la sesión de una instancia de Tailscale |
+| GET | `/api/tailscale/instances/{key}/serve` | `tailscale:read` | Ver las reglas de Serve / Funnel de una instancia y su estado |
+| PUT | `/api/tailscale/instances/{key}/serve` | `tailscale:write` | Guardar y aplicar las reglas de Serve / Funnel de una instancia |
 | GET | `/api/tailscale/settings` | `tailscale:read` | Leer la configuración del programa Tailscale |
 | PUT | `/api/tailscale/settings` | Solo sesión iniciada | Guardar la configuración del programa Tailscale |
 | GET | `/api/tailscale/install` | `tailscale:read` | Ver la información de instalación y el progreso de un programa gestionado |
@@ -204,6 +235,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/netbird/logs` | `netbird:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/netbird/logs/sources` | `netbird:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/netbird/logs/export` | `netbird:read` | Exportar registros del módulo |
+| GET | `/api/netbird/logs/context` | `netbird:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/netbird/logs/stats` | `netbird:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/netbird/logs/debug` | `netbird:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/netbird/logs/debug` | `netbird:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/netbird/logs/debug` | `netbird:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/netbird/logs` | `netbird:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/netbird/instances` | `netbird:read` | Listar Instancia de NetBird |
 | POST | `/api/netbird/instances` | `netbird:write` | Añadir una instancia de NetBird |
@@ -237,6 +273,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/easytier/logs` | `easytier:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/easytier/logs/sources` | `easytier:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/easytier/logs/export` | `easytier:read` | Exportar registros del módulo |
+| GET | `/api/easytier/logs/context` | `easytier:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/easytier/logs/stats` | `easytier:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/easytier/logs/debug` | `easytier:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/easytier/logs/debug` | `easytier:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/easytier/logs/debug` | `easytier:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/easytier/logs` | `easytier:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/easytier/instances` | `easytier:read` | Listar Instancia de EasyTier |
 | POST | `/api/easytier/instances` | `easytier:write` | Añadir una instancia de EasyTier |
@@ -262,6 +303,38 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | DELETE | `/api/easytier/install/backups/{id}` | `easytier:write` | Eliminar una versión anterior guardada |
 | POST | `/api/easytier/reset` | `easytier:write` | Restaurar los ajustes predeterminados del módulo |
 
+## Red WireGuard
+
+| Método | Ruta | Permiso requerido | Descripción |
+| --- | --- | --- | --- |
+| GET | `/api/wireguard/logs` | `wireguard:read` | Ver los registros de ejecución del módulo |
+| GET | `/api/wireguard/logs/sources` | `wireguard:read` | Listar todos los orígenes de los registros del módulo |
+| GET | `/api/wireguard/logs/export` | `wireguard:read` | Exportar registros del módulo |
+| GET | `/api/wireguard/logs/context` | `wireguard:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/wireguard/logs/stats` | `wireguard:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/wireguard/logs/debug` | `wireguard:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/wireguard/logs/debug` | `wireguard:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/wireguard/logs/debug` | `wireguard:write` | Finalizar la depuración temporal de los registros del módulo |
+| DELETE | `/api/wireguard/logs` | `wireguard:write` | Vaciar los registros de ejecución del módulo |
+| GET | `/api/wireguard/instances` | `wireguard:read` | Listar Interfaz WireGuard |
+| POST | `/api/wireguard/instances` | `wireguard:write` | Añadir interfaz WireGuard |
+| POST | `/api/wireguard/instances/{key}/copy` | `wireguard:write` | Duplicar Interfaz WireGuard |
+| PUT | `/api/wireguard/instances/{key}` | `wireguard:write` | Modificar Interfaz WireGuard |
+| DELETE | `/api/wireguard/instances/{key}` | `wireguard:write` | Eliminar Interfaz WireGuard |
+| PUT | `/api/wireguard/instances/{key}/enable` | `wireguard:write` | Activar o desactivar Interfaz WireGuard |
+| PUT | `/api/wireguard/instances-order` | `wireguard:write` | Reordenar Interfaz WireGuard |
+| PUT | `/api/wireguard/instances-enable` | `wireguard:write` | Activar o desactivar en lote: Interfaz WireGuard |
+| POST | `/api/wireguard/instances-delete` | `wireguard:write` | Eliminar en lote: Interfaz WireGuard |
+| PUT | `/api/wireguard/instances-group` | `wireguard:write` | Asignar grupo a varios elementos: Interfaz WireGuard |
+| GET | `/api/wireguard/instances/{key}/secrets` | `wireguard:write` | Ver secretos en texto plano |
+| GET | `/api/wireguard/status` | `wireguard:read` | Consultar el estado de ejecución de todas las interfaces WireGuard |
+| GET | `/api/wireguard/instances/{key}/status` | `wireguard:read` | Consultar el estado de ejecución de una interfaz WireGuard |
+| POST | `/api/wireguard/instances/{key}/restart` | `wireguard:write` | Recrear la interfaz WireGuard |
+| GET | `/api/wireguard/instances/{key}/peers/{peer}/config` | `wireguard:write` | Exportar el archivo de configuración del par |
+| POST | `/api/wireguard/keypair` | `wireguard:write` | Generar un par de claves WireGuard |
+| POST | `/api/wireguard/psk` | `wireguard:write` | Generar una clave precompartida |
+| POST | `/api/wireguard/reset` | `wireguard:write` | Restaurar los ajustes predeterminados del módulo |
+
 ## Traversal de red interna frp
 
 | Método | Ruta | Permiso requerido | Descripción |
@@ -269,6 +342,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/frp/logs` | `frp:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/frp/logs/sources` | `frp:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/frp/logs/export` | `frp:read` | Exportar registros del módulo |
+| GET | `/api/frp/logs/context` | `frp:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/frp/logs/stats` | `frp:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/frp/logs/debug` | `frp:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/frp/logs/debug` | `frp:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/frp/logs/debug` | `frp:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/frp/logs` | `frp:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/frp/clients` | `frp:read` | Listar Cliente frp |
 | POST | `/api/frp/clients` | `frp:write` | Añadir Cliente frp |
@@ -325,6 +403,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/cloudflared/logs` | `cloudflared:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/cloudflared/logs/sources` | `cloudflared:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/cloudflared/logs/export` | `cloudflared:read` | Exportar registros del módulo |
+| GET | `/api/cloudflared/logs/context` | `cloudflared:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/cloudflared/logs/stats` | `cloudflared:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/cloudflared/logs/debug` | `cloudflared:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/cloudflared/logs/debug` | `cloudflared:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/cloudflared/logs/debug` | `cloudflared:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/cloudflared/logs` | `cloudflared:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/cloudflared/tunnels` | `cloudflared:read` | Listar Túnel de Cloudflare |
 | POST | `/api/cloudflared/tunnels` | `cloudflared:write` | Añadir Túnel de Cloudflare |
@@ -357,6 +440,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/ssl/logs` | `ssl:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/ssl/logs/sources` | `ssl:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/ssl/logs/export` | `ssl:read` | Exportar registros del módulo |
+| GET | `/api/ssl/logs/context` | `ssl:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/ssl/logs/stats` | `ssl:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/ssl/logs/debug` | `ssl:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/ssl/logs/debug` | `ssl:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/ssl/logs/debug` | `ssl:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/ssl/logs` | `ssl:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/ssl/certs` | `ssl:read` | Listar Certificado |
 | POST | `/api/ssl/certs` | `ssl:write` | Añadir Certificado |
@@ -386,6 +474,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/waf/logs` | `waf:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/waf/logs/sources` | `waf:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/waf/logs/export` | `waf:read` | Exportar registros del módulo |
+| GET | `/api/waf/logs/context` | `waf:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/waf/logs/stats` | `waf:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/waf/logs/debug` | `waf:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/waf/logs/debug` | `waf:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/waf/logs/debug` | `waf:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/waf/logs` | `waf:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/waf/instances` | `waf:read` | Listar Instancia WAF |
 | POST | `/api/waf/instances` | `waf:write` | Añadir Instancia WAF |
@@ -408,6 +501,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/webservice/logs` | `webservice:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/webservice/logs/sources` | `webservice:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/webservice/logs/export` | `webservice:read` | Exportar registros del módulo |
+| GET | `/api/webservice/logs/context` | `webservice:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/webservice/logs/stats` | `webservice:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/webservice/logs/debug` | `webservice:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/webservice/logs/debug` | `webservice:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/webservice/logs/debug` | `webservice:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/webservice/logs` | `webservice:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/webservice/listeners` | `webservice:read` | Listar Escucha del servicio web |
 | POST | `/api/webservice/listeners` | `webservice:write` | Añadir Escucha del servicio web |
@@ -467,6 +565,9 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/webservice/stats` | `webservice:read` | Estadísticas por minuto del sitio (?listener=&site=&minutes=) |
 | GET | `/api/webservice/metrics` | `webservice:read` | Métricas en formato de texto de Prometheus |
 | GET | `/api/webservice/topology` | `webservice:read` | Instantánea de la topología de Servicios web |
+| GET | `/api/webservice/route-match` | `webservice:read` | Prueba de coincidencia de ruta de una solicitud: dada una dirección de acceso (?url=&method=&listener=&ip=), devuelve el listener, el sitio, la regla de ruta y el motivo por los que entraría; el resultado se obtiene de los listeners en ejecución y coincide con el tratamiento real, y los pasos que dependen de la dirección del visitante, el estado de inicio de sesión, etc. se marcan como decididos en tiempo de ejecución |
+| GET | `/api/webservice/cert-impact` | `webservice:read,ssl:read` | Impacto del cambio de certificado (?cert=key del certificado): enumera los dominios de sitios que sirven HTTPS con ese certificado y los certificados que usaría el handshake tras eliminarlo o desactivarlo (vacío si no hay sustituto) |
+| GET | `/api/webservice/site-templates` | `webservice:read` | Usa un sitio existente como plantilla: enumera los ajustes que un sitio de proxy inverso puede reutilizar (site, con la misma estructura que la configuración del sitio), sin la key, el nombre, los dominios, los backends, las notas, las cuentas y contraseñas, los enlaces para compartir, los backends por ruta, el reparto por usuario, el proxy de salida, el icono del sitio ni la entrada «Permitir tras iniciar sesión»; omitted son los campos que el sitio define pero la plantilla no incluye |
 | GET | `/api/webservice/visitors` | `webservice:read` | Lista de auditoría de visitantes |
 | GET | `/api/webservice/visitors/detail` | `webservice:read` | Registro de auditoría de un visitante |
 | POST | `/api/webservice/visitors/delete` | `webservice:write` | Eliminar registros de auditoría de visitantes |
@@ -478,6 +579,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/webservice/loginpage` | `webservice:read` | Leer la apariencia de las páginas de autenticación web (inicio de sesión, cambio de contraseña, gestión de Passkey) y la lista de estilos integrados |
 | PUT | `/api/webservice/loginpage` | `webservice:write` | Guardar la apariencia de las páginas de autenticación web: estilo, color principal, imagen de fondo, logotipo, título, descripción, marca del pie y CSS personalizado |
 | POST | `/api/webservice/loginpage/preview` | `webservice:write` | Generar vistas previas de la página de inicio de sesión con una apariencia (aunque no esté guardada); si styles está vacío se generan el estilo predeterminado y todos los integrados |
+| POST | `/api/webservice/diagnose` | `webservice:write` | Revisión del sitio |
 | GET | `/api/webservice/connections` | `webservice:read` | Solicitudes en curso y solicitudes largas terminadas recientemente de un sitio (?listener=&site=&q=) |
 | POST | `/api/webservice/connections/close` | `webservice:write` | Cerrar una solicitud en curso de un sitio y, opcionalmente, bloquear su dirección de origen (banSeconds -1 significa permanente) |
 | GET | `/api/webservice/bans` | `webservice:read` | IP bloqueadas actualmente |
@@ -495,6 +597,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/guard/logs` | `guard:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/guard/logs/sources` | `guard:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/guard/logs/export` | `guard:read` | Exportar registros del módulo |
+| GET | `/api/guard/logs/context` | `guard:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/guard/logs/stats` | `guard:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/guard/logs/debug` | `guard:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/guard/logs/debug` | `guard:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/guard/logs/debug` | `guard:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/guard/logs` | `guard:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/guard/jails` | `guard:read` | Listar regla de prevención de intrusiones |
 | POST | `/api/guard/jails` | `guard:write` | Añadir regla de prevención de intrusiones |
@@ -523,6 +630,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/knock/logs` | `knock:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/knock/logs/sources` | `knock:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/knock/logs/export` | `knock:read` | Exportar registros del módulo |
+| GET | `/api/knock/logs/context` | `knock:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/knock/logs/stats` | `knock:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/knock/logs/debug` | `knock:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/knock/logs/debug` | `knock:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/knock/logs/debug` | `knock:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/knock/logs` | `knock:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/knock/rules` | `knock:read` | Listar Reglas de port knocking |
 | POST | `/api/knock/rules` | `knock:write` | Añadir Reglas de port knocking |
@@ -548,6 +660,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/wol/logs` | `wol:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/wol/logs/sources` | `wol:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/wol/logs/export` | `wol:read` | Exportar registros del módulo |
+| GET | `/api/wol/logs/context` | `wol:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/wol/logs/stats` | `wol:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/wol/logs/debug` | `wol:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/wol/logs/debug` | `wol:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/wol/logs/debug` | `wol:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/wol/logs` | `wol:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/wol/devices` | `wol:read` | Listar Activar un dispositivo |
 | POST | `/api/wol/devices` | `wol:write,webterminal:write` | Añadir Activar un dispositivo |
@@ -583,6 +700,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/webterminal/logs` | `webterminal:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/webterminal/logs/sources` | `webterminal:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/webterminal/logs/export` | `webterminal:read` | Exportar registros del módulo |
+| GET | `/api/webterminal/logs/context` | `webterminal:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/webterminal/logs/stats` | `webterminal:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/webterminal/logs/debug` | `webterminal:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/webterminal/logs/debug` | `webterminal:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/webterminal/logs/debug` | `webterminal:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/webterminal/logs` | `webterminal:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/webterminal/connections` | `webterminal:read` | Listar Conexión de terminal |
 | POST | `/api/webterminal/connections` | `webterminal:write` | Añadir Conexión de terminal |
@@ -652,6 +774,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/cron/logs` | `cron:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/cron/logs/sources` | `cron:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/cron/logs/export` | `cron:read` | Exportar registros del módulo |
+| GET | `/api/cron/logs/context` | `cron:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/cron/logs/stats` | `cron:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/cron/logs/debug` | `cron:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/cron/logs/debug` | `cron:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/cron/logs/debug` | `cron:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/cron/logs` | `cron:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/cron/tasks` | `cron:read` | Listar Tarea programada |
 | POST | `/api/cron/tasks` | `cron:write` | Añadir Tarea programada |
@@ -664,7 +791,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | POST | `/api/cron/tasks-delete` | `cron:write` | Eliminar en lote: Tarea programada |
 | PUT | `/api/cron/tasks-group` | `cron:write` | Asignar grupo a varios elementos: Tarea programada |
 | POST | `/api/cron/tasks/{key}/run` | `cron:write` | Ejecutar ahora una tarea programada |
-| POST | `/api/cron/test` | `cron:write` | Ejecuta una vez como prueba una tarea (aún sin guardar), sin registrarla en el historial ni reintentar; devuelve los valores de las variables y la solicitud y respuesta o la salida del comando |
+| POST | `/api/cron/test` | Solo sesión iniciada | Ejecuta una vez como prueba una tarea (aún sin guardar), sin registrarla en el historial ni reintentar; devuelve los valores de las variables y la solicitud y respuesta o la salida del comando |
 | POST | `/api/cron/parse` | `cron:write` | Analizar y previsualizar una expresión Cron |
 
 ## Administración de Docker
@@ -674,6 +801,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/docker/logs` | `docker:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/docker/logs/sources` | `docker:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/docker/logs/export` | `docker:read` | Exportar registros del módulo |
+| GET | `/api/docker/logs/context` | `docker:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/docker/logs/stats` | `docker:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/docker/logs/debug` | `docker:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/docker/logs/debug` | `docker:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/docker/logs/debug` | `docker:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/docker/logs` | `docker:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/docker/tasks` | `docker:read` | Listar tareas en segundo plano |
 | GET | `/api/docker/tasks/{id}` | `docker:read` | Ver el progreso y la salida de una tarea en segundo plano |
@@ -748,6 +880,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/webdav/logs` | `webdav:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/webdav/logs/sources` | `webdav:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/webdav/logs/export` | `webdav:read` | Exportar registros del módulo |
+| GET | `/api/webdav/logs/context` | `webdav:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/webdav/logs/stats` | `webdav:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/webdav/logs/debug` | `webdav:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/webdav/logs/debug` | `webdav:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/webdav/logs/debug` | `webdav:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/webdav/logs` | `webdav:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/webdav/settings` | `webdav:read` | Leer los ajustes de WebDAV |
 | GET | `/api/webdav/settings/secrets` | `webdav:write` | Ver en texto plano las contraseñas de los usuarios locales |
@@ -762,6 +899,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/ftp/logs` | `ftp:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/ftp/logs/sources` | `ftp:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/ftp/logs/export` | `ftp:read` | Exportar registros del módulo |
+| GET | `/api/ftp/logs/context` | `ftp:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/ftp/logs/stats` | `ftp:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/ftp/logs/debug` | `ftp:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/ftp/logs/debug` | `ftp:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/ftp/logs/debug` | `ftp:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/ftp/logs` | `ftp:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/ftp/settings` | `ftp:read` | Leer los ajustes de FTP |
 | GET | `/api/ftp/settings/secrets` | `ftp:write` | Ver en texto plano las contraseñas de los usuarios locales |
@@ -776,6 +918,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/smb/logs` | `smb:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/smb/logs/sources` | `smb:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/smb/logs/export` | `smb:read` | Exportar registros del módulo |
+| GET | `/api/smb/logs/context` | `smb:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/smb/logs/stats` | `smb:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/smb/logs/debug` | `smb:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/smb/logs/debug` | `smb:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/smb/logs/debug` | `smb:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/smb/logs` | `smb:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/smb/settings` | `smb:read` | Obtener la configuración de SMB |
 | GET | `/api/smb/settings/secrets` | `smb:write` | Ver en texto plano las contraseñas de los usuarios locales |
@@ -790,6 +937,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/filebrowser/logs` | `filebrowser:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/filebrowser/logs/sources` | `filebrowser:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/filebrowser/logs/export` | `filebrowser:read` | Exportar registros del módulo |
+| GET | `/api/filebrowser/logs/context` | `filebrowser:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/filebrowser/logs/stats` | `filebrowser:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/filebrowser/logs/debug` | `filebrowser:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/filebrowser/logs/debug` | `filebrowser:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/filebrowser/logs/debug` | `filebrowser:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/filebrowser/logs` | `filebrowser:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/filebrowser/instances` | `filebrowser:read` | Listar Instancia de File Browser |
 | POST | `/api/filebrowser/instances` | `filebrowser:write` | Añadir Instancia de File Browser |
@@ -820,6 +972,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/storage/logs` | `storage:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/storage/logs/sources` | `storage:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/storage/logs/export` | `storage:read` | Exportar registros del módulo |
+| GET | `/api/storage/logs/context` | `storage:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/storage/logs/stats` | `storage:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/storage/logs/debug` | `storage:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/storage/logs/debug` | `storage:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/storage/logs/debug` | `storage:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/storage/logs` | `storage:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/storage/mounts` | `storage:read` | Listar Montajes de almacenamiento |
 | POST | `/api/storage/mounts` | `storage:write` | Añadir Montajes de almacenamiento |
@@ -865,6 +1022,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/notify/logs` | `notify:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/notify/logs/sources` | `notify:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/notify/logs/export` | `notify:read` | Exportar registros del módulo |
+| GET | `/api/notify/logs/context` | `notify:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/notify/logs/stats` | `notify:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/notify/logs/debug` | `notify:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/notify/logs/debug` | `notify:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/notify/logs/debug` | `notify:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/notify/logs` | `notify:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/notify/channels` | `notify:read` | Listar Canal de notificaciones |
 | POST | `/api/notify/channels` | `notify:write` | Añadir Canal de notificaciones |
@@ -892,7 +1054,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/notify/event-types` | `notify:read` | Tipos de evento a los que se puede suscribir |
 | GET | `/api/notify/history` | `notify:read` | Registros de entrega recientes |
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | Enviar una notificación de prueba al canal |
-| POST | `/api/notify/channels/test-webhook` | `notify:write` | Envía una notificación de prueba con la configuración (aún sin guardar) de un canal webhook; devuelve los valores de las variables, la solicitud generada y la respuesta |
+| POST | `/api/notify/channels/test-webhook` | Solo sesión iniciada | Envía una notificación de prueba con la configuración (aún sin guardar) de un canal webhook; devuelve los valores de las variables, la solicitud generada y la respuesta |
 | GET | `/api/notify/pending` | `notify:read` | Notificaciones pendientes |
 | DELETE | `/api/notify/pending` | `notify:write` | Borrar notificaciones pendientes |
 
@@ -903,6 +1065,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/ntfy/logs` | `ntfy:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/ntfy/logs/sources` | `ntfy:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/ntfy/logs/export` | `ntfy:read` | Exportar registros del módulo |
+| GET | `/api/ntfy/logs/context` | `ntfy:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/ntfy/logs/stats` | `ntfy:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/ntfy/logs/debug` | `ntfy:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/ntfy/logs/debug` | `ntfy:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/ntfy/logs/debug` | `ntfy:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/ntfy/logs` | `ntfy:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/ntfy/server` | `ntfy:read` | Leer la configuración y el estado del servidor ntfy |
 | PUT | `/api/ntfy/server` | `ntfy:write` | Guardar la configuración del servidor ntfy e iniciarlo o detenerlo según corresponda |
@@ -925,6 +1092,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/perf/logs` | `perf:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/perf/logs/sources` | `perf:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/perf/logs/export` | `perf:read` | Exportar registros del módulo |
+| GET | `/api/perf/logs/context` | `perf:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/perf/logs/stats` | `perf:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/perf/logs/debug` | `perf:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/perf/logs/debug` | `perf:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/perf/logs/debug` | `perf:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/perf/logs` | `perf:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/perf/rules` | `perf:read` | Listar Reglas de alerta de rendimiento |
 | POST | `/api/perf/rules` | `perf:write` | Añadir Reglas de alerta de rendimiento |
@@ -942,6 +1114,46 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/perf/alerts` | `perf:read` | Alertas en curso (pendientes y activas) |
 | GET | `/api/perf/processes` | `perf:read` | Procesos gestionados (frpc, tailscaled, etc.) con su uso de recursos actual y de los últimos 60 segundos aproximadamente |
 
+## Monitorización de disponibilidad
+
+| Método | Ruta | Permiso requerido | Descripción |
+| --- | --- | --- | --- |
+| GET | `/api/uptime/logs` | `uptime:read` | Ver los registros de ejecución del módulo |
+| GET | `/api/uptime/logs/sources` | `uptime:read` | Listar todos los orígenes de los registros del módulo |
+| GET | `/api/uptime/logs/export` | `uptime:read` | Exportar registros del módulo |
+| GET | `/api/uptime/logs/context` | `uptime:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/uptime/logs/stats` | `uptime:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/uptime/logs/debug` | `uptime:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/uptime/logs/debug` | `uptime:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/uptime/logs/debug` | `uptime:write` | Finalizar la depuración temporal de los registros del módulo |
+| DELETE | `/api/uptime/logs` | `uptime:write` | Vaciar los registros de ejecución del módulo |
+| GET | `/api/uptime/monitors` | `uptime:read` | Listar Destinos de la monitorización de disponibilidad |
+| POST | `/api/uptime/monitors` | `uptime:write` | Añadir Destinos de la monitorización de disponibilidad |
+| POST | `/api/uptime/monitors/{key}/copy` | `uptime:write` | Duplicar Destinos de la monitorización de disponibilidad |
+| PUT | `/api/uptime/monitors/{key}` | `uptime:write` | Modificar Destinos de la monitorización de disponibilidad |
+| DELETE | `/api/uptime/monitors/{key}` | `uptime:write` | Eliminar Destinos de la monitorización de disponibilidad |
+| PUT | `/api/uptime/monitors/{key}/enable` | `uptime:write` | Activar o desactivar Destinos de la monitorización de disponibilidad |
+| PUT | `/api/uptime/monitors-order` | `uptime:write` | Reordenar Destinos de la monitorización de disponibilidad |
+| PUT | `/api/uptime/monitors-enable` | `uptime:write` | Activar o desactivar en lote: Destinos de la monitorización de disponibilidad |
+| POST | `/api/uptime/monitors-delete` | `uptime:write` | Eliminar en lote: Destinos de la monitorización de disponibilidad |
+| PUT | `/api/uptime/monitors-group` | `uptime:write` | Asignar grupo a varios elementos: Destinos de la monitorización de disponibilidad |
+| GET | `/api/uptime/windows` | `uptime:read` | Listar Ventana de mantenimiento |
+| POST | `/api/uptime/windows` | `uptime:write` | Añadir Ventana de mantenimiento |
+| POST | `/api/uptime/windows/{key}/copy` | `uptime:write` | Duplicar Ventana de mantenimiento |
+| PUT | `/api/uptime/windows/{key}` | `uptime:write` | Modificar Ventana de mantenimiento |
+| DELETE | `/api/uptime/windows/{key}` | `uptime:write` | Eliminar Ventana de mantenimiento |
+| PUT | `/api/uptime/windows/{key}/enable` | `uptime:write` | Activar o desactivar Ventana de mantenimiento |
+| PUT | `/api/uptime/windows-order` | `uptime:write` | Reordenar Ventana de mantenimiento |
+| PUT | `/api/uptime/windows-enable` | `uptime:write` | Activar o desactivar en lote: Ventana de mantenimiento |
+| POST | `/api/uptime/windows-delete` | `uptime:write` | Eliminar en lote: Ventana de mantenimiento |
+| GET | `/api/uptime/settings` | `uptime:read` | Leer la configuración de la monitorización de disponibilidad |
+| PUT | `/api/uptime/settings` | `uptime:write` | Guardar la configuración de la monitorización de disponibilidad |
+| GET | `/api/uptime/status` | `uptime:read` | Estado general de la monitorización de disponibilidad |
+| GET | `/api/uptime/monitors/{key}/samples` | `uptime:read` | Registros de muestras de la monitorización |
+| POST | `/api/uptime/monitors/{key}/check` | `uptime:write` | Comprobar ahora |
+| GET | `/api/uptime/incidents` | `uptime:read` | Registros recientes de caídas y recuperaciones |
+| POST | `/api/uptime/test` | `uptime:write` | Probar una vez con la configuración sin guardar |
+
 ## Diagnóstico de red
 
 | Método | Ruta | Permiso requerido | Descripción |
@@ -949,6 +1161,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/nettools/logs` | `nettools:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/nettools/logs/sources` | `nettools:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/nettools/logs/export` | `nettools:read` | Exportar registros del módulo |
+| GET | `/api/nettools/logs/context` | `nettools:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/nettools/logs/stats` | `nettools:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/nettools/logs/debug` | `nettools:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/nettools/logs/debug` | `nettools:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/nettools/logs/debug` | `nettools:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/nettools/logs` | `nettools:write` | Vaciar los registros de ejecución del módulo |
 | POST | `/api/nettools/run` | `nettools:write` | Ejecutar una herramienta de diagnóstico y devolver la tarea (tool: ping / traceroute / tcp / dns / speed / scan) |
 | GET | `/api/nettools/tasks` | `nettools:read` | Tareas de diagnóstico recientes |
@@ -965,6 +1182,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/backup/logs` | `backup:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/backup/logs/sources` | `backup:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/backup/logs/export` | `backup:read` | Exportar registros del módulo |
+| GET | `/api/backup/logs/context` | `backup:read` | Ver el contexto de un registro de módulo |
+| GET | `/api/backup/logs/stats` | `backup:read` | Resumen de anomalías en los logs del módulo |
+| GET | `/api/backup/logs/debug` | `backup:read` | Ver el estado de la depuración temporal de los registros del módulo |
+| POST | `/api/backup/logs/debug` | `backup:write` | Activar temporalmente el nivel de depuración de los registros del módulo |
+| DELETE | `/api/backup/logs/debug` | `backup:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/backup/logs` | `backup:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/backup/targets` | `backup:read` | Listar Destino de copia de seguridad |
 | POST | `/api/backup/targets` | `backup:write` | Añadir Destino de copia de seguridad |
@@ -985,6 +1207,22 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/backup/local` | Solo sesión iniciada | Lista de archivos de copia de seguridad locales |
 | GET | `/api/backup/local/{name}` | Solo sesión iniciada | Descargar un archivo de copia de seguridad local |
 
+## Credenciales de proveedores DNS
+
+| Método | Ruta | Permiso requerido | Descripción |
+| --- | --- | --- | --- |
+| GET | `/api/dnscreds/credentials` | `dnscreds:read` | Listar credenciales de proveedores DNS |
+| POST | `/api/dnscreds/credentials` | `dnscreds:write` | Añadir Credenciales de proveedores DNS |
+| POST | `/api/dnscreds/credentials/{key}/copy` | `dnscreds:write` | Duplicar Credenciales de proveedores DNS |
+| PUT | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | Modificar una credencial de proveedor DNS |
+| DELETE | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | Eliminar una credencial de proveedor DNS |
+| PUT | `/api/dnscreds/credentials/{key}/enable` | `dnscreds:write` | Activar o desactivar Credenciales de proveedores DNS |
+| PUT | `/api/dnscreds/credentials-order` | `dnscreds:write` | Reordenar Credenciales de proveedores DNS |
+| PUT | `/api/dnscreds/credentials-enable` | `dnscreds:write` | Activar o desactivar en lote: Credenciales de proveedores DNS |
+| POST | `/api/dnscreds/credentials-delete` | `dnscreds:write` | Eliminar en lote: Credenciales de proveedores DNS |
+| GET | `/api/dnscreds/credentials/{key}/secrets` | `dnscreds:write` | Ver secretos en texto plano |
+| GET | `/api/dnscreds/providers` | `dnscreds:read` | Listar proveedores DNS |
+
 ## Usuarios compartidos de los servicios de archivos
 
 | Método | Ruta | Permiso requerido | Descripción |
@@ -997,6 +1235,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 
 | Método | Ruta | Permiso requerido | Descripción |
 | --- | --- | --- | --- |
+| GET | `/api/health` | Sin inicio de sesión | Comprobación de salud |
 | GET | `/api/session` | Cualquier token válido | Ver la identidad autenticada actual |
 | GET | `/api/status` | `status:read` | Ver el estado del sistema y de cada módulo |
 | PUT | `/api/system/server-name` | Solo sesión iniciada | Establecer el nombre del servidor |
@@ -1005,6 +1244,22 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/logs` | `logs:read` | Ver los registros del sistema |
 | GET | `/api/logs/sources` | `logs:read` | Listar todos los orígenes de los registros del sistema |
 | GET | `/api/logs/export` | `logs:read` | Exportar registros del sistema |
+| GET | `/api/logs/context` | `logs:read` | Ver el contexto de un registro del sistema |
+| GET | `/api/logs/multi` | `logs:read` | Consultar registros de ejecución entre módulos |
+| GET | `/api/logs/multi/export` | `logs:read` | Exportar registros de ejecución de varios módulos |
+| GET | `/api/logs/stats` | `logs:read` | Resumen de anomalías en los logs del sistema |
+| GET | `/api/logs/storage` | `logs:read` | Ver el estado de almacenamiento de los registros de ejecución |
+| GET | `/api/logs/debug` | `logs:read` | Ver el estado de la depuración temporal de los registros del sistema |
+| POST | `/api/logs/debug` | `logs:write` | Activar temporalmente el nivel de depuración de los registros del sistema |
+| DELETE | `/api/logs/debug` | `logs:write` | Finalizar la depuración temporal de los registros del sistema |
+| POST | `/api/logs/redact` | `logs:read` | Ocultar datos sensibles de fragmentos de registro |
+| GET | `/api/logs/timeline` | `logs:read` | Consultar la línea de tiempo de incidencias |
+| GET | `/api/logs/timeline/objects` | `logs:read` | Listar los objetos que se pueden elegir en la línea de tiempo de incidencias |
+| GET | `/api/instances` | `instances:read` | Leer los favoritos de instancias |
+| PUT | `/api/instances` | `instances:write` | Guardar los favoritos de instancias |
+| GET | `/api/instances/status` | `instances:read` | Resumir el estado de las instancias vinculadas |
+| PUT | `/api/instances/{key}/binding` | Solo sesión iniciada | Vincular una instancia con un token de solo lectura |
+| DELETE | `/api/instances/{key}/binding` | Solo sesión iniciada | Desvincular una instancia |
 | GET | `/api/system/settings` | Solo sesión iniciada | Leer los ajustes globales |
 | PUT | `/api/system/settings` | Solo sesión iniciada | Guardar los ajustes globales |
 | GET | `/api/system/settings/secrets` | Solo sesión iniciada | Ver en texto plano los Client Secret del inicio de sesión de terceros |
@@ -1024,8 +1279,10 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/metrics` | `metrics:read` | Métricas globales de Prometheus |
 | GET | `/api/history` | Solo sesión iniciada | Listar las versiones del historial de configuración |
 | GET | `/api/history/{name}/{id}/diff` | Solo sesión iniciada | Comparar una versión del historial con la configuración actual |
+| GET | `/api/history/{name}/{id}/changes` | Solo sesión iniciada | Cambios a nivel de objeto al revertir a una versión histórica |
 | POST | `/api/history/{name}/{id}/restore` | Solo sesión iniciada | Revertir una configuración a una versión del historial |
 | POST | `/api/system/restore` | Solo sesión iniciada | Restaurar la configuración desde una copia de seguridad |
+| POST | `/api/system/restore/check` | Solo sesión iniciada | Comprobación previa de la restauración |
 | POST | `/api/system/restart` | Solo sesión iniciada | Reiniciar Gately |
 | GET | `/api/system/confirm` | Solo sesión iniciada | Ver el cambio de configuración pendiente |
 | GET | `/api/system/confirm/connect` | Solo sesión iniciada | Confirmar el cambio de configuración |
@@ -1035,8 +1292,10 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | POST | `/api/system/changeset/apply` | Solo sesión iniciada | Aplicar los cambios por lotes |
 | POST | `/api/system/changeset/discard` | Solo sesión iniciada | Descartar los cambios por lotes |
 | GET | `/api/system/access-path` | Solo sesión iniciada | Ver el camino de acceso actual |
+| GET | `/api/system/refs/{kind}/{key}` | Solo sesión iniciada | Ver las referencias y el impacto de cambio de un objeto |
 | POST | `/api/system/access-path/check` | Solo sesión iniciada | Comprobar si un cambio afecta al camino de acceso actual |
 | POST | `/api/system/selfcheck` | Solo sesión iniciada | Autodiagnóstico de red y configuración |
+| PUT | `/api/system/selfcheck/ignore` | Solo sesión iniciada | Ignorar o restaurar un elemento del autodiagnóstico |
 | GET | `/api/system/public-ip` | `status:read` | Ver direcciones IP públicas |
 | POST | `/api/system/public-ip` | Solo sesión iniciada | Consultar direcciones IP públicas |
 | GET | `/api/system/onboarding` | Solo sesión iniciada | Estado de la guía del primer inicio |
@@ -1092,6 +1351,12 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | POST | `/api/account/totp/disable` | Solo sesión iniciada | Desactivar la verificación en dos pasos |
 
 ## Estructuras de datos
+
+### app.healthResp
+
+| Campo | Tipo |
+| --- | --- |
+| `status` | string |
 
 ### backup.LocalFile
 
@@ -1240,6 +1505,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `group` | string |
 | `key` | string |
 | `line` | string |
+| `proxied` | boolean |
 | `remark` | string |
 | `sub` | string |
 | `ttl` | integer |
@@ -1261,6 +1527,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 
 | Campo | Tipo |
 | --- | --- |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `enable` | boolean |
 | `forceInterval` | integer |
@@ -1296,6 +1563,17 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `records` | Lista de string |
 | `task` | `ddns.Task` |
 
+### dnscreds.Credential
+
+| Campo | Tipo |
+| --- | --- |
+| `credentials` | `dnsprovider.Credentials` |
+| `enable` | boolean |
+| `key` | string |
+| `name` | string |
+| `provider` | string |
+| `remark` | string |
+
 ### dnsprovider.Credentials
 
 | Campo | Tipo |
@@ -1303,6 +1581,40 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `extra` | Mapa de string |
 | `id` | string |
 | `secret` | string |
+
+### dnsprovider.Field
+
+| Campo | Tipo |
+| --- | --- |
+| `key` | string |
+| `label` | string |
+| `multiline` | boolean |
+| `options` | Lista de `dnsprovider.Option` |
+| `placeholder` | string |
+| `required` | boolean |
+
+### dnsprovider.Meta
+
+| Campo | Tipo |
+| --- | --- |
+| `docUrl` | string |
+| `extra` | Lista de `dnsprovider.Field` |
+| `idLabel` | string |
+| `name` | string |
+| `secretLabel` | string |
+| `supportsAcme` | boolean |
+| `supportsDelete` | boolean |
+| `supportsLine` | boolean |
+| `supportsProxied` | boolean |
+| `supportsRemark` | boolean |
+| `title` | string |
+
+### dnsprovider.Option
+
+| Campo | Tipo |
+| --- | --- |
+| `label` | string |
+| `value` | string |
 
 ### easytier.Instance
 
@@ -1723,6 +2035,15 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `size` | integer |
 | `type` | string |
 
+### guard.AllowHostStatus
+
+| Campo | Tipo |
+| --- | --- |
+| `addresses` | Lista de string |
+| `error` | string |
+| `host` | string |
+| `updatedAt` | Hora (RFC 3339) |
+
 ### guard.BanView
 
 | Campo | Tipo |
@@ -1809,6 +2130,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 
 | Campo | Tipo |
 | --- | --- |
+| `allowHosts` | Lista de `guard.AllowHostStatus` |
 | `bans` | integer |
 | `firewall` | `guard.FirewallStatus` |
 | `platform` | `guard.Platform` |
@@ -1866,11 +2188,22 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `sample` | boolean |
 | `value` | string |
 
+### ipsource.DHCPv6Device
+
+| Campo | Tipo |
+| --- | --- |
+| `address` | string |
+| `addrs` | Lista de string |
+| `duid` | string |
+| `hostname` | string |
+| `interface` | string |
+
 ### ipsource.Source
 
 | Campo | Tipo |
 | --- | --- |
 | `command` | string |
+| `duid` | string |
 | `enable` | boolean |
 | `interface` | string |
 | `regex` | string |
@@ -2157,6 +2490,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `error` | string |
 | `ok` | boolean |
 | `queued` | boolean |
+| `rid` | string |
 | `rule` | string |
 | `time` | Hora (RFC 3339) |
 | `title` | string |
@@ -2439,12 +2773,62 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `timedOut` | boolean |
 | `truncated` | boolean |
 
+### sitediag.Check
+
+| Campo | Tipo |
+| --- | --- |
+| `at` | Hora (RFC 3339) |
+| `durationMs` | integer |
+| `evidence` | Lista de `sitediag.Evidence` |
+| `id` | string |
+| `links` | Lista de `sitediag.Link` |
+| `status` | string |
+
+### sitediag.Evidence
+
+| Campo | Tipo |
+| --- | --- |
+| `code` | string |
+| `params` | Mapa de string |
+| `status` | string |
+
+### sitediag.External
+
+| Campo | Tipo |
+| --- | --- |
+| `configured` | boolean |
+| `evidence` | Lista de `sitediag.Evidence` |
+
+### sitediag.Link
+
+| Campo | Tipo |
+| --- | --- |
+| `kind` | string |
+| `query` | string |
+
+### sitediag.Report
+
+| Campo | Tipo |
+| --- | --- |
+| `checks` | Lista de `sitediag.Check` |
+| `domain` | string |
+| `domains` | Lista de string |
+| `external` | `sitediag.External` |
+| `finishedAt` | Hora (RFC 3339) |
+| `listener` | string |
+| `site` | string |
+| `startedAt` | Hora (RFC 3339) |
+| `status` | string |
+| `trust` | Lista de string |
+| `vantage` | string |
+
 ### ssl.ACMEConfig
 
 | Campo | Tipo |
 | --- | --- |
 | `ca` | string |
 | `challenge` | string |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `directoryUrl` | string |
 | `disableAuthoritativeCheck` | boolean |
@@ -2487,6 +2871,13 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `updatedAt` | Hora (RFC 3339) |
 | `urlHeaders` | string |
 | `urlProxy` | string |
+
+### ssl.CertMatch
+
+| Campo | Tipo |
+| --- | --- |
+| `key` | string |
+| `name` | string |
 
 ### ssl.Deploy
 
@@ -2687,6 +3078,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `name` | string |
 | `port` | integer |
 | `remark` | string |
+| `serves` | Lista de `tailscale.ServeRule` |
 | `socket` | string |
 | `socks5` | string |
 | `stateDir` | string |
@@ -2710,6 +3102,57 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `routes` | Lista de string |
 | `rxBytes` | integer |
 | `txBytes` | integer |
+
+### tailscale.ServeApplied
+
+| Campo | Tipo |
+| --- | --- |
+| `funnel` | boolean |
+| `host` | string |
+| `path` | string |
+| `port` | integer |
+| `proto` | string |
+| `target` | string |
+
+### tailscale.ServeRule
+
+| Campo | Tipo |
+| --- | --- |
+| `enable` | boolean |
+| `funnel` | boolean |
+| `id` | string |
+| `path` | string |
+| `port` | integer |
+| `proto` | string |
+| `remark` | string |
+| `target` | string |
+
+### tailscale.ServeRuleView
+
+| Campo | Tipo |
+| --- | --- |
+| `active` | boolean |
+| `enable` | boolean |
+| `error` | string |
+| `funnel` | boolean |
+| `id` | string |
+| `path` | string |
+| `port` | integer |
+| `proto` | string |
+| `remark` | string |
+| `target` | string |
+| `url` | string |
+
+### tailscale.ServeView
+
+| Campo | Tipo |
+| --- | --- |
+| `applied` | Lista de `tailscale.ServeApplied` |
+| `busy` | boolean |
+| `dnsName` | string |
+| `error` | string |
+| `rules` | Lista de `tailscale.ServeRuleView` |
+| `running` | boolean |
 
 ### tailscale.Settings
 
@@ -2757,6 +3200,106 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `name` | string |
 | `proxy` | string |
 | `type` | string |
+
+### uptime.Incident
+
+| Campo | Tipo |
+| --- | --- |
+| `afterMaintenance` | boolean |
+| `monitor` | string |
+| `name` | string |
+| `notified` | boolean |
+| `reason` | string |
+| `state` | string |
+| `suppressed` | boolean |
+| `time` | Hora (RFC 3339) |
+
+### uptime.Monitor
+
+| Campo | Tipo |
+| --- | --- |
+| `enable` | boolean |
+| `expectStatus` | string |
+| `group` | string |
+| `ignoreTLS` | boolean |
+| `interval` | integer |
+| `key` | string |
+| `keyword` | string |
+| `method` | string |
+| `name` | string |
+| `notify` | boolean |
+| `remark` | string |
+| `retries` | integer |
+| `target` | string |
+| `timeout` | integer |
+| `type` | string |
+
+### uptime.Result
+
+| Campo | Tipo |
+| --- | --- |
+| `code` | integer |
+| `err` | string |
+| `ms` | integer |
+| `ok` | boolean |
+
+### uptime.Sample
+
+| Campo | Tipo |
+| --- | --- |
+| `code` | integer |
+| `err` | string |
+| `k` | string |
+| `m` | boolean |
+| `ms` | integer |
+| `ok` | boolean |
+| `t` | Hora (RFC 3339) |
+
+### uptime.SamplesResp
+
+| Campo | Tipo |
+| --- | --- |
+| `samples` | Lista de `uptime.Sample` |
+| `truncated` | boolean |
+
+### uptime.Settings
+
+| Campo | Tipo |
+| --- | --- |
+| `concurrency` | integer |
+| `enable` | boolean |
+| `maxStorageMB` | integer |
+| `retentionDays` | integer |
+
+### uptime.StatusSummary
+
+| Campo | Tipo |
+| --- | --- |
+| `activeWindows` | Lista de string |
+| `down` | integer |
+| `enable` | boolean |
+| `offset` | string |
+| `paused` | integer |
+| `running` | boolean |
+| `storageBytes` | integer |
+| `timezone` | string |
+| `total` | integer |
+| `up` | integer |
+
+### uptime.Window
+
+| Campo | Tipo |
+| --- | --- |
+| `days` | Lista de integer |
+| `duration` | integer |
+| `enable` | boolean |
+| `end` | string |
+| `key` | string |
+| `kind` | string |
+| `monitors` | Lista de string |
+| `name` | string |
+| `remark` | string |
+| `start` | string |
 
 ### waf.Instance
 
@@ -2908,6 +3451,27 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `enabled` | boolean |
 | `entries` | integer |
 | `maxBytes` | integer |
+
+### webservice.CertImpact
+
+| Campo | Tipo |
+| --- | --- |
+| `cert` | string |
+| `revision` | string |
+| `sites` | Lista de `webservice.CertImpactSite` |
+
+### webservice.CertImpactSite
+
+| Campo | Tipo |
+| --- | --- |
+| `alternative` | `ssl.CertMatch` |
+| `default` | boolean |
+| `domain` | string |
+| `enabled` | boolean |
+| `listener` | string |
+| `listenerName` | string |
+| `site` | string |
+| `siteName` | string |
 
 ### webservice.ClientTimeouts
 
@@ -3097,6 +3661,8 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `accessPort` | integer |
 | `accessScheme` | string |
 | `autoFirewall` | boolean |
+| `countries` | Lista de string |
+| `countryMode` | string |
 | `default` | `webservice.Site` |
 | `ech` | `webservice.ECHSettings` |
 | `enable` | boolean |
@@ -3122,6 +3688,8 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `accessPort` | integer |
 | `accessScheme` | string |
 | `autoFirewall` | boolean |
+| `countries` | Lista de string |
+| `countryMode` | string |
 | `default` | `webservice.Site` |
 | `ech` | `webservice.ECHSettings` |
 | `enable` | boolean |
@@ -3150,6 +3718,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 
 | Campo | Tipo |
 | --- | --- |
+| `deny` | string |
 | `prefix` | string |
 | `requestHeaders` | Lista de string |
 | `stripPrefix` | boolean |
@@ -3438,6 +4007,59 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `redirect` | boolean |
 | `to` | string |
 
+### webservice.RouteMatchListener
+
+| Campo | Tipo |
+| --- | --- |
+| `cert` | `webservice.SiteCert` |
+| `entry` | string |
+| `error` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `location` | string |
+| `outcome` | string |
+| `port` | integer |
+| `redirectTo` | string |
+| `rule` | string |
+| `running` | boolean |
+| `site` | `webservice.RouteMatchSite` |
+| `status` | integer |
+| `steps` | Lista de `webservice.RouteMatchStep` |
+
+### webservice.RouteMatchResult
+
+| Campo | Tipo |
+| --- | --- |
+| `candidates` | Lista de `webservice.RouteMatchListener` |
+| `clientIp` | string |
+| `host` | string |
+| `method` | string |
+| `path` | string |
+| `port` | integer |
+| `revision` | string |
+| `scheme` | string |
+| `url` | string |
+
+### webservice.RouteMatchSite
+
+| Campo | Tipo |
+| --- | --- |
+| `default` | boolean |
+| `domain` | string |
+| `key` | string |
+| `matchKind` | string |
+| `name` | string |
+| `type` | string |
+
+### webservice.RouteMatchStep
+
+| Campo | Tipo |
+| --- | --- |
+| `code` | string |
+| `params` | Mapa de string |
+| `runtime` | boolean |
+| `verdict` | string |
+
 ### webservice.Settings
 
 | Campo | Tipo |
@@ -3447,6 +4069,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `authUsers` | Lista de `webservice.AuthUser` |
 | `autoBanSeconds` | integer |
 | `enable` | boolean |
+| `lanCidrs` | Lista de string |
 | `oauthCallbackBase` | string |
 | `oauthProviders` | Lista de `thirdauth.Provider` |
 | `oidc` | `webservice.OIDCSettings` |
@@ -3551,6 +4174,13 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `waf` | string |
 | `webAuth` | boolean |
 
+### webservice.SiteBatchCountry
+
+| Campo | Tipo |
+| --- | --- |
+| `countries` | Lista de string |
+| `mode` | string |
+
 ### webservice.SiteBatchOptions
 
 | Campo | Tipo |
@@ -3558,6 +4188,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `accessLog` | boolean |
 | `compress` | boolean |
 | `cors` | boolean |
+| `country` | `webservice.SiteBatchCountry` |
 | `denyClose` | boolean |
 | `errorPage` | `webservice.ErrorPageStyle` |
 | `forwardedHeaders` | boolean |
@@ -3634,6 +4265,17 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `topCountries` | Lista de `webservice.TopItem` |
 | `topIps` | Lista de `webservice.TopItem` |
 | `upstreams` | Lista de `webservice.UpstreamStatus` |
+
+### webservice.SiteTemplateView
+
+| Campo | Tipo |
+| --- | --- |
+| `key` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `name` | string |
+| `omitted` | Lista de string |
+| `site` | Mapa de Cualquiera |
 
 ### webservice.SunPanelIconStats
 
@@ -3885,6 +4527,15 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `banKey` | string |
 | `closed` | integer |
 
+### webservice.diagnoseRequest
+
+| Campo | Tipo |
+| --- | --- |
+| `domain` | string |
+| `listener` | string |
+| `publicIps` | Lista de string |
+| `site` | string |
+
 ### webservice.geoipDownload
 
 | Campo | Tipo |
@@ -3985,6 +4636,86 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `timeout` | integer |
 | `username` | string |
 
+### wireguard.Instance
+
+| Campo | Tipo |
+| --- | --- |
+| `addresses` | string |
+| `autoFirewall` | boolean |
+| `driver` | string |
+| `enable` | boolean |
+| `forward` | boolean |
+| `group` | string |
+| `ifName` | string |
+| `key` | string |
+| `listenPort` | integer |
+| `masquerade` | boolean |
+| `mtu` | integer |
+| `name` | string |
+| `peers` | Lista de `wireguard.Peer` |
+| `privateKey` | string |
+| `publicEndpoint` | string |
+| `remark` | string |
+
+### wireguard.KeyPair
+
+| Campo | Tipo |
+| --- | --- |
+| `privateKey` | string |
+| `publicKey` | string |
+
+### wireguard.Peer
+
+| Campo | Tipo |
+| --- | --- |
+| `allowedIPs` | string |
+| `clientAllowedIPs` | string |
+| `clientDNS` | string |
+| `enable` | boolean |
+| `endpoint` | string |
+| `keepalive` | integer |
+| `name` | string |
+| `presharedKey` | string |
+| `privateKey` | string |
+| `publicKey` | string |
+| `remark` | string |
+
+### wireguard.PeerConfigView
+
+| Campo | Tipo |
+| --- | --- |
+| `config` | string |
+| `name` | string |
+
+### wireguard.PeerStatus
+
+| Campo | Tipo |
+| --- | --- |
+| `endpoint` | string |
+| `lastHandshake` | Hora (RFC 3339) |
+| `name` | string |
+| `online` | boolean |
+| `publicKey` | string |
+| `rx` | integer |
+| `tx` | integer |
+
+### wireguard.StatusView
+
+| Campo | Tipo |
+| --- | --- |
+| `enable` | boolean |
+| `error` | string |
+| `iface` | string |
+| `key` | string |
+| `kind` | string |
+| `listenPort` | integer |
+| `name` | string |
+| `notes` | Lista de string |
+| `online` | integer |
+| `peers` | Lista de `wireguard.PeerStatus` |
+| `publicKey` | string |
+| `status` | string |
+
 ### wol.AgentInfo
 
 | Campo | Tipo |
@@ -4021,6 +4752,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `bemfaTopic` | string |
 | `broadcastIps` | Lista de string |
 | `checkAddr` | string |
+| `checkMode` | string |
 | `enable` | boolean |
 | `group` | string |
 | `key` | string |

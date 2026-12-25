@@ -1,6 +1,6 @@
 # 通知中心
 
-通知中心訂閱 Gately 內部的事件匯流排，依規則把 DDNS 變動、憑證到期、WAF 攔截、程序異常等事件推送到 Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、Server酱、PushPlus、企業微信（WeCom）、釘釘（DingTalk）、飛書（Feishu）和電子郵件。管理介面位於側邊欄「系統」分組 → 「通知中心」。
+通知中心訂閱 Gately 內部的事件匯流排，依規則把 DDNS 變動、憑證到期、WAF 攔截、程序異常等事件推送到 Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、Server酱、PushPlus、WPush、企業微信（WeCom）、釘釘（DingTalk）、飛書（Feishu）和電子郵件。管理介面位於側邊欄「系統」分組 → 「通知中心」。
 
 ## 運作方式
 
@@ -50,6 +50,7 @@
 | Slack | Webhook 網址 | 無 |
 | Server酱 | SendKey | 無 |
 | PushPlus | Token | 無 |
+| WPush | API Key | 接收管道（留空為 wechat，可多選 app、釘釘、飛書等） |
 
 網址類欄位需要以 `http://` 或 `https://` 開頭的完整網址。
 
@@ -154,6 +155,14 @@
 WAF 攔截和上游狀態變動可能頻繁發生，建議為這類規則設定 300 秒以上的靜默時間。
 :::
 
+### 刪除或停用管道前的引用提示
+
+刪除或停用管道前，確認框列出使用它的規則：規則還有其他啟用的管道時只是少了這一個；這是規則唯一啟用的管道時，命中該規則的事件將不再發出通知。停用時只有存在引用才會彈出確認框。確認時會再核對一次，期間設定有變化則更新列表並要求再次確認。介面為 `GET /api/system/refs/channel/<管道 key>`。
+
+### 刪除或停用規則前的影響提示
+
+刪除或停用規則前，確認框列出之後不再有任何規則推送的事件：依各類事件的典型等級，找出這條規則會推送、而其餘啟用且有啟用管道的規則都不會推送的事件。停用時只有存在這類事件才會彈出確認框；規則本身已停用或沒有啟用的管道時，它現在就不推送，不會列出事件。介面為 `GET /api/system/refs/notifyRule/<規則 key>`。
+
 ## 規則範本
 
 新增規則時可以點擊範本預先填入事件、等級與靜默時間，再選擇管道儲存：
@@ -213,4 +222,4 @@ WAF 攔截和上游狀態變動可能頻繁發生，建議為這類規則設定 
 
 對應介面為 `POST /api/notify/channels/{key}/test`，可透過 [API 權杖](/zh-TW/docs/reference/api) 的 `notify:write` 權限呼叫。
 
-Webhook 渠道的編輯框裡另有「傳送測試」：用目前填寫的內容（不必先儲存）傳送一則測試通知，結果視窗列出 `{title}` 等變數本次的取值、實際送出的請求與回應，並提示範本中不存在的變數名稱；這種測試不寫入「最近投遞」。對應介面為 `POST /api/notify/channels/test-webhook`。
+Webhook 渠道的編輯框裡另有「傳送測試」：用目前填寫的內容（不必先儲存）傳送一則測試通知，結果視窗列出 `{title}` 等變數本次的取值、實際送出的請求與回應，並提示範本中不存在的變數名稱；這種測試不寫入「最近投遞」。對應介面為 `POST /api/notify/channels/test-webhook`（僅登入工作階段可用，API 權杖回傳 403）。

@@ -60,7 +60,9 @@
     "maxFailures": "Máx. de fallos consecutivos",
     "maxFailuresHelp": "Bloquea un origen tras esta cantidad de contraseñas incorrectas consecutivas; 0 usa el valor por defecto",
     "lockMinutes": "Duración del bloqueo",
-    "lockMinutesHelp": "Minutos; 0 usa el valor por defecto"
+    "lockMinutesHelp": "Minutos; 0 usa el valor por defecto",
+    "totpTrustDays": "Validez de la verificación en dos pasos",
+    "totpTrustDaysHelp": "Días; 0 pide un código en cada inicio de sesión. Si eliges confiar en el dispositivo al iniciar sesión, no se pedirá el código durante este periodo al entrar con contraseña. Se volverá a pedir tras cambiar la contraseña, configurar de nuevo la autenticación de dos factores o cerrar sesión en todos los dispositivos."
   },
   "thirdLogin": {
     "title": "Inicio de sesión de terceros",
@@ -331,5 +333,9 @@
     "setSuccess": "Storage password protection updated",
     "unlockSuccess": "Storage password unlocked",
     "obfuscatedOnly": "Obfuscated only"
+  },
+  "anchors": {
+    "label": "Secciones de esta página",
+    "dirty": "Cambios sin guardar"
   }
 }

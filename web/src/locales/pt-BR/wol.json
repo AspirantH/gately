@@ -17,6 +17,8 @@
   "repeat": "Número de repetições",
   "checkPlaceholder": "Opcional, ex.: 192.168.1.10:3389",
   "checkHelp": "Abre periodicamente uma conexão TCP com este endereço para verificar se o dispositivo está online",
+  "checkPlaceholderIcmp": "Opcional, ex.: 192.168.1.10 (somente o host, sem porta)",
+  "checkHelpIcmp": "Envia periodicamente um ping ICMP para este host para verificar se o dispositivo está online. Dentro de um contêiner é necessária a capacidade NET_RAW ou net.ipv4.ping_group_range; caso contrário, sempre aparecerá como offline",
   "noCheck": "Nenhuma verificação configurada",
   "online": "Online",
   "offline": "Offline",
@@ -112,5 +114,11 @@
   "httpBody": "Corpo",
   "httpBodyPlaceholder": "Opcional, ex.: {'{'}\"entity_id\": \"button.pc_shutdown\"{'}'}",
   "httpInsecure": "Não verificar o certificado",
-  "httpInsecureHelp": "Ative se o destino usar certificado autoassinado; apenas dispositivos da rede local"
+  "httpInsecureHelp": "Ative se o destino usar certificado autoassinado; apenas dispositivos da rede local",
+  "sectionPower": "Desligamento remoto",
+  "nameRequired": "Informe o nome do dispositivo",
+  "macRequired": "Informe pelo menos um endereço MAC",
+  "connRequired": "Escolha a conexão SSH usada para desligar",
+  "commandRequired": "Informe o comando de desligamento",
+  "httpURLRequired": "Informe a URL da requisição de desligamento"
 }

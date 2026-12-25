@@ -161,7 +161,12 @@
     "tlsKindsHelp": "Cochez les types d'échec à compter, au moins un. Les préconnexions du navigateur et les changements de réseau mobile provoquent aussi des « coupures en plein handshake » : prévoyez un nombre généreux.",
     "withinTls": "échecs de handshake en",
     "testReasons": "Motifs d'échec",
-    "testReasonsPlaceholder": "Un motif d'échec de handshake par ligne, par ex. EOF ou tls: first record does not look like a TLS handshake ; seul le type est testé"
+    "testReasonsPlaceholder": "Un motif d'échec de handshake par ligne, par ex. EOF ou tls: first record does not look like a TLS handshake ; seul le type est testé",
+    "sectionMatch": "Correspondance",
+    "sectionBan": "Conditions de bannissement",
+    "nameRequired": "Saisissez un nom",
+    "targetRequired": "Renseignez : {field}",
+    "filterRequired": "Saisissez au moins une règle de filtre"
   },
   "trap": {
     "title": "Ports pièges",
@@ -198,7 +203,10 @@
     "ignorePrivate": "Ignorer les adresses du LAN",
     "ignorePrivateHelp": "Les adresses de bouclage, privées, 100.64.0.0/10 (NAT d'opérateur et Tailscale), lien-local et les réseaux IPv6 /64 des interfaces de cet hôte ne sont jamais bannies automatiquement, et les ports pièges et la détection de scan les ignorent.",
     "ignoreList": "Adresses autorisées",
-    "ignoreListHelp": "Une IP ou un réseau CIDR par ligne. Jamais bannies automatiquement ; les bannissements manuels ignorent la liste blanche."
+    "ignoreListHelp": "Une IP, un réseau CIDR ou un nom de domaine par ligne. Jamais bannis automatiquement. Si votre IP publique change, indiquez un domaine DDNS : il est résolu chaque minute, l'adresse actuelle est autorisée et tout bannissement automatique la visant est levé. Les bannissements manuels ignorent la liste blanche.",
+    "hostPending": "Résolution…",
+    "hostFailed": "Échec de la résolution",
+    "hostKept": "Échec de la résolution, adresses précédentes conservées"
   },
   "presets": {
     "sshd": {

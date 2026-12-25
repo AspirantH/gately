@@ -2,7 +2,7 @@
 
 Gately 的每項能力都是獨立模組，可單獨啟停、單獨設定，設定各自儲存為一個純文字 JSON 檔案。
 
-在「設定 → 功能模組」中可以關閉整個模組：關閉的模組只載入設定，不啟動服務、不提供管理介面（介面回傳 403），並從介面中隱藏；既有設定會保留，重新開啟後恢復。被其他模組依賴的模組不能關閉，修改後重新啟動生效。
+在「設定 → 功能模組」中可以關閉整個模組：關閉的模組只載入設定，不啟動服務、不提供管理介面（介面回傳 403），並從介面中隱藏；既有設定會保留，重新開啟後恢復。被其他模組依賴的模組不能關閉，修改後重新啟動生效。儲存時如果有新關閉的模組，會先列出這些模組並要求確認。
 
 ## 自訂建置 {#custom-build}
 
@@ -23,10 +23,12 @@ Gately 的每項能力都是獨立模組，可單獨啟停、單獨設定，設�
 | 入侵防護 | 日誌規則（類 fail2ban）、誘餌連接埠、連接埠掃描偵測，封鎖同步到 nftables | [查看](/zh-TW/docs/modules/guard) |
 | 連接埠敲門 | 相容 fwknop 的單封包敲門（SPA），防火牆攔截 SSH 等連接埠，連接埠轉發、協定分流、STUN 依敲門放行 | [查看](/zh-TW/docs/modules/knock) |
 | Tailscale / NetBird / EasyTier / frp / cloudflared | 託管官方執行檔的組網與內網穿透 | [查看](/zh-TW/docs/modules/tunnels) |
+| WireGuard | 內建 WireGuard 網卡，作為伺服器或用戶端連接伺服器、路由器與多地內網 | [查看](/zh-TW/docs/modules/tunnels#wireguard) |
 | Docker 管理 | 容器建立與編輯、日誌與終端機、Compose、映像檔更新與升級、網路與磁碟區 | [查看](/zh-TW/docs/modules/docker) |
 | Web 終端機 | SSH、Telnet、本機 Shell、SFTP 檔案管理、持久工作階段 | [查看](/zh-TW/docs/modules/terminal) |
 | 網路診斷 | Ping、路由追蹤、連接埠探測、DNS 查詢、測速、區域網路掃描 | [查看](/zh-TW/docs/modules/nettools) |
 | 通知中心 | 多管道事件推送與規則 | [查看](/zh-TW/docs/modules/notify) |
 | 效能監控 | 主機、程序與站台的效能趨勢（含首位元組延遲），門檻加持續時長告警 | [查看](/zh-TW/docs/modules/perf) |
+| 可用性監控 | HTTP、TCP、ICMP 可用性檢查，連續失敗判定故障，維護窗口與恢復通知 | [查看](/zh-TW/docs/modules/uptime) |
 | 設定備份 | 加密備份、保留策略、排程備份與還原 | [查看](/zh-TW/docs/modules/backup) |
 | 檔案與維運工具 | WebDAV、FTP、SMB、File Browser、儲存掛載、網路喚醒、排程工作 | [查看](/zh-TW/docs/modules/tools) |

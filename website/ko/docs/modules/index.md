@@ -2,7 +2,7 @@
 
 Gately의 각 기능은 독립된 모듈이며 따로 켜고 끄고 설정할 수 있습니다. 설정은 각각 일반 JSON 파일 하나로 저장됩니다.
 
-「설정 → 기능 모듈」에서 모듈 전체를 끌 수 있습니다. 비활성화된 모듈은 설정을 계속 불러오지만 서비스를 시작하지 않고 관리 API도 제공하지 않으며(해당 엔드포인트는 403 반환) UI에서도 숨겨집니다. 설정은 보존되어 다시 켜면 그대로 돌아옵니다. 다른 모듈이 의존하는 모듈은 끌 수 없으며, 변경 사항은 재시작한 뒤 적용됩니다.
+「설정 → 기능 모듈」에서 모듈 전체를 끌 수 있습니다. 비활성화된 모듈은 설정을 계속 불러오지만 서비스를 시작하지 않고 관리 API도 제공하지 않으며(해당 엔드포인트는 403 반환) UI에서도 숨겨집니다. 설정은 보존되어 다시 켜면 그대로 돌아옵니다. 다른 모듈이 의존하는 모듈은 끌 수 없으며, 변경 사항은 재시작한 뒤 적용됩니다. 저장할 때 새로 끄는 모듈이 있으면 해당 모듈을 먼저 나열하고 확인을 요청합니다.
 
 ## 사용자 지정 빌드 {#custom-build}
 
@@ -23,10 +23,12 @@ Gately의 각 기능은 독립된 모듈이며 따로 켜고 끄고 설정할 �
 | 침입 방지 | 로그 규칙(fail2ban 방식), 미끼 포트, 포트 스캔 탐지, 차단을 nftables에 동기화 | [보기](/ko/docs/modules/guard) |
 | 포트 노킹 | fwknop 호환 단일 패킷 노킹(SPA), SSH 등의 포트를 방화벽에서 차단하고 포트 포워딩, 프로토콜 라우팅, STUN은 노크에 따라 허용 | [보기](/ko/docs/modules/knock) |
 | Tailscale / NetBird / EasyTier / frp / cloudflared | 공식 바이너리를 관리하는 네트워킹 및 NAT 통과 | [보기](/ko/docs/modules/tunnels) |
+| WireGuard | 내장 WireGuard 인터페이스로 서버 또는 클라이언트가 되어 서버, 라우터, 여러 지역의 내부망을 연결 | [보기](/ko/docs/modules/tunnels#wireguard) |
 | Docker 관리 | 컨테이너 생성과 편집, 로그와 터미널, Compose, 이미지 업데이트와 업그레이드, 네트워크와 볼륨 | [보기](/ko/docs/modules/docker) |
 | 웹 터미널 | SSH, Telnet, 로컬 셸, SFTP 파일 관리, 영구 세션 | [보기](/ko/docs/modules/terminal) |
 | 네트워크 진단 | Ping, 경로 추적, 포트 점검, DNS 조회, 속도 측정, LAN 스캔 | [보기](/ko/docs/modules/nettools) |
 | 알림 센터 | 다중 채널 이벤트 푸시와 규칙 | [보기](/ko/docs/modules/notify) |
 | 성능 모니터링 | 호스트, 프로세스, 사이트의 성능 추이(첫 바이트 지연 포함), 임계값과 지속 시간 기반 경보 | [보기](/ko/docs/modules/perf) |
+| 가용성 모니터링 | HTTP·TCP·ICMP 가용성 검사, 연속 실패 기반 장애 판정, 점검 시간대와 복구 알림 | [보기](/ko/docs/modules/uptime) |
 | 설정 백업 | 암호화 백업, 보관 정책, 예약 백업과 복원 | [보기](/ko/docs/modules/backup) |
 | 파일 및 운영 도구 | WebDAV, FTP, SMB, File Browser, 스토리지 마운트, Wake-on-LAN, 예약 작업 | [보기](/ko/docs/modules/tools) |

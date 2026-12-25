@@ -12,6 +12,13 @@ Jeder Klick auf „Starten“ erzeugt eine Hintergrundaufgabe. Die API liefert s
 - Eine laufende Aufgabe lässt sich mit „Stopp“ abbrechen. „Letzte Aufgaben“ am Seitenende listet frühere Aufgaben auf, ein Klick zeigt deren Ausgabe;
 - Aufgabenstatus: läuft, fertig, fehlgeschlagen, abgebrochen.
 
+## Diagnoseergebnisse und Laufzeitprotokolle
+
+Diagnoseergebnisse und die Laufzeitprotokolle des Moduls werden getrennt gespeichert:
+
+- **Diagnoseergebnisse**: Die zeilenweise Ausgabe und die gefundenen Hosts liegen nur in der Aufgabe und werden in der Ergebniskarte angezeigt. „Bericht kopieren“ in der Ergebniskarte kopiert einen Klartextbericht mit Titel, Status, Start- und Endzeit (mit Zeitzone), Dauer, Fehler, der gesamten Ausgabe und der Tabelle der gefundenen Hosts; während die Aufgabe läuft, ist die Funktion nicht verfügbar;
+- **Laufzeitprotokolle**: Jede Diagnose schreibt nur zwei Einträge, den Start und das Ergebnis (fertig, fehlgeschlagen oder abgebrochen), mit den Feldern Werkzeug, Dauer und Ergebnis und der Aufgaben-ID als Korrelations-ID. „Zugehörige Einträge“ in der Ergebniskarte öffnet nur diese beiden Einträge der Diagnose; die Karte mit den Laufzeitprotokollen am Seitenende listet Start und Ergebnis aller Diagnosen, lässt sich filtern und exportieren und kann von Administratoren geleert werden.
+
 ## Ping
 
 Sendet ICMP-Echo-Anfragen an das Ziel und gibt jede Round-Trip-Zeit, die Paketverlustrate sowie die minimale / durchschnittliche / maximale Latenz aus.
@@ -101,13 +108,14 @@ Die Schaltfläche „Selbsttest“ auf der Übersichtsseite (auch im Einrichtung
 | Prüfung | Beschreibung |
 | --- | --- |
 | Öffentliche Adresse | Ermittelt die ausgehende IPv4 / IPv6 über die URLs zur Abfrage der öffentlichen IP, die auch DDNS verwendet |
-| NAT | Ob dieser Host direkt eine öffentliche IPv4 / IPv6 besitzt; trägt eine Netzwerkschnittstelle eine Adresse aus 100.64.0.0/10, wird auf ein mögliches Carrier-Grade-NAT hingewiesen (Schnittstellen von Overlay-Netzen wie Tailscale werden ausgenommen) |
+| NAT | Ob dieser Host direkt eine öffentliche IPv4 / IPv6 besitzt; trägt eine Netzwerkschnittstelle eine Adresse aus 100.64.0.0/10, wird auf ein mögliches Carrier-Grade-NAT hingewiesen (Schnittstellen von Overlay-Netzen wie Tailscale werden ausgenommen); besitzt der Host eine öffentliche IPv6 und liegt nur IPv4 hinter NAT, wird beides getrennt angegeben |
 | Systemzeit | Schätzt die Uhrabweichung anhand der Antwortzeit des Abfragedienstes; mehr als 60 Sekunden lassen Zwei-Faktor-Codes und Zertifikatsprüfungen fehlschlagen |
-| Ports 80 / 443 | Ob sie frei, bereits belegt oder mangels Berechtigung nicht nutzbar sind |
-| DDNS-Auflösung | Ob die Domain von Einträgen mit dynamischer Adresse aktuell auf die ausgehende Adresse dieses Hosts auflöst. Zuerst wird der lokale DNS gefragt; liefert er nicht die Adresse dieses Hosts, wird zusätzlich öffentlicher DNS (223.5.5.5, 119.29.29.29, 1.1.1.1, 8.8.8.8) gefragt, und die Prüfung gilt als bestanden, wenn einer davon sie liefert. So führen gelegentliche Zeitüberschreitungen oder veraltete Caches des lokalen DNS nicht zu Fehlwarnungen. Antwortet kein DNS, wird eine fehlgeschlagene Abfrage gemeldet, getrennt von einem fehlenden Eintrag |
+| Ports 80 / 443 | Ob sie frei, von Gately genutzt, von einem anderen Programm belegt oder mangels Berechtigung nicht nutzbar sind |
+| DDNS-Auflösung | Ob die Domain von Einträgen mit dynamischer Adresse aktuell auf die ausgehende Adresse dieses Hosts auflöst. Zuerst wird der lokale DNS gefragt; liefert er nicht die Adresse dieses Hosts, wird zusätzlich öffentlicher DNS (223.5.5.5, 119.29.29.29, 1.1.1.1, 8.8.8.8) gefragt, und die Prüfung gilt als bestanden, wenn einer davon sie liefert. So führen gelegentliche Zeitüberschreitungen oder veraltete Caches des lokalen DNS nicht zu Fehlwarnungen. Antwortet kein DNS, wird eine fehlgeschlagene Abfrage gemeldet, getrennt von einem fehlenden Eintrag. Einträge mit aktiviertem Cloudflare-Proxy lösen auf CDN-Adressen auf; das ist normal und gilt nicht als Problem. Liegt die Domain hinter einem anderen CDN (z. B. Alibaba Cloud ESA) oder überschreibt das lokale Netz die Auflösung, neben dem Punkt auf „Ignorieren“ klicken; er zählt dann nicht mehr als zu prüfender Punkt und lässt sich mit „Wieder melden“ zurückholen |
 | Zertifikate | Abgelaufene oder innerhalb von 14 Tagen ablaufende Zertifikate |
 | Zertifikate der HTTPS-Sites | Welche Domains von Sites auf aktivierten HTTPS-Listenern kein passendes Zertifikat haben (diese Domains scheitern beim TLS-Handshake) |
 | frp-Konflikte | Doppelt benannte Proxys in frpc sowie Konflikte bei Proxy-Name, Domain oder Remote-Port, die frps in den Logs der letzten 30 Minuten meldet (häufig, wenn mehrere Geräte dieselbe frpc-Konfiguration kopiert haben) |
+| frpc-Proxys | Liest den Status jedes laufenden frpc und meldet Proxys, die frps abgelehnt hat (Port nicht erlaubt, Port belegt) oder deren Health-Check fehlschlägt, mit Grund; bei mehreren Clients steht der Instanzname davor; bereits als Portkonflikt gemeldete Proxys erscheinen nicht doppelt |
 | Modulstatus | Module, die in der Übersicht im Status Warnung oder Fehler stehen |
 
 Der Selbsttest ruft die konfigurierten Dienste zur Abfrage der öffentlichen IP auf, läuft nur auf Klick und steht Nur-Lese-Konten und API-Token nicht zur Verfügung.

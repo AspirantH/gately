@@ -1,6 +1,6 @@
 # Benachrichtigungszentrale
 
-Die Benachrichtigungszentrale abonniert den internen Ereignisbus von Gately und sendet nach Ihren Regeln Ereignisse wie DDNS-Änderungen, ablaufende Zertifikate, WAF-Blockierungen und Prozessausfälle an Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu und E-Mail. Die Verwaltung finden Sie in der Seitenleiste unter der Gruppe „System“ → „Benachrichtigungen“.
+Die Benachrichtigungszentrale abonniert den internen Ereignisbus von Gately und sendet nach Ihren Regeln Ereignisse wie DDNS-Änderungen, ablaufende Zertifikate, WAF-Blockierungen und Prozessausfälle an Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WPush, WeCom, DingTalk, Feishu und E-Mail. Die Verwaltung finden Sie in der Seitenleiste unter der Gruppe „System“ → „Benachrichtigungen“.
 
 ## Funktionsweise
 
@@ -50,6 +50,7 @@ Klicken Sie auf „Kanal hinzufügen“, wählen Sie einen Typ und füllen Sie d
 | Slack | Webhook-URL | Keine |
 | ServerChan | SendKey | Keine |
 | PushPlus | Token | Keine |
+| WPush | API Key | Empfangskanäle (leer = wechat; mehrere wie app, dingtalk, feishu möglich) |
 
 URL-Felder brauchen eine vollständige Adresse, die mit `http://` oder `https://` beginnt.
 
@@ -154,6 +155,14 @@ Klicken Sie auf „Regel hinzufügen“:
 WAF-Blockierungen und Statusänderungen von Upstreams können häufig auftreten. Setzen Sie bei Regeln, die sie abdecken, eine Ruhezeit von 300 Sekunden oder mehr.
 :::
 
+### Referenzen vor dem Löschen oder Deaktivieren eines Kanals
+
+Vor dem Löschen oder Deaktivieren eines Kanals listet der Bestätigungsdialog die Regeln auf, die ihn verwenden. Hat die Regel noch andere aktivierte Kanäle, verliert sie lediglich diesen; ist er der einzige aktivierte Kanal der Regel, senden Ereignisse, die zu dieser Regel passen, keine Benachrichtigung mehr. Beim Deaktivieren erscheint der Dialog nur, wenn Referenzen existieren. Die Referenzen werden bei der Bestätigung noch einmal geprüft; hat sich die Konfiguration in der Zwischenzeit geändert, wird die Liste aktualisiert und eine erneute Bestätigung verlangt. Der Endpunkt ist `GET /api/system/refs/channel/<Kanal-Key>`.
+
+### Auswirkungen vor dem Löschen oder Deaktivieren einer Regel
+
+Vor dem Löschen oder Deaktivieren einer Regel listet der Bestätigungsdialog die Ereignisse auf, die keine Regel mehr sendet: Anhand der typischen Stufe jedes Ereignisses sind das die Ereignisse, die diese Regel sendet und keine der übrigen aktivierten Regeln mit aktiviertem Kanal senden würde. Beim Deaktivieren erscheint der Dialog nur, wenn es solche Ereignisse gibt; ist die Regel bereits deaktiviert oder hat sie keinen aktivierten Kanal, sendet sie schon jetzt nichts und es werden keine Ereignisse aufgeführt. Der Endpunkt ist `GET /api/system/refs/notifyRule/<Regel-key>`.
+
 ## Regelvorlagen
 
 Beim Anlegen einer Regel können Sie eine Vorlage anklicken, die Ereignisse, Stufe und Ruhezeit vorbelegt; danach wählen Sie die Kanäle und speichern:
@@ -213,4 +222,4 @@ Die Schaltfläche „Testen“ auf der Kanalkarte sendet eine Nachricht mit dem 
 
 Die zugehörige API ist `POST /api/notify/channels/{key}/test`, aufrufbar mit dem Scope `notify:write` eines [API-Tokens](/de/docs/reference/api).
 
-Der Bearbeitungsdialog des Webhook-Kanals hat zusätzlich **Test senden**: Er sendet mit den aktuellen Eingaben (ohne vorher zu speichern) eine Testbenachrichtigung; das Ergebnisfenster zeigt die Werte von `{title}` und den übrigen Variablen, die tatsächlich gesendete Anfrage und die Antwort und weist auf nicht vorhandene Variablennamen in der Vorlage hin. Dieser Test erscheint nicht unter den letzten Zustellungen. Der Endpunkt ist `POST /api/notify/channels/test-webhook`.
+Der Bearbeitungsdialog des Webhook-Kanals hat zusätzlich **Test senden**: Er sendet mit den aktuellen Eingaben (ohne vorher zu speichern) eine Testbenachrichtigung; das Ergebnisfenster zeigt die Werte von `{title}` und den übrigen Variablen, die tatsächlich gesendete Anfrage und die Antwort und weist auf nicht vorhandene Variablennamen in der Vorlage hin. Dieser Test erscheint nicht unter den letzten Zustellungen. Der Endpunkt ist `POST /api/notify/channels/test-webhook` (nur mit Anmeldesitzung; API-Tokens erhalten 403).

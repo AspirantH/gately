@@ -46,7 +46,7 @@ scrape_configs:
 | `gately_upstream_up{listener,site,upstream[,route]}` | gauge | 백엔드 정상 여부. 경로별·사용자별 백엔드에는 `route` 레이블(경로 접두사 또는 `@`와 사용자 목록)도 붙음 |
 | `gately_upstream_requests_total{listener,site,upstream[,route]}` | counter | 백엔드로 전달한 요청 수 |
 | `gately_upstream_response_bytes_total{listener,site,upstream[,route]}` | counter | 백엔드가 반환한 응답 본문 바이트(WebSocket 업그레이드 이후 데이터 제외) |
-| `gately_listener_requests_total{listener,action}` | counter | 리스너가 직접 처리한 요청: `https_redirect`는 평문 HTTP를 HTTPS로 리다이렉트, `not_found`는 일치하는 사이트가 없을 때의 404 |
+| `gately_listener_requests_total{listener,action}` | counter | 리스너가 직접 처리한 요청: `https_redirect`는 평문 HTTP를 HTTPS로 리다이렉트, `not_found`는 일치하는 사이트가 없을 때의 404, `country_blocked`는 리스너 국가 필터가 거부한 연결과 요청 |
 | `gately_host_cpu_usage_percent` / `gately_host_memory_used_percent` / `gately_host_disk_used_percent` / `gately_host_load1` | gauge | 최근 수집한 호스트 CPU, 메모리, 설정 디렉터리 파티션 사용률과 1분 부하(성능 모니터링 모듈이 켜져 있을 때 내보내며, 읽을 수 없는 항목은 생략) |
 | `gately_process_cpu_usage_percent` / `gately_process_resident_memory_bytes` / `gately_process_open_fds` | gauge | 최근 수집한 Gately 프로세스 CPU(머신 전체 대비 비율), 상주 메모리, 열린 파일 디스크립터 수(성능 모니터링 모듈이 켜져 있을 때 내보냄) |
 | `gately_perf_alerts_firing{rule}` | gauge | 활성화된 각 성능 경보 규칙에서 현재 경보 중인 대상 수 |
@@ -83,3 +83,17 @@ groups:
 ## Grafana 대시보드
 
 Grafana에서 Import를 선택하고 [deploy/grafana/gately-dashboard.json](../../deploy/grafana/gately-dashboard.json)을 업로드한 뒤 사용하는 Prometheus 데이터 소스를 선택합니다.
+
+## 헬스 체크
+
+`GET /api/health`는 로그인이 필요 없으며 keepalived, 로드 밸런서, 컨테이너 헬스 체크가 이 장비의 서비스 가능 여부를 판단하는 데 쓰입니다. 정상이면 200과 `{"status":"ok"}`를, 그렇지 않으면 503과 `{"status":"unavailable"}`를 반환하며 응답에 다른 정보는 없습니다.
+
+- 기본으로 웹 서비스, 포트 포워딩, 프로토콜 분기를 검사하고(켜지 않은 모듈은 건너뜀), 어느 모듈이든 리스너 시작에 실패하면 사용 불가로 판단합니다.
+- `?modules=webservice,portforward`는 나열한 모듈만 검사하며, 나열한 모듈이 꺼져 있거나 존재하지 않으면 사용 불가입니다. `?modules=`처럼 비워 두면 프로세스와 관리 UI가 응답하는지만 확인합니다. 로그인하지 않은 요청은 `webservice`, `portforward`, `protoroute`만 나열할 수 있고 그 밖의 모듈은 400을 반환합니다. 유효한 API 토큰이나 로그인 세션이 있으면 모든 모듈을 나열할 수 있습니다(예: `?modules=webservice,frp`).
+- 차단, 내부망 전용 접근, 관리 포트 숨김이 그대로 적용됩니다. 보안 진입 경로를 설정한 경우 요청에 유효한 API 토큰(`Authorization: Bearer gtl_xxxx`)이 필요합니다.
+
+```bash
+curl -fsS http://127.0.0.1:16680/api/health
+```
+
+Gately 두 대와 keepalived로 액티브/스탠바이를 구성하는 전체 절차는 [이중화 구성(액티브/스탠바이)](https://gately.cn/ko/docs/guide/high-availability)를 참고하세요.

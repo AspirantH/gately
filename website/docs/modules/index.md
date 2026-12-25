@@ -2,7 +2,7 @@
 
 Gately 的每项能力是一个独立模块，可单独启停、单独配置，配置各自保存为一个明文 JSON 文件。
 
-在「设置 → 功能模块」中可以关闭整个模块：关闭的模块只加载配置，不启动服务、不提供管理接口（接口返回 403），并从界面中隐藏；已有配置会保留，重新开启后恢复。被其他模块依赖的模块不能关闭，修改后重启生效。
+在「设置 → 功能模块」中可以关闭整个模块：关闭的模块只加载配置，不启动服务、不提供管理接口（接口返回 403），并从界面中隐藏；已有配置会保留，重新开启后恢复。被其他模块依赖的模块不能关闭，修改后重启生效。保存时如果有新关闭的模块，会先列出这些模块并要求确认。
 
 ## 定制构建 {#custom-build}
 
@@ -23,10 +23,12 @@ Gately 的每项能力是一个独立模块，可单独启停、单独配置，�
 | 入侵防护 | 日志规则（类 fail2ban）、诱饵端口、端口扫描检测，封禁同步到 nftables | [查看](/docs/modules/guard) |
 | 端口敲门 | 兼容 fwknop 的单包敲门（SPA），防火墙拦截 SSH 等端口，端口转发、协议分流、STUN 按敲门放行 | [查看](/docs/modules/knock) |
 | Tailscale / NetBird / EasyTier / frp / cloudflared | 托管官方二进制的组网与内网穿透 | [查看](/docs/modules/tunnels) |
+| WireGuard | 内置 WireGuard 网卡，作为服务端或客户端连接服务器、路由器与多地内网 | [查看](/docs/modules/tunnels#wireguard) |
 | Docker 管理 | 容器创建与编辑、日志与终端、Compose、镜像更新与升级、网络与卷 | [查看](/docs/modules/docker) |
 | Web 终端 | SSH、Telnet、本机 Shell、SFTP 文件管理、持久会话 | [查看](/docs/modules/terminal) |
 | 网络诊断 | Ping、路由追踪、端口探测、DNS 查询、测速、局域网扫描 | [查看](/docs/modules/nettools) |
 | 通知中心 | 多渠道事件推送与规则 | [查看](/docs/modules/notify) |
 | 性能监控 | 主机、进程与站点的性能趋势（含首字节延迟），阈值加持续时长告警 | [查看](/docs/modules/perf) |
+| 可用性监控 | HTTP、TCP、ICMP 可用性检查，连续失败判定故障，维护窗口与恢复通知 | [查看](/docs/modules/uptime) |
 | 配置备份 | 加密备份、保留策略、定时备份与恢复 | [查看](/docs/modules/backup) |
 | 文件与运维工具 | WebDAV、FTP、SMB、File Browser、存储挂载、网络唤醒、计划任务 | [查看](/docs/modules/tools) |

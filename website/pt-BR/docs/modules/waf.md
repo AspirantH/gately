@@ -13,6 +13,10 @@ Um firewall de aplicações web baseado no [Coraza](https://coraza.io/) e no OWA
 - Pode usar um mecanismo de detecção SafeLine auto-hospedado, sozinho ou junto com grupos de regras;
 - Várias instâncias, referenciadas pelos sites conforme necessário.
 
+## Referências antes de excluir ou desativar uma instância
+
+Antes de excluir ou desativar uma instância de WAF, a janela de confirmação lista os sites que a referenciam (incluindo sites padrão, com a indicação de se o site e o listener dele estão ativados). Quando a instância não existe ou está desativada, as requisições a esses sites passam direto, sem nenhuma inspeção. Ao desativar, a janela aparece apenas se houver referências. As referências são verificadas mais uma vez na confirmação; se a configuração mudou nesse intervalo, a lista é atualizada e uma segunda confirmação é exigida. Contas somente leitura podem ver as referências por meio de `GET /api/system/refs/waf/<chave da instância>`.
+
 ## Recomendações
 
 1. Em um site novo, comece com "Apenas detectar" e acompanhe os logs por algum tempo para confirmar que não há falsos positivos;
@@ -29,7 +33,7 @@ Quando o painel de administração é acessado por proxy reverso através de um 
 
 ## Usuários autenticados
 
-Quando um site ativa "Confiar em usuários autenticados" (veja [Serviço web](./web)), visitantes autenticados pela autenticação do Gately desse site (autenticação web, identidades de login de terceiros listadas uma a uma na lista de permitidos, login único de usuários compartilhados, autenticação básica verificada) ignoram o WAF. Visitantes sem login, requisições à própria página de login, identidades de terceiros permitidas por um curinga como `github:*`, autenticação encaminhada e links de compartilhamento continuam sendo verificados.
+Quando um site ativa "Confiar em usuários autenticados" (veja [Serviço web](./web)), visitantes autenticados pela autenticação do Gately desse site (autenticação web, identidades de login de terceiros listadas uma a uma na lista de permitidos, login único de usuários compartilhados, administradores liberados por "Ignorar autenticação com sessão de administração", autenticação básica verificada) ignoram o WAF. Visitantes sem login, requisições à própria página de login, identidades de terceiros permitidas por um curinga como `github:*`, autenticação encaminhada e links de compartilhamento continuam sendo verificados.
 
 Com Gately em dois níveis (a instância externa só faz WAF e a interna cuida do login), quando o site externo ativa "Confiar na marca de autenticação do backend" e as duas usam a mesma chave, os usuários que a instância interna confirma como autenticados também ignoram o WAF externo; veja [Serviço web](./web).
 

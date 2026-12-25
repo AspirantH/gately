@@ -10,11 +10,13 @@ import (
 )
 
 // Location 把站点下某个路径前缀的请求分到另一组后端，相当于 nginx 的 location /api/ { proxy_pass ...; }。
+// 适用于反向代理站点与静态文件站点：静态文件站点用它把接口路径转给后端、其余路径返回前端文件（issue #216，
+// 相当于 location / { root ...; try_files ...; } 加若干 location /api/ { proxy_pass ...; }）。
 // 默认路径原样转发；StripPrefix 开启时去掉前缀再转发（nginx 的 proxy_pass 带 URI 的写法）。其余反向代理设置（Host、转发头、TLS 校验等）沿用站点。
 type Location struct {
 	// Prefix 为路径前缀，按路径段边界匹配：/api 与 /api/ 都匹配 /api 及 /api/x，不匹配 /apix
 	Prefix string `json:"prefix"`
-	// Targets 为该路径的后端，格式同站点后端；留空时沿用站点后端，只追加请求头
+	// Targets 为该路径的后端，格式同站点后端；反向代理站点留空时沿用站点后端，只追加请求头；静态文件站点必须填写
 	Targets []string `json:"targets"`
 	// StripPrefix 开启时转发前去掉路径前缀：/api/zyqd/abc 发往后端为 /abc，后端地址自带的路径会接在前面
 	StripPrefix bool `json:"stripPrefix"`
@@ -23,6 +25,27 @@ type Location struct {
 	// UpstreamH2C 为该路径单独指定 http:// 后端是否按明文 HTTP/2（h2c）连接：nil 沿用站点设置，true/false 覆盖站点设置。
 	// 用于同一个站点里 gRPC 路径需要 h2c、网页路径只讲 HTTP/1.1 的场景（如 NetBird 的 Management/Signal 与 Dashboard 共用一个域名）
 	UpstreamH2C *bool `json:"upstreamH2c,omitempty"`
+	// Deny 非空时拒绝该路径的请求，不连接任何后端：404 或 403 返回对应状态码的错误页（404 使用站点的错误页设置），
+	// close 不返回响应直接断开连接。设置后其余字段不生效，保存时清空
+	Deny string `json:"deny,omitempty"`
+}
+
+// 分路径规则拒绝访问的方式（Location.Deny）。
+const (
+	locationDenyNotFound  = "404"
+	locationDenyForbidden = "403"
+	locationDenyClose     = "close"
+)
+
+// denyStatus 返回拒绝方式对应的状态码，断开连接为 444。
+func denyStatus(deny string) int {
+	switch deny {
+	case locationDenyForbidden:
+		return http.StatusForbidden
+	case locationDenyClose:
+		return statusClosed
+	}
+	return http.StatusNotFound
 }
 
 // locationHandler 是编译后的分路径规则。
@@ -37,7 +60,9 @@ type locationHandler struct {
 	// ownTargets 为该路径自带后端；沿用站点后端的路径在按用户分流时要换成规则的后端
 	ownTargets bool
 	// h2c 为该路径对 h2c 的覆盖（nil 沿用站点），按用户分流重建沿用站点后端的路径时需要
-	h2c     *bool
+	h2c *bool
+	// deny 为拒绝方式，非空时 handler 直接拒绝请求
+	deny    string
 	handler http.Handler
 }
 
@@ -46,8 +71,8 @@ func (s *Site) validateLocations() error {
 	if len(s.Locations) == 0 {
 		return nil
 	}
-	if s.Type != TypeProxy {
-		return errors.New("分路径后端仅适用于反向代理站点")
+	if s.Type != TypeProxy && s.Type != TypeStatic {
+		return errors.New("分路径后端仅适用于反向代理与静态文件站点")
 	}
 	seen := map[string]bool{}
 	for i := range s.Locations {
@@ -60,6 +85,16 @@ func (s *Site) validateLocations() error {
 			return fmt.Errorf("路径前缀 %s 重复", l.Prefix)
 		}
 		seen[l.Prefix] = true
+		l.Deny = strings.TrimSpace(l.Deny)
+		switch l.Deny {
+		case "":
+		case locationDenyNotFound, locationDenyForbidden, locationDenyClose:
+			// 拒绝访问的路径不连接后端，后端、请求头等设置都不生效
+			*l = Location{Prefix: l.Prefix, Deny: l.Deny, Targets: []string{}, RequestHeaders: []string{}}
+			continue
+		default:
+			return fmt.Errorf("路径 %s 的拒绝方式 %q 无效", l.Prefix, l.Deny)
+		}
 		l.Targets = cleanList(l.Targets)
 		for _, t := range l.Targets {
 			if _, err := parseUpstream(t); err != nil {
@@ -69,6 +104,10 @@ func (s *Site) validateLocations() error {
 		l.RequestHeaders = cleanList(l.RequestHeaders)
 		if err := validateHeaderLines(l.RequestHeaders); err != nil {
 			return err
+		}
+		// 静态文件站点没有站点后端可沿用，每条规则都要自带后端
+		if s.Type == TypeStatic && len(l.Targets) == 0 {
+			return fmt.Errorf("路径 %s 需要填写后端：静态文件站点没有站点后端可沿用", l.Prefix)
 		}
 		if len(l.Targets) == 0 && len(l.RequestHeaders) == 0 && !l.StripPrefix && l.UpstreamH2C == nil {
 			return fmt.Errorf("路径 %s 需要填写后端、请求头、h2c 设置或开启去掉前缀", l.Prefix)
@@ -80,6 +119,12 @@ func (s *Site) validateLocations() error {
 // buildLocations 为每条分路径规则创建独立的反向代理。
 func (h *siteHandler) buildLocations() error {
 	for _, loc := range h.site.Locations {
+		if loc.Deny != "" {
+			// 按自带后端处理：按用户分流时原样沿用，对所有用户都拒绝
+			h.locations = append(h.locations, &locationHandler{prefix: loc.Prefix, ownTargets: true, deny: loc.Deny, handler: h.denyLocation(loc.Deny)})
+			h.hasDenyLocation = true
+			continue
+		}
 		s := h.site
 		// 请求头先应用站点的，再应用路径的，同名时以路径为准
 		s.RequestHeaders = append(append([]string{}, h.site.RequestHeaders...), loc.RequestHeaders...)
@@ -110,18 +155,56 @@ func (h *siteHandler) buildLocations() error {
 	return nil
 }
 
+// denyLocation 返回拒绝访问的处理器：返回错误页，或不写响应直接断开连接（HTTP/2、HTTP/3 重置请求流）。
+func (h *siteHandler) denyLocation(deny string) http.Handler {
+	code := denyStatus(deny)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// 经 WAF 时 w 已被包装，拒绝结果记在请求登记项上，供访问日志与路径探测上报使用
+		if a, ok := r.Context().Value(ctxKeyActiveReq{}).(*activeReq); ok {
+			a.pathDenied.Store(int32(code))
+		}
+		if deny == locationDenyClose {
+			panic(http.ErrAbortHandler)
+		}
+		h.errPage.write(w, r, statusProblem(code, r))
+	})
+}
+
+// serveDenied 在请求命中拒绝访问的分路径规则时直接拒绝并返回 true。
+// 先于响应缓存与压缩执行，断开连接时不会中断它们的处理过程。
+func (h *siteHandler) serveDenied(w http.ResponseWriter, r *http.Request) bool {
+	if !h.hasDenyLocation {
+		return false
+	}
+	l := matchLocation(h.locations, r.URL.Path)
+	if l == nil || l.deny == "" {
+		return false
+	}
+	l.handler.ServeHTTP(w, r)
+	return true
+}
+
 // dispatchLocations 按路径前缀在 locs 中选择后端，未命中时交给 fallback。
 func (h *siteHandler) dispatchLocations(locs []*locationHandler, fallback http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		p := cleanReqPath(r.URL.Path)
-		for _, l := range locs {
-			if prefixMatch(l.prefix, p) {
-				l.handler.ServeHTTP(w, r)
-				return
-			}
+		if l := matchLocation(locs, r.URL.Path); l != nil {
+			l.handler.ServeHTTP(w, r)
+			return
 		}
 		fallback.ServeHTTP(w, r)
 	})
+}
+
+// matchLocation 返回 locs（已按前缀长度从长到短排序）中第一条与请求路径匹配的规则，没有时为 nil。
+// 运行时分流与管理界面的请求路由试匹配共用这一个函数。
+func matchLocation(locs []*locationHandler, reqPath string) *locationHandler {
+	p := cleanReqPath(reqPath)
+	for _, l := range locs {
+		if prefixMatch(l.prefix, p) {
+			return l
+		}
+	}
+	return nil
 }
 
 // stripPrefixOf 返回需要在转发前去掉的路径前缀，未开启时为空。

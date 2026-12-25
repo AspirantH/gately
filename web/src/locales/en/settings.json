@@ -60,7 +60,9 @@
     "maxFailures": "Max consecutive failures",
     "maxFailuresHelp": "Lock a source after this many consecutive wrong passwords; 0 uses the default",
     "lockMinutes": "Lockout duration",
-    "lockMinutesHelp": "Minutes; 0 uses the default"
+    "lockMinutesHelp": "Minutes; 0 uses the default",
+    "totpTrustDays": "Two-factor validity",
+    "totpTrustDaysHelp": "Days; 0 asks for a code at every sign-in. If you choose to trust the device when signing in, password sign-in skips the code during this period. Changing the password, setting up two-factor authentication again or signing out all devices requires a code again."
   },
   "thirdLogin": {
     "title": "Third-party sign-in",
@@ -331,5 +333,9 @@
     "setSuccess": "Storage password protection updated",
     "unlockSuccess": "Storage password unlocked",
     "obfuscatedOnly": "Obfuscated only"
+  },
+  "anchors": {
+    "label": "Sections on this page",
+    "dirty": "Unsaved changes here"
   }
 }

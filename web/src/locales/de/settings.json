@@ -60,7 +60,9 @@
     "maxFailures": "Max. aufeinanderfolgende Fehlversuche",
     "maxFailuresHelp": "Eine Quelle nach so vielen aufeinanderfolgenden falschen Passwörtern sperren; 0 verwendet den Standard",
     "lockMinutes": "Sperrdauer",
-    "lockMinutesHelp": "Minuten; 0 verwendet den Standard"
+    "lockMinutesHelp": "Minuten; 0 verwendet den Standard",
+    "totpTrustDays": "Gültigkeit der Zwei-Faktor-Prüfung",
+    "totpTrustDaysHelp": "Tage; 0 verlangt bei jeder Anmeldung einen Code. Wenn Sie dem Gerät bei der Anmeldung vertrauen, entfällt der Code in diesem Zeitraum bei der Anmeldung mit Passwort. Nach einer Passwortänderung, erneuter Einrichtung der Zwei-Faktor-Authentifizierung oder dem Abmelden aller Geräte ist wieder ein Code nötig."
   },
   "thirdLogin": {
     "title": "Anmeldung über Drittanbieter",
@@ -331,5 +333,9 @@
     "setSuccess": "Storage password protection updated",
     "unlockSuccess": "Storage password unlocked",
     "obfuscatedOnly": "Obfuscated only"
+  },
+  "anchors": {
+    "label": "Abschnitte auf dieser Seite",
+    "dirty": "Ungespeicherte Änderungen"
   }
 }

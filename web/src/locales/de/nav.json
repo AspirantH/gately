@@ -54,6 +54,10 @@
       "title": "EasyTier",
       "desc": "Einem EasyTier-Netzwerk beitreten (P2P zuerst, eigene Relays)"
     },
+    "wireguard": {
+      "title": "WireGuard",
+      "desc": "Erstellt WireGuard-Schnittstellen und verbindet Server, Router und interne Netze"
+    },
     "frp": {
       "title": "frp",
       "desc": "frpc- / frps-NAT-Traversal"
@@ -155,17 +159,28 @@
       "title": "Leistung",
       "desc": "Leistungsverläufe und Schwellwert-Warnungen"
     },
+    "uptime": {
+      "title": "Verfügbarkeitsüberwachung",
+      "desc": "Status und Latenz der Ziele"
+    },
     "logsHub": {
       "title": "Protokolle"
     },
     "logs": {
-      "title": "Systemprotokolle"
+      "title": "Laufzeitprotokolle"
     },
     "audit": {
       "title": "Audit-Protokoll"
     },
     "history": {
       "title": "Konfigurationsverlauf"
+    },
+    "timeline": {
+      "title": "Störungs-Zeitleiste"
+    },
+    "instances": {
+      "title": "Instanz-Favoriten",
+      "desc": "Andere Gately-Instanzen mit einem Klick öffnen"
     },
     "apiTokens": {
       "title": "API-Tokens"

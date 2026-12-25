@@ -33,6 +33,8 @@ var secretKeys = map[string]bool{
 	"dashboardpwd": true, "consumerkey": true, "twofakey": true, "signingkey": true, "keypem": true, "authmarkerkey": true,
 	// Bark 推送加密密钥
 	"cipherkey": true,
+	// WireGuard 对端预共享密钥
+	"presharedkey": true,
 }
 
 // opaqueKeys 是内容由用户自由填写、常夹带密钥的字段名（小写），只读身份一律看不到内容：
@@ -282,11 +284,20 @@ func needsRedaction(r *http.Request) bool {
 		return false
 	}
 	need := apitoken.Required(r.Method, r.URL.Path)
-	mod, _, _ := strings.Cut(need, ":")
-	if need == apitoken.Any || strings.Contains(need, ",") || mod == "" {
+	if need == apitoken.Any {
 		return false
 	}
-	return !auth.Allowed(r.Context(), mod+":"+apitoken.LevelWrite)
+	// 需要多个权限的接口逐项检查，缺任一模块的写权限就脱敏
+	for _, one := range strings.Split(need, ",") {
+		mod, _, _ := strings.Cut(strings.TrimSpace(one), ":")
+		if mod == "" {
+			continue
+		}
+		if !auth.Allowed(r.Context(), mod+":"+apitoken.LevelWrite) {
+			return true
+		}
+	}
+	return false
 }
 
 // redactReadOnly 对只读身份的 JSON 响应做凭据脱敏，其他响应（下载、流、WebSocket）原样透传。

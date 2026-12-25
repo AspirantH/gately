@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -20,6 +21,7 @@ var builtinDomains = []scopeDomain{
 	{ID: apitoken.DomainMetrics, Title: "监控指标（Prometheus）", Builtin: true, ReadOnly: true},
 	{ID: apitoken.DomainImport, Title: "Lucky 配置导入", Builtin: true, WriteOnly: true},
 	{ID: apitoken.DomainFileUsers, Title: "文件服务共享用户", Builtin: true, CanFiles: true},
+	{ID: apitoken.DomainDNSCreds, Title: "DNS 服务商凭据", Builtin: true},
 }
 
 // scopeDomain 是一个可授权的权限域（模块或内置域）。
@@ -113,6 +115,9 @@ func (a *App) tokenPeek(r *http.Request) bool {
 	return a.tokens.Peek(bearerToken(r))
 }
 
+// tokenScopesKey 是上下文中当前 API 令牌权限列表的键。
+type tokenScopesKey struct{}
+
 // requireAuth 接受 API 令牌或登录会话。令牌按路径与方法检查权限，账号与系统级接口永远拒绝令牌。
 func (a *App) requireAuth(next http.Handler) http.Handler {
 	session := a.auth.Require(next)
@@ -136,6 +141,7 @@ func (a *App) requireAuth(next http.Handler) http.Handler {
 				ctx = auth.WithScopeCheck(ctx, func(need string) bool {
 					return apitoken.Match(scopes, need)
 				})
+				ctx = context.WithValue(ctx, tokenScopesKey{}, scopes)
 				next.ServeHTTP(w, r.WithContext(ctx))
 				return
 			}

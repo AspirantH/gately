@@ -17,6 +17,8 @@
   "repeat": "반복 횟수",
   "checkPlaceholder": "선택 사항, 예: 192.168.1.10:3389",
   "checkHelp": "이 주소에 주기적으로 TCP 연결을 시도하여 기기의 온라인 여부를 판단합니다",
+  "checkPlaceholderIcmp": "선택 사항, 예: 192.168.1.10(호스트만, 포트 없이)",
+  "checkHelpIcmp": "이 호스트에 주기적으로 ICMP ping을 보내 기기의 온라인 여부를 판단합니다. 컨테이너 내에서는 NET_RAW 권한 또는 net.ipv4.ping_group_range 설정이 필요하며, 없으면 항상 오프라인으로 표시됩니다",
   "noCheck": "확인 미설정",
   "online": "온라인",
   "offline": "오프라인",
@@ -112,5 +114,11 @@
   "httpBody": "본문",
   "httpBodyPlaceholder": "선택 사항, 예: {'{'}\"entity_id\": \"button.pc_shutdown\"{'}'}",
   "httpInsecure": "인증서 검증 안 함",
-  "httpInsecureHelp": "대상이 자체 서명 인증서를 쓸 때 켜세요. LAN 기기 전용"
+  "httpInsecureHelp": "대상이 자체 서명 인증서를 쓸 때 켜세요. LAN 기기 전용",
+  "sectionPower": "원격 종료",
+  "nameRequired": "장치 이름을 입력하세요",
+  "macRequired": "MAC 주소를 하나 이상 입력하세요",
+  "connRequired": "종료에 사용할 SSH 연결을 선택하세요",
+  "commandRequired": "종료 명령을 입력하세요",
+  "httpURLRequired": "종료 요청 URL을 입력하세요"
 }

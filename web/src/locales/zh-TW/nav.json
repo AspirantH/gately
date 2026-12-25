@@ -54,6 +54,10 @@
       "title": "EasyTier",
       "desc": "加入 EasyTier 組網（P2P 優先，支援自建中繼）"
     },
+    "wireguard": {
+      "title": "WireGuard",
+      "desc": "建立 WireGuard 網卡，連線伺服器、路由器與內網"
+    },
     "frp": {
       "title": "frp",
       "desc": "frpc / frps 內網穿透"
@@ -155,17 +159,28 @@
       "title": "效能監控",
       "desc": "效能趨勢與門檻告警"
     },
+    "uptime": {
+      "title": "可用性監控",
+      "desc": "探測目標的在線狀態與延遲"
+    },
     "logsHub": {
       "title": "日誌"
     },
     "logs": {
-      "title": "系統日誌"
+      "title": "執行日誌"
     },
     "audit": {
       "title": "操作稽核"
     },
     "history": {
       "title": "設定歷史"
+    },
+    "timeline": {
+      "title": "故障時間軸"
+    },
+    "instances": {
+      "title": "實例收藏",
+      "desc": "收藏其他 Gately 實例，一鍵開啟"
     },
     "apiTokens": {
       "title": "API 權杖"

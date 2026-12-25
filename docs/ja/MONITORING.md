@@ -46,7 +46,7 @@ scrape_configs:
 | `gately_upstream_up{listener,site,upstream[,route]}` | gauge | バックエンドが正常か。パス別とユーザー別のバックエンドには `route` ラベル（パスのプレフィックス、または `@` とユーザー一覧）も付く |
 | `gately_upstream_requests_total{listener,site,upstream[,route]}` | counter | バックエンドへ転送したリクエスト数 |
 | `gately_upstream_response_bytes_total{listener,site,upstream[,route]}` | counter | バックエンドが返したレスポンス本文のバイト数（WebSocket アップグレード後のデータは含まない） |
-| `gately_listener_requests_total{listener,action}` | counter | リスナーが直接処理したリクエスト。`https_redirect` は平文 HTTP の HTTPS へのリダイレクト、`not_found` は一致するサイトがない場合の 404 |
+| `gately_listener_requests_total{listener,action}` | counter | リスナーが直接処理したリクエスト。`https_redirect` は平文 HTTP の HTTPS へのリダイレクト、`not_found` は一致するサイトがない場合の 404、`country_blocked` はリスナーの国フィルターで拒否した接続とリクエスト |
 | `gately_host_cpu_usage_percent` / `gately_host_memory_used_percent` / `gately_host_disk_used_percent` / `gately_host_load1` | gauge | 直近のサンプルのホスト CPU、メモリ、設定ディレクトリのパーティションの使用率と 1 分間の負荷（パフォーマンス監視モジュールがオンのときに出力、取得できない項目は出力しない） |
 | `gately_process_cpu_usage_percent` / `gately_process_resident_memory_bytes` / `gately_process_open_fds` | gauge | 直近のサンプルの Gately プロセスの CPU（マシン全体に占める割合）、常駐メモリ、オープン中のファイルディスクリプタ数（パフォーマンス監視モジュールがオンのときに出力） |
 | `gately_perf_alerts_firing{rule}` | gauge | 有効な各パフォーマンスアラートルールで現在発報中の対象数 |
@@ -83,3 +83,17 @@ groups:
 ## Grafana ダッシュボード
 
 Grafana で Import を選び、[deploy/grafana/gately-dashboard.json](../../deploy/grafana/gately-dashboard.json) をアップロードして、Prometheus のデータソースを選択します。
+
+## ヘルスチェック
+
+`GET /api/health` はログイン不要で、keepalived、ロードバランサー、コンテナのヘルスチェックが、このマシンでサービスを続けられるかを判断するために使います。正常なら 200 と `{"status":"ok"}` を返し、異常なら 503 と `{"status":"unavailable"}` を返します。レスポンスにそれ以外の情報は含まれません。
+
+- 既定では Web サービス、ポート転送、プロトコル振り分けを確認します（無効なモジュールは対象外）。いずれかのモジュールでリスナーの起動に失敗していると利用不可になります。
+- `?modules=webservice,portforward` を付けると、列挙したモジュールだけを確認します。列挙したモジュールが無効または存在しない場合は利用不可です。`?modules=` を空にすると、プロセスと管理画面が応答するかだけを確認します。未ログインで列挙できるのは `webservice`、`portforward`、`protoroute` だけで、それ以外のモジュールは 400 を返します。有効な API トークンまたはログインセッションがあれば任意のモジュールを列挙できます（例: `?modules=webservice,frp`）。
+- ブロック、LAN 限定アクセス、管理ポートの非公開は通常どおり有効です。セキュアエントリーを設定している場合、リクエストには有効な API トークン（`Authorization: Bearer gtl_xxxx`）が必要です。
+
+```bash
+curl -fsS http://127.0.0.1:16680/api/health
+```
+
+2 台の Gately を keepalived でアクティブ/スタンバイ構成にする詳しい手順は、[冗長構成（アクティブ/スタンバイ）](https://gately.cn/ja/docs/guide/high-availability)を参照してください。

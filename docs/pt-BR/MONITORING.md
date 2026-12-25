@@ -46,7 +46,7 @@ scrape_configs:
 | `gately_upstream_up{listener,site,upstream[,route]}` | gauge | Se o upstream está saudável; backends por caminho e por usuário também têm a label `route` (prefixo do caminho, ou `@` mais a lista de usuários) |
 | `gately_upstream_requests_total{listener,site,upstream[,route]}` | counter | Requisições encaminhadas ao upstream |
 | `gately_upstream_response_bytes_total{listener,site,upstream[,route]}` | counter | Bytes do corpo de resposta devolvidos pelo upstream (sem os dados após upgrade para WebSocket) |
-| `gately_listener_requests_total{listener,action}` | counter | Requisições que o listener atende sozinho: `https_redirect` para HTTP sem criptografia redirecionado para HTTPS, `not_found` para o 404 quando nenhum site corresponde |
+| `gately_listener_requests_total{listener,action}` | counter | Requisições que o listener atende sozinho: `https_redirect` para HTTP sem criptografia redirecionado para HTTPS, `not_found` para o 404 quando nenhum site corresponde, `country_blocked` para conexões e requisições bloqueadas pelo filtro de países do listener |
 | `gately_host_cpu_usage_percent` / `gately_host_memory_used_percent` / `gately_host_disk_used_percent` / `gately_host_load1` | gauge | Uso de CPU, memória e partição do diretório de configuração do host e carga de 1 minuto da última amostra (exportados com o módulo Desempenho ligado; valores que não podem ser lidos são omitidos) |
 | `gately_process_cpu_usage_percent` / `gately_process_resident_memory_bytes` / `gately_process_open_fds` | gauge | CPU do processo do Gately (parte da máquina inteira), memória residente e descritores de arquivo abertos da última amostra (exportados com o módulo Desempenho ligado) |
 | `gately_perf_alerts_firing{rule}` | gauge | Número de objetos em alerta para cada regra de alerta de desempenho habilitada |
@@ -83,3 +83,17 @@ groups:
 ## Dashboard do Grafana
 
 No Grafana, escolha Import, envie o [deploy/grafana/gately-dashboard.json](../../deploy/grafana/gately-dashboard.json) e selecione a sua fonte de dados do Prometheus.
+
+## Verificação de integridade
+
+`GET /api/health` não exige login e serve para o keepalived, balanceadores de carga e verificações de integridade de contêineres saberem se esta máquina pode continuar atendendo: estando tudo bem, responde 200 e `{"status":"ok"}`; caso contrário, 503 e `{"status":"unavailable"}`, sem nenhuma outra informação na resposta.
+
+- Por padrão são verificados o Serviço Web, o redirecionamento de portas e o roteamento de protocolos (módulos desativados são ignorados); se algum módulo tiver falha ao iniciar uma escuta, a máquina é considerada indisponível;
+- `?modules=webservice,portforward` verifica apenas os módulos listados; se um módulo listado estiver desativado ou não existir, a máquina é considerada indisponível. Com `?modules=` vazio, só se verifica se o processo e a interface de administração respondem. Sem login, só é possível listar `webservice`, `portforward` e `protoroute`, e outros módulos retornam 400; com qualquer token de API válido ou uma sessão logada, qualquer módulo pode ser listado (por exemplo `?modules=webservice,frp`);
+- Banimentos, restrição à rede local e porta de administração oculta continuam valendo; se houver um caminho de entrada seguro, a requisição precisa trazer qualquer token de API válido (`Authorization: Bearer gtl_xxxx`).
+
+```bash
+curl -fsS http://127.0.0.1:16680/api/health
+```
+
+Os passos completos para montar dois Gately em modo primário/secundário com o keepalived estão em [Alta disponibilidade](https://gately.cn/pt-BR/docs/guide/high-availability).

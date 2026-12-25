@@ -33,6 +33,7 @@
       "guide/configuration": "Конфигурация и параметры запуска",
       "guide/lists": "Группы, порядок, пакетные операции и дублирование",
       "guide/cli-mcp": "CLI и MCP",
+      "guide/high-availability": "Отказоустойчивость",
       "guide/migration": "Руководство по миграции",
       "guide/benchmarks": "Сравнение производительности",
       "guide/faq": "FAQ",
@@ -53,16 +54,18 @@
       "modules/waf": "Брандмауэр WAF",
       "modules/guard": "Защита от вторжений",
       "modules/knock": "Port Knocking",
-      "modules/tunnels": "Tailscale / NetBird / EasyTier / frp / cloudflared",
+      "modules/tunnels": "Tailscale / NetBird / EasyTier / WireGuard / frp / cloudflared",
       "modules/docker": "Управление Docker",
       "modules/terminal": "Веб-терминал",
       "modules/nettools": "Сетевая диагностика",
       "modules/notify": "Центр уведомлений",
       "modules/perf": "Производительность",
+      "modules/uptime": "Мониторинг доступности",
       "modules/backup": "Резервное копирование конфигурации",
       "modules/tools": "Файлы и инструменты администрирования",
       "guide/security": "Модель безопасности и обещание по приватности",
       "guide/audit": "Аудит и история конфигурации",
+      "guide/timeline": "Хронология сбоев и избранные экземпляры",
       "guide/hardening": "Руководство по усилению защиты",
       "guide/verify": "Проверка релизов",
       "reference/api": "API-токены и OpenAPI",
@@ -98,14 +101,15 @@
   "home": {
     "pill": "Бесплатно и с открытым кодом · Apache-2.0",
     "announce": {
-      "text": "v0.7.5: установка через apt и Homebrew, дополнительная конфигурация управляемых программ, каталог проекта Compose, интерфейс администратора как PWA →",
-      "link": "/ru/news/v0.7.5"
+      "text": "v0.8.1: фильтр стран на слушателе, бэкенды по путям для статических сайтов, общие учётные данные DNS →",
+      "link": "/ru/news/v0.8.1"
     },
     "titleLine1": "Единый вход для ваших self-hosted сервисов",
     "titleLine2": "Обратный прокси, HTTPS, DDNS, обход NAT, WAF и блокировки в одном бинарном файле",
     "lead": "Gately стоит на входе в домашнюю сеть или сервер и берёт на себя путь от интернета до ваших сервисов: держит домен направленным на меняющийся IP, получает и продлевает сертификаты, пропускает все сервисы через один порт 443, ставит перед ними вход и WAF и блокирует адреса, которые сканируют. Установите его на NAS, роутер или облачный сервер и настраивайте всё в браузере.",
     "ctaStart": "Быстрый старт",
     "ctaDownload": "Скачать",
+    "ctaDemo": "Онлайн-демо",
     "product": {
       "overview": "Обзор",
       "tour": "Смотреть 2-минутный обзор",
@@ -154,7 +158,7 @@
         {
           "from": "Вручную запускаемые frpc, cloudflared, tailscaled",
           "module": "Сети и туннели",
-          "text": "Управляемые frp, Cloudflare Tunnel, Tailscale, NetBird и EasyTier с установкой, обновлением и откатом"
+          "text": "Встроенный WireGuard, а также управляемые frp, Cloudflare Tunnel, Tailscale, NetBird и EasyTier с установкой, обновлением и откатом"
         },
         {
           "from": "Пробивка NAT без публичного IPv4",
@@ -192,7 +196,7 @@
       },
       {
         "title": "Сети и туннели",
-        "text": "Запускает и контролирует туннели Tailscale, NetBird, EasyTier, frp (frpc / frps) и cloudflared как управляемые процессы, с онлайн-установкой, обновлением, откатом и удалением."
+        "text": "Встроенный WireGuard. Запускает и контролирует туннели Tailscale, NetBird, EasyTier, frp (frpc / frps) и cloudflared как управляемые процессы, с онлайн-установкой, обновлением, откатом и удалением."
       },
       {
         "title": "Управление Docker",
@@ -224,7 +228,7 @@
       },
       {
         "title": "Центр уведомлений",
-        "text": "Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu и электронная почта; встроенные шаблоны правил и подавление дубликатов."
+        "text": "Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WPush, WeCom, DingTalk, Feishu и электронная почта; встроенные шаблоны правил и подавление дубликатов."
       },
       {
         "title": "Резервное копирование конфигурации",

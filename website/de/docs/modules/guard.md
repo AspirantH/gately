@@ -14,7 +14,7 @@ Einbruchschutz im Stil von fail2ban: Gately erkennt Brute-Force-Versuche in Prot
 - **Eine Sperrliste**: Manuelle Sperren (auch CIDR-Netze und dauerhafte Sperren) und die automatischen Sperren des Webdienstes nach fehlgeschlagener Authentifizierung werden hier verwaltet. Manuelle Sperren dürfen keine Loopback-Adressen umfassen, da über diesen Rechner weitergeleitete Verbindungen alle mit dieser Adresse erscheinen. Sperren werden gespeichert und nach einem Neustart wiederhergestellt;
 - **Größenlimit und Ausnahme nach Anmeldung**: die Sperrliste fasst höchstens 32768 Einträge; ist sie voll, verdrängt eine neue automatische Sperre zuerst einen abgelaufenen Eintrag, dann die älteste befristete automatische Sperre, dauerhafte und manuelle Sperren nie; eine Adresse, die sich erfolgreich an der Verwaltungsoberfläche anmeldet, ist 24 Stunden von Sperren durch Köderports und Portscan-Erkennung ausgenommen (IPv6 je /64); Log-Regeln, Web-Pfadsondierung, TLS-Handshake-Fehler, Klopf-Fehler, Anmeldefehler am Dateidienst und manuelle Sperren gelten weiter;
 - **Steigende Sperren**: Wird eine Adresse innerhalb von 30 Tagen erneut gesperrt, verdoppelt sich die Dauer bis zu einem Höchstwert;
-- **Whitelist**: LAN-, Loopback- und 100.64.0.0/10-Adressen (Tailscale) sowie die IPv6-/64-Netze der Schnittstellen dieses Hosts werden standardmäßig ignoriert (gesperrt wird pro /64, so trifft eine Sperre nicht alle Geräte mit öffentlicher IPv6 im selben LAN); weitere IPs oder Netze lassen sich ergänzen. Eine einzelne IPv6-Adresse auf der Whitelist schützt ihr ganzes /64.
+- **Whitelist**: LAN-, Loopback- und 100.64.0.0/10-Adressen (Tailscale) sowie die IPv6-/64-Netze der Schnittstellen dieses Hosts werden standardmäßig ignoriert (gesperrt wird pro /64, so trifft eine Sperre nicht alle Geräte mit öffentlicher IPv6 im selben LAN); weitere IPs, Netze oder Domainnamen (bis zu 64) lassen sich ergänzen. Bei wechselnder öffentlicher IP eine DDNS-Domain eintragen: Sie wird jede Minute aufgelöst, die aktuelle Adresse gilt als erlaubt, und eine automatische Sperre darauf wird aufgehoben; schlägt die Auflösung fehl, gelten die bisherigen Adressen bis zu 24 Stunden weiter. Wer diesen DNS-Eintrag ändern kann, kann die Whitelist ändern, und eine Domain hinter einem CDN erlaubt die CDN-Knoten; nur eigene Domains eintragen, die direkt auf den eigenen Anschluss zeigen. Eine einzelne IPv6-Adresse auf der Whitelist schützt ihr ganzes /64.
 
 ## Wirkungsbereich
 
@@ -52,6 +52,8 @@ Verwenden Sie `network_mode: host` und gewähren Sie `NET_ADMIN`, damit die Rege
 ```
 
 Ohne diese Berechtigung gelten Sperren weiterhin für Gatelys eigene Dienste. Um Protokolle des Hosts zu lesen, mounten Sie das Protokollverzeichnis in den Container, z. B. `- /var/log:/var/log/host:ro`, und tragen in der Regel `/var/log/host/auth.log` ein. Die Quelle „systemd-Journal“ ist im Container nicht verfügbar.
+
+Das Image verwendet standardmäßig nftables 1.1.1, sodass die geschriebenen Tabellen auch mit dem 1.0.6 von Hosts wie Debian 12 und fnOS aufgelistet werden können. Ist das nft des Hosts 1.1.2 oder neuer und hat bereits Sets angelegt (etwa das nftables-Backend von Docker 29 oder Debian 13), stürzt 1.1.1 beim Lesen dieser Sets ab; Gately erkennt das, wechselt zum im Image enthaltenen nftables 1.1.5 (`/usr/lib/gately/nft/nft`) und protokolliert den Wechsel einmal.
 :::
 
 ## Protokollregeln

@@ -46,7 +46,7 @@ scrape_configs:
 | `gately_upstream_up{listener,site,upstream[,route]}` | gauge | Indique si le serveur amont est en bonne santé ; les backends par chemin et par utilisateur portent en plus une étiquette `route` (préfixe de chemin, ou `@` suivi de la liste des utilisateurs) |
 | `gately_upstream_requests_total{listener,site,upstream[,route]}` | counter | Requêtes transmises au serveur amont |
 | `gately_upstream_response_bytes_total{listener,site,upstream[,route]}` | counter | Octets du corps de réponse renvoyés par le serveur amont (hors données après passage en WebSocket) |
-| `gately_listener_requests_total{listener,action}` | counter | Requêtes traitées par l'écouteur lui-même : `https_redirect` pour le HTTP en clair redirigé vers HTTPS, `not_found` pour le 404 lorsqu'aucun site ne correspond |
+| `gately_listener_requests_total{listener,action}` | counter | Requêtes traitées par l'écouteur lui-même : `https_redirect` pour le HTTP en clair redirigé vers HTTPS, `not_found` pour le 404 lorsqu'aucun site ne correspond, `country_blocked` pour les connexions et requêtes refusées par le filtre pays de l'écouteur |
 | `gately_host_cpu_usage_percent` / `gately_host_memory_used_percent` / `gately_host_disk_used_percent` / `gately_host_load1` | gauge | Utilisation CPU, mémoire et partition du répertoire de configuration de l'hôte et charge sur 1 minute du dernier échantillon (exportés quand le module Performances est actif ; les valeurs illisibles sont omises) |
 | `gately_process_cpu_usage_percent` / `gately_process_resident_memory_bytes` / `gately_process_open_fds` | gauge | CPU du processus Gately (part de la machine entière), mémoire résidente et descripteurs de fichiers ouverts du dernier échantillon (exportés quand le module Performances est actif) |
 | `gately_perf_alerts_firing{rule}` | gauge | Nombre d'objets en alerte pour chaque règle d'alerte de performances activée |
@@ -83,3 +83,17 @@ groups:
 ## Tableau de bord Grafana
 
 Dans Grafana, choisissez Import, téléversez [deploy/grafana/gately-dashboard.json](../../deploy/grafana/gately-dashboard.json) et sélectionnez votre source de données Prometheus.
+
+## Contrôle de santé
+
+`GET /api/health` ne demande aucune connexion et permet à keepalived, aux répartiteurs de charge et aux contrôles de santé de conteneurs de savoir si cette machine peut continuer à servir : quand elle fonctionne normalement, il renvoie 200 et `{"status":"ok"}` ; sinon 503 et `{"status":"unavailable"}`. La réponse ne contient aucune autre information.
+
+- Par défaut, il vérifie le service Web, la redirection de ports et l'aiguillage par protocole (les modules désactivés sont ignorés) ; si un module n'arrive pas à démarrer une écoute, la machine est considérée indisponible.
+- `?modules=webservice,portforward` ne vérifie que les modules listés ; un module listé qui est désactivé ou inexistant rend la machine indisponible. Avec `?modules=` vide, seuls le processus et l'interface d'administration sont vérifiés. Sans connexion, seuls `webservice`, `portforward` et `protoroute` peuvent être listés et les autres modules renvoient 400 ; avec un jeton d'API valide ou une session connectée, tout module peut être listé (par ex. `?modules=webservice,frp`).
+- Les bannissements, l'accès limité au réseau local et le port d'administration masqué s'appliquent normalement ; si un chemin d'accès secret est défini, la requête doit porter un jeton d'API valide (`Authorization: Bearer gtl_xxxx`).
+
+```bash
+curl -fsS http://127.0.0.1:16680/api/health
+```
+
+Les étapes complètes pour monter deux Gately en actif/passif avec keepalived sont décrites dans [Haute disponibilité](https://gately.cn/fr/docs/guide/high-availability).

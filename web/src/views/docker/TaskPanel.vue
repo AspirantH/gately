@@ -10,9 +10,10 @@
         <CircleX v-else :size="16" class="bad" />
         <span class="task-title">{{ task.title || t('docker.taskPanel.defaultTitle') }}</span>
         <!-- 进行中的任务可以中断：拉取、构建等随即中止，批量升级在当前容器处理完后停止 -->
+        <!-- 确认气泡留在浮条内渲染：浮条 z-index 固定 2100，挂到 body 的弹出层从 2000 起递增，会被浮条盖住点不到确定 -->
         <template v-if="task.status === 'running'">
           <span v-if="task.cancelling" class="stopping">{{ t('docker.task.stopping') }}</span>
-          <el-popconfirm v-else :title="t('docker.task.cancelConfirm')" width="260" @confirm="cancelTask(task.id)">
+          <el-popconfirm v-else :title="t('docker.task.cancelConfirm')" width="260" :teleported="false" @confirm="cancelTask(task.id)">
             <template #reference>
               <el-button text size="small" type="danger" :icon="Square" class="task-btn">{{ t('docker.task.cancel') }}</el-button>
             </template>
@@ -80,14 +81,14 @@ function lastLine(task: TrackedTask): string {
   max-width: calc(100vw - 32px);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .task {
   background: var(--el-bg-color-overlay);
   border: 1px solid var(--g-border);
   border-radius: var(--g-radius);
   box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.35);
-  padding: 8px 8px 8px 12px;
+  padding: var(--g-space-3) var(--g-space-3) var(--g-space-3) var(--g-space-5);
   min-width: 0;
 }
 .task.is-error {
@@ -96,13 +97,13 @@ function lastLine(task: TrackedTask): string {
 .task-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   min-height: 28px;
 }
 .task-title {
   flex: 1;
   min-width: 0;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -122,11 +123,11 @@ function lastLine(task: TrackedTask): string {
 }
 .stopping {
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-color-warning);
 }
 .spin {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   animation: spin 1s linear infinite;
 }
 @keyframes spin {
@@ -136,8 +137,8 @@ function lastLine(task: TrackedTask): string {
 }
 .task-line,
 .task-lines {
-  margin: 4px 4px 0 0;
-  font-size: 12px;
+  margin: var(--g-space-1) var(--g-space-1) 0 0;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   white-space: pre-wrap;
   word-break: break-all;
@@ -154,11 +155,11 @@ function lastLine(task: TrackedTask): string {
   overflow: auto;
   background: var(--el-fill-color-lighter);
   border-radius: 6px;
-  padding: 8px;
+  padding: var(--g-space-3);
 }
 .task-err {
-  margin: 4px 4px 0 0;
-  font-size: 12px;
+  margin: var(--g-space-1) var(--g-space-1) 0 0;
+  font-size: var(--g-fs-sm);
   color: var(--el-color-danger);
   word-break: break-all;
 }

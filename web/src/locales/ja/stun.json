@@ -21,7 +21,7 @@
   "localPort": "チャネルのローカルポート",
   "localPortHelp": "0 でランダム。メインルーターが本機でない場合は、ルーターでこのポートを本機に転送する（または UPnP を有効にする）必要があります",
   "autoFirewall": "ファイアウォールを自動で開放",
-  "autoFirewallHelp": "このホストのファイアウォール（nftables / iptables）でチャネルポートを許可し、ルール停止時に削除します。ルーターやファイアウォールを有効にした Linux ホストで Gately を動かす場合に使います（Linux のみ）",
+  "autoFirewallHelp": "このホストのファイアウォール（nftables / iptables、fnOS システムファイアウォール）でチャネルポートを許可し、ルール停止時に削除します。ルーターやファイアウォールを有効にした Linux ホストで Gately を動かす場合に使います（Linux のみ）",
   "firewallTag": "FW",
   "disableForward": "内蔵転送を使用しない",
   "disableForwardHelp": "ルーターがチャネルポートを転送先へ直接転送します。性能は向上しますが、チャネルポートの固定が必要です",
@@ -91,5 +91,7 @@
   "moduleEnabled": "STUN 穿孔モジュールを有効にしました",
   "settingsSaved": "保存しました。ルールを再起動しました",
   "scriptPlaceholder": "例: /data/scripts/notify.sh --rule \"${'{'}ruleName{'}'}\" --port \"${'{'}port{'}'}\"",
-  "ipAccessNote": "内蔵転送にのみ適用され、STUN 問い合わせとチャネル検査には影響しません。リストを編集しても再トラバーサルは行わず、公開ポートは変わりません。UDP はパケットごとに判定します。"
+  "ipAccessNote": "内蔵転送にのみ適用され、STUN 問い合わせとチャネル検査には影響しません。リストを編集しても再トラバーサルは行わず、公開ポートは変わりません。UDP はパケットごとに判定します。",
+  "nameRequired": "ルール名を入力してください",
+  "targetRequired": "転送先アドレスを入力してください"
 }

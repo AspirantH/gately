@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/wangwanjie/gately/internal/dnsprovider"
 	"github.com/wangwanjie/gately/internal/module"
 	"github.com/wangwanjie/gately/internal/resolver"
 )
@@ -93,7 +94,11 @@ func (r lookupResult) ok() bool {
 
 // SelfCheck 实现 module.SelfChecker：检查使用动态地址变量的记录，其域名当前解析结果是否等于本机出口公网地址。
 func (m *Module) SelfCheck(ctx context.Context, env module.CheckEnv) []module.CheckResult {
-	type target struct{ fqdn, typ, want string }
+	type target struct {
+		fqdn, typ, want string
+		task            Task
+		rec             Record
+	}
 	var targets []target
 	seen := map[string]bool{}
 	m.mu.Lock()
@@ -112,9 +117,9 @@ func (m *Module) SelfCheck(ctx context.Context, env module.CheckEnv) []module.Ch
 			var tg target
 			switch {
 			case rec.Type == "A" && strings.Contains(rec.Value, "{ipv4Addr}") && env.PublicIPv4 != "":
-				tg = target{fqdn, "ip4", env.PublicIPv4}
+				tg = target{fqdn, "ip4", env.PublicIPv4, t, rec}
 			case rec.Type == "AAAA" && strings.Contains(rec.Value, "{ipv6Addr}") && env.PublicIPv6 != "":
-				tg = target{fqdn, "ip6", env.PublicIPv6}
+				tg = target{fqdn, "ip6", env.PublicIPv6, t, rec}
 			default:
 				continue
 			}
@@ -139,10 +144,32 @@ func (m *Module) SelfCheck(ctx context.Context, env module.CheckEnv) []module.Ch
 			sem <- struct{}{}
 			defer func() { <-sem }()
 			out[i] = checkRecord(ctx, tg.fqdn, tg.typ, tg.want)
+			if out[i].ID != "ddns.mismatch" {
+				return
+			}
+			if tg.task.cdnProxied(tg.rec) {
+				// 开启代理后域名本就解析到 CDN 节点，与本机地址不同属于正常情况
+				out[i].ID, out[i].Status = "ddns.proxied", module.CheckInfo
+				return
+			}
+			// 接入其他 CDN（如阿里云 ESA）或在内网改写了解析时无法自动识别，允许管理员忽略；
+			// 域名完全无法解析仍会提示，那说明记录本身有问题
+			out[i].Key = "ddns.mismatch|" + tg.typ + "|" + strings.ToLower(tg.fqdn)
 		}()
 	}
 	wg.Wait()
 	return out
+}
+
+// cdnProxied 判断记录是否设置为经服务商代理（Cloudflare 橙色云朵）：解析结果是 CDN 节点的地址。
+// 使用已保存凭据的任务要先解析凭据，才能取到其中的“代理状态”；解析失败按未开启处理。
+func (t Task) cdnProxied(r Record) bool {
+	full, err := t.resolved()
+	if err != nil {
+		return false
+	}
+	meta, ok := dnsprovider.Lookup(full.Provider)
+	return ok && meta.SupportsProxied && full.proxiedOf(r) == "true"
 }
 
 // checkRecord 检查一个域名的解析结果。先用本机 DNS，同时向公共 DNS 复查：
@@ -153,15 +180,18 @@ func checkRecord(ctx context.Context, fqdn, typ, want string) module.CheckResult
 	defer cancel()
 
 	// 本机 DNS 已解析到期望地址时直接返回，公共 DNS 的查询随 lctx 取消而结束（结果写入带缓冲的通道，不会阻塞）
+	// 泛域名（*.example.com）本身不能直接解析，改为查询其下一个探测用的名字
+	qname := probeName(fqdn)
 	pubCh := make(chan lookupResult, 1)
 	lookupPub := publicLookup
 	go func() {
-		addrs, err := lookupPub(lctx, typ, fqdn)
+		addrs, err := lookupPub(lctx, typ, qname)
 		pubCh <- lookupResult{addrs, err}
 	}()
-	addrs, err := systemLookup(lctx, typ, fqdn)
+	addrs, err := systemLookup(lctx, typ, qname)
 	sys := lookupResult{addrs, err}
 
+	// 结果里展示用户配置的域名（泛域名保持 *.example.com）
 	params := map[string]string{"domain": fqdn, "expected": want}
 	if sys.ok() && sys.has(want) {
 		params["resolved"] = joinIPs(sys.addrs)
@@ -186,6 +216,18 @@ func checkRecord(ctx context.Context, fqdn, typ, want string) module.CheckResult
 		params["error"] = lookupErrText(sys.err)
 		return module.CheckResult{ID: "ddns.lookupFailed", Status: module.CheckWarn, Params: params}
 	}
+}
+
+// wildcardProbeLabel 是检查泛域名记录时代替「*」查询的标签；泛解析对任意子域名生效，
+// 用固定且不太可能被单独解析的名字，结果稳定、便于在 DNS 日志里辨认。
+const wildcardProbeLabel = "gately-selfcheck"
+
+// probeName 返回实际用于解析的域名：以「*.」开头的泛域名把「*」换成探测标签，其余原样返回。
+func probeName(fqdn string) string {
+	if rest, ok := strings.CutPrefix(fqdn, "*."); ok {
+		return wildcardProbeLabel + "." + rest
+	}
+	return fqdn
 }
 
 // notFound 判断解析失败是否因为记录不存在（NXDOMAIN 或没有该类型的记录）。

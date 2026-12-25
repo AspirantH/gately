@@ -57,5 +57,21 @@
   "peakRate": "Пик ↓{rx} ↑{tx}",
   "trafficStats": "Статистика трафика",
   "serverNameEdit": "Изменить имя сервера (используется в обзоре, уведомлениях, письмах и резервных копиях; в шаблонах Webhook доступна переменная {'{'}server{'}'})",
-  "serverNameHostname": "Имя хоста системы: {host}"
+  "serverNameHostname": "Имя хоста системы: {host}",
+  "needsAction": "Требует внимания ({count})",
+  "levelError": "Ошибка",
+  "levelWarn": "Предупреждение",
+  "attnItem": "{label}: {value}",
+  "attnMore": "Ещё {count}",
+  "attnLess": "Свернуть",
+  "attnIgnore": "Игнорировать",
+  "attnIgnoreTip": "Скрыть этот пункт; он появится снова, если изменится или повторится после восстановления",
+  "attnIgnored": "Скрыто: {count}",
+  "attnRestore": "Показать снова",
+  "attnNone": "Ничего делать не нужно",
+  "allClear": "Всё в порядке",
+  "allClearHint": "Все включённые службы работают нормально, ничего делать не нужно",
+  "recentEvents": "Последние события",
+  "recentEventsEmpty": "За последние 24 часа нет предупреждений и ошибок",
+  "viewAll": "Показать все"
 }

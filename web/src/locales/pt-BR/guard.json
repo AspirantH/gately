@@ -161,7 +161,12 @@
     "tlsKindsHelp": "Marque os tipos de falha a contar, pelo menos um. Pré-conexões do navegador e trocas de rede do celular também causam «corte no meio do handshake»; use um número folgado.",
     "withinTls": "falhas de handshake em",
     "testReasons": "Motivos da falha",
-    "testReasonsPlaceholder": "Um motivo de falha de handshake por linha, p. ex. EOF ou tls: first record does not look like a TLS handshake; apenas o tipo é testado"
+    "testReasonsPlaceholder": "Um motivo de falha de handshake por linha, p. ex. EOF ou tls: first record does not look like a TLS handshake; apenas o tipo é testado",
+    "sectionMatch": "Correspondência",
+    "sectionBan": "Condições de bloqueio",
+    "nameRequired": "Informe um nome",
+    "targetRequired": "Preencha: {field}",
+    "filterRequired": "Informe pelo menos uma regra de filtro"
   },
   "trap": {
     "title": "Portas armadilha",
@@ -198,7 +203,10 @@
     "ignorePrivate": "Ignorar endereços da LAN",
     "ignorePrivateHelp": "Loopback, endereços privados, 100.64.0.0/10 (NAT de operadora e Tailscale), link-local e as redes IPv6 /64 das interfaces deste host nunca são bloqueados automaticamente, e as portas armadilha e a detecção de varredura os ignoram.",
     "ignoreList": "Endereços permitidos",
-    "ignoreListHelp": "Um IP ou rede CIDR por linha. Nunca são bloqueados automaticamente; bloqueios manuais ignoram a lista de permissões."
+    "ignoreListHelp": "Um IP, rede CIDR ou domínio por linha. Nunca são bloqueados automaticamente. Se o seu IP público muda, informe um domínio DDNS: ele é resolvido a cada minuto, o endereço atual é permitido e qualquer bloqueio automático sobre ele é removido. Bloqueios manuais ignoram a lista de permissões.",
+    "hostPending": "Resolvendo…",
+    "hostFailed": "Falha na resolução",
+    "hostKept": "Falha na resolução; os endereços anteriores continuam valendo"
   },
   "presets": {
     "sshd": {

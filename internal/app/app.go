@@ -26,6 +26,7 @@ import (
 	"github.com/wangwanjie/gately/internal/config"
 	"github.com/wangwanjie/gately/internal/crashlog"
 	"github.com/wangwanjie/gately/internal/demo"
+	"github.com/wangwanjie/gately/internal/dnscreds"
 	"github.com/wangwanjie/gately/internal/events"
 	"github.com/wangwanjie/gately/internal/fileusers"
 	"github.com/wangwanjie/gately/internal/fsperm"
@@ -42,6 +43,7 @@ import (
 	"github.com/wangwanjie/gately/internal/servername"
 	"github.com/wangwanjie/gately/internal/sysstat"
 	"github.com/wangwanjie/gately/internal/thirdauth"
+	"github.com/wangwanjie/gately/internal/timeline"
 	"github.com/wangwanjie/gately/internal/version"
 )
 
@@ -98,10 +100,14 @@ type moduleEntry struct {
 
 // App 是一个运行中的 Gately 实例。
 type App struct {
-	opts       Options
+	opts Options
+	// logDebug 为各模块的临时调试日志（到期自动恢复，见 logstorage.go）
+	logDebug   logDebug
 	store      *config.Store
 	settingsMu sync.RWMutex
 	settings   Settings
+	// selfCheckMu 保护自检忽略列表（selfcheck.json）的读改写
+	selfCheckMu sync.Mutex
 	// onboardMu 保护首次启动引导进度（onboarding.json）的读改写
 	onboardMu sync.Mutex
 	// uiThemeMu 保护管理界面主题偏好（uitheme.json）的写入
@@ -140,6 +146,8 @@ type App struct {
 	tokens     *apitoken.Manager
 	// audit 记录管理后台的操作审计日志
 	audit *audit.Log
+	// timeline 记录按对象聚合的配置变更与事件（故障时间线），初始化失败时为 nil
+	timeline *timeline.Recorder
 	// routes 为最近一次构建处理器时登记的全部接口，用于生成 API 文档
 	routes    []routeInfo
 	routeDocs map[string]module.Doc
@@ -148,6 +156,8 @@ type App struct {
 	startTime time.Time
 	// hostStats 采集概览页展示的主机信息，保存上一次采样用于计算使用率与速率
 	hostStats *sysstat.Collector
+	// instances 拉取并缓存已绑定实例的状态
+	instances *instancePuller
 	// netTraffic 按小时记录网卡收发流量，概览的“流量统计”据此查询
 	netTraffic *nettraffic.Recorder
 	logger     *log.Logger
@@ -232,6 +242,7 @@ func New(opts Options) (_ *App, err error) {
 		sysLogs:    logbuf.New(defaultLogLines, nil),
 		startTime:  time.Now(),
 		hostStats:  sysstat.New(opts.ConfigDir),
+		instances:  newInstancePuller(),
 		logger:     logger,
 		echo:       echo,
 		restartCh:  make(chan struct{}, 1),
@@ -351,6 +362,10 @@ func New(opts Options) (_ *App, err error) {
 	for _, msg := range fileusers.Default.HiddenNotes() {
 		a.sysLogs.Add(logbuf.LevelInfo, "", msg)
 	}
+	// DNS 服务商凭据由 DDNS 任务与证书共用，接口 /api/dnscreds 属于应用本身，须在模块初始化前读取（模块加载时据此解析引用）
+	if err := dnscreds.Default.Init(store); err != nil {
+		return nil, fmt.Errorf("加载 DNS 服务商凭据失败: %w", err)
+	}
 	// 通知中心曾单独设置服务器名称，先迁移为全局名称，模块初始化时不再读取旧字段
 	a.migrateLegacyServerName()
 	// 需要迁移配置的模块先迁移，再统一初始化：迁移可能改写其他模块的配置文件
@@ -391,6 +406,7 @@ func New(opts Options) (_ *App, err error) {
 		return nil, err
 	}
 	a.audit.SetHook(publishAudit)
+	a.initTimeline()
 	a.applyRuntime()
 	if err := a.snapshotDemo(); err != nil {
 		return nil, fmt.Errorf("保存演示快照失败: %w", err)
@@ -414,6 +430,10 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/login/fnos", a.handleGatewayLogin)
 	mux.HandleFunc("GET "+thirdauth.StartPath, a.handleThirdStart)
 	mux.HandleFunc("GET "+thirdauth.CallbackPath, a.handleThirdCallback)
+	// 健康检查免登录，供 keepalived、负载均衡器与容器健康检查调用，见 health.go
+	mux.HandleFunc("GET /api/health", a.handleHealth)
+	rec.addOpen("GET /api/health")
+	rec.docs["GET /api/health"] = module.Doc{Resp: &healthResp{}}
 
 	rec.add("GET /api/session", a.handleSession, "")
 	rec.add("GET /api/status", a.handleStatus, "")
@@ -443,6 +463,22 @@ func (a *App) Handler() http.Handler {
 	rec.add("GET /api/logs", a.logsHandler(a.sysLogs), "")
 	rec.add("GET /api/logs/sources", a.logSourcesHandler(a.sysLogs, nil), "")
 	rec.add("GET /api/logs/export", a.logExportHandler(a.sysLogs, "system"), "")
+	rec.add("GET /api/logs/context", a.logContextHandler(a.sysLogs), "")
+	rec.add("GET /api/logs/multi", a.handleLogsMulti, "")
+	rec.add("GET /api/logs/multi/export", a.handleLogsMultiExport, "")
+	rec.add("GET /api/logs/stats", a.logStatsHandler(a.sysLogs), "")
+	rec.add("GET /api/logs/storage", a.handleLogStorage, "")
+	rec.add("GET /api/logs/debug", a.logDebugHandler("system", a.sysLogs), "")
+	rec.add("POST /api/logs/debug", a.logDebugHandler("system", a.sysLogs), "")
+	rec.add("DELETE /api/logs/debug", a.logDebugHandler("system", a.sysLogs), "")
+	rec.add("POST /api/logs/redact", a.handleLogRedact, "")
+	rec.add("GET /api/logs/timeline", a.handleTimeline, "")
+	rec.add("GET /api/logs/timeline/objects", a.handleTimelineObjects, "")
+	rec.add("GET /api/instances", a.handleInstancesGet, "")
+	rec.add("PUT /api/instances", a.handleInstancesPut, "")
+	rec.add("GET /api/instances/status", a.handleInstancesStatus, "")
+	rec.add("PUT /api/instances/{key}/binding", a.handleInstanceBind, "")
+	rec.add("DELETE /api/instances/{key}/binding", a.handleInstanceUnbind, "")
 	rec.add("POST /api/import/lucky", a.handleLuckyImport, "")
 	rec.add("GET /api/system/settings", a.handleGetSettings, "")
 	rec.add("PUT /api/system/settings", a.handlePutSettings, "")
@@ -465,8 +501,10 @@ func (a *App) Handler() http.Handler {
 	rec.add("GET /api/metrics", a.handleMetrics, "")
 	rec.add("GET /api/history", a.handleHistoryList, "")
 	rec.add("GET /api/history/{name}/{id}/diff", a.handleHistoryDiff, "")
+	rec.add("GET /api/history/{name}/{id}/changes", a.handleHistoryChanges, "")
 	rec.add("POST /api/history/{name}/{id}/restore", a.handleHistoryRestore, "")
 	rec.add("POST /api/system/restore", a.handleRestore, "")
+	rec.add("POST /api/system/restore/check", a.handleRestoreCheck, "")
 	rec.add("POST /api/system/restart", a.handleRestart, "")
 	rec.add("GET /api/system/confirm", a.handleConfirmStatus, "")
 	rec.add("GET /api/system/confirm/connect", a.handleConfirmSocket, "")
@@ -476,8 +514,10 @@ func (a *App) Handler() http.Handler {
 	rec.add("POST /api/system/changeset/apply", a.handleHoldApply, "")
 	rec.add("POST /api/system/changeset/discard", a.handleHoldDiscard, "")
 	rec.add("GET /api/system/access-path", a.handleAccessPath, "")
+	rec.add("GET /api/system/refs/{kind}/{key}", a.handleRefs, "")
 	rec.add("POST /api/system/access-path/check", a.handleAccessCheck, "")
 	rec.add("POST /api/system/selfcheck", a.handleSelfCheck, "")
+	rec.add("PUT /api/system/selfcheck/ignore", a.handleSelfCheckIgnore, "")
 	rec.add("GET /api/system/public-ip", a.handlePublicIP, "")
 	rec.add("POST /api/system/public-ip", a.handlePublicIPRefresh, "")
 	rec.add("GET /api/system/onboarding", a.handleOnboarding, "")
@@ -497,6 +537,11 @@ func (a *App) Handler() http.Handler {
 		rec.add("GET "+prefix+"/logs", a.logsHandler(e.logs), e.mod.ID())
 		rec.add("GET "+prefix+"/logs/sources", a.logSourcesHandler(e.logs, e.mod), e.mod.ID())
 		rec.add("GET "+prefix+"/logs/export", a.logExportHandler(e.logs, e.mod.ID()), e.mod.ID())
+		rec.add("GET "+prefix+"/logs/context", a.logContextHandler(e.logs), e.mod.ID())
+		rec.add("GET "+prefix+"/logs/stats", a.logStatsHandler(e.logs), e.mod.ID())
+		rec.add("GET "+prefix+"/logs/debug", a.logDebugHandler(e.mod.ID(), e.logs), e.mod.ID())
+		rec.add("POST "+prefix+"/logs/debug", a.logDebugHandler(e.mod.ID(), e.logs), e.mod.ID())
+		rec.add("DELETE "+prefix+"/logs/debug", a.logDebugHandler(e.mod.ID(), e.logs), e.mod.ID())
 		rec.add("DELETE "+prefix+"/logs", func(w http.ResponseWriter, r *http.Request) {
 			e.logs.Clear()
 			httpx.OK(w, map[string]bool{"ok": true})
@@ -511,6 +556,8 @@ func (a *App) Handler() http.Handler {
 	for _, m := range a.opts.Absent {
 		rec.add("/api/"+m.ID+"/", a.moduleAbsentHandler(m), m.ID)
 	}
+	// DNS 服务商凭据：/api/dnscreds/credentials 增删改查、/api/dnscreds/providers 服务商列表，按 dnscreds 权限鉴权
+	dnscreds.Default.Routes(prefixRouter{rec: rec, prefix: "/api/dnscreds"})
 	rec.add("GET /api/fileusers", fileusers.Default.HandleGet(a.fileUsersExtra), "")
 	rec.add("PUT /api/fileusers", fileusers.Default.HandlePut(a.fileUsersExtra), "")
 	// 查看共享用户密码明文，路径含 secrets 片段，按 fileusers 写权限鉴权
@@ -527,7 +574,7 @@ func (a *App) Handler() http.Handler {
 	rec.add("GET /api/openapi.json", a.handleOpenAPI, "")
 	a.routes = rec.routes
 	a.routeDocs = rec.docs
-	mux.Handle("/api/", a.requireAuth(a.demoGuard(a.roleGuard(a.defaultPasswordGuard(a.redactReadOnly(a.audit.Middleware(a.demoOverlay(a.confirmGuard(protected)))))))))
+	mux.Handle("/api/", a.requireAuth(a.demoGuard(a.roleGuard(a.defaultPasswordGuard(a.redactReadOnly(a.audit.Middleware(a.timelineMiddleware(a.demoOverlay(a.confirmGuard(protected))))))))))
 	mux.Handle("/", a.staticHandler())
 	// 压缩放在翻译之外，压缩的是翻译后的最终内容；已预压缩的静态资源自带 Content-Encoding，不会重复压缩
 	// 最外层限制请求体读取速度，登录等未认证接口同样受限
@@ -704,6 +751,8 @@ type loginRequest struct {
 	Password string `json:"password"`
 	// Code 为两步验证码，未启用时忽略
 	Code string `json:"code"`
+	// TrustDevice 为真时，验证码通过后在有效期内不再要求此浏览器输入验证码
+	TrustDevice bool `json:"trustDevice"`
 }
 
 // maxActorRunes 是审计记录中未认证请求带来的用户名的最大长度。
@@ -730,10 +779,14 @@ func (a *App) handleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	ip := httpx.ClientIP(r)
 	src, ipTrusted := a.loginSource(r, ip)
-	token, exp, err := a.auth.Login(src, req.Username, req.Password, req.Code)
+	opts := auth.LoginOptions{Code: req.Code, TrustDevice: req.TrustDevice}
+	if c, err := r.Cookie(auth.TOTPTrustCookie); err == nil {
+		opts.Trust = c.Value
+	}
+	res, err := a.auth.LoginWith(src, req.Username, req.Password, opts)
 	if errors.Is(err, auth.ErrTOTPRequired) {
-		// 密码正确但缺少验证码，提示前端显示验证码输入框
-		httpx.WriteJSON(w, http.StatusUnauthorized, map[string]any{"error": err.Error(), "totpRequired": true})
+		// 密码正确但缺少验证码，提示前端显示验证码输入框；totpTrustDays 大于 0 时可选择信任此设备
+		httpx.WriteJSON(w, http.StatusUnauthorized, map[string]any{"error": err.Error(), "totpRequired": true, "totpTrustDays": a.auth.TOTPTrustDays()})
 		return
 	}
 	if err != nil {
@@ -753,7 +806,14 @@ func (a *App) handleLogin(w http.ResponseWriter, r *http.Request) {
 		a.rememberUILanguage(r)
 	}
 	a.sysLogs.Add(logbuf.LevelInfo, "auth", fmt.Sprintf("%s 从 %s 登录", req.Username, ip))
-	a.audit.Record(audit.Entry{Actor: req.Username, IP: ip, Via: audit.Via(r), Category: audit.CategoryLogin, Method: "POST", Path: "/api/login", Status: http.StatusOK, Detail: "密码登录"})
+	// 审计中区分是否输入了验证码、是否新信任了设备
+	detail := "密码登录"
+	if res.ByTrust {
+		detail = "密码登录（受信任设备，未要求验证码）"
+	} else if res.Trust != "" {
+		detail = "密码登录，并信任此设备"
+	}
+	a.audit.Record(audit.Entry{Actor: req.Username, IP: ip, Via: audit.Via(r), Category: audit.CategoryLogin, Method: "POST", Path: "/api/login", Status: http.StatusOK, Detail: detail})
 	events.Publish(events.Event{Type: events.LoginSuccessful, Source: "管理后台", Level: events.LevelInfo,
 		Title: "管理后台登录成功", Message: fmt.Sprintf("%s 从 %s 登录", req.Username, ip), Fields: map[string]string{"ip": ip, "user": req.Username}})
 	a.noteLoginIP(ip, req.Username, "密码")
@@ -762,14 +822,25 @@ func (a *App) handleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	http.SetCookie(w, &http.Cookie{
 		Name:     auth.CookieName,
-		Value:    token,
+		Value:    res.Token,
 		Path:     "/",
-		Expires:  exp,
+		Expires:  res.Exp,
 		HttpOnly: true,
 		SameSite: http.SameSiteStrictMode,
 		Secure:   cookieSecure(r),
 	})
-	httpx.OK(w, map[string]any{"username": req.Username, "expires": exp})
+	if res.Trust != "" {
+		http.SetCookie(w, &http.Cookie{
+			Name:     auth.TOTPTrustCookie,
+			Value:    res.Trust,
+			Path:     "/",
+			Expires:  res.TrustExp,
+			HttpOnly: true,
+			SameSite: http.SameSiteStrictMode,
+			Secure:   cookieSecure(r),
+		})
+	}
+	httpx.OK(w, map[string]any{"username": req.Username, "expires": res.Exp})
 }
 
 func (a *App) handleLogout(w http.ResponseWriter, r *http.Request) {
@@ -809,8 +880,14 @@ func (a *App) handleSession(w http.ResponseWriter, r *http.Request) {
 	if role == auth.RoleAdmin {
 		issue = a.auth.PasswordIssue()
 	}
-	httpx.OK(w, map[string]any{"username": auth.UserFromContext(r.Context()), "role": role, "disabledModules": a.disabledModuleIDs(),
-		"absentModules": a.absentModuleIDs(), "defaultPassword": issue == "default", "passwordIssue": issue})
+	// serverName 为生效的服务器名称（自定义名称优先，否则为主机名），前端放进浏览器标签标题区分同时打开的多台实例
+	resp := map[string]any{"username": auth.UserFromContext(r.Context()), "role": role, "disabledModules": a.disabledModuleIDs(),
+		"absentModules": a.absentModuleIDs(), "defaultPassword": issue == "default", "passwordIssue": issue, "serverName": servername.Get()}
+	// 以 API 令牌访问时返回令牌自身的权限，另一台 Gately 绑定本实例时据此拒绝带写权限的令牌
+	if scopes, ok := r.Context().Value(tokenScopesKey{}).([]string); ok {
+		resp["scopes"] = scopes
+	}
+	httpx.OK(w, resp)
 }
 
 type moduleInfo struct {
@@ -1177,15 +1254,42 @@ func (a *App) logsHandler(buf *logbuf.Buffer) http.HandlerFunc {
 			f.Translate = func(s string) string { return i18n.Tr(lang, s) }
 			f.TranslateMessage = func(e *logbuf.Entry) string { return translateLogMessage(lang, e) }
 		}
+		// raw=1 为原始文本模式：返回服务端记录的原文，不按请求语言翻译（只读身份仍由中间件脱敏）
+		raw := boolParam(q.Get("raw"))
+		if raw && f != nil {
+			f.Translate, f.TranslateMessage = nil, nil
+		}
+		// 水位在查询之前取：查询期间新写入的日志序号更大，下一轮增量拉取仍会取到，不会被边界漏掉
+		setLogHeaders(w, buf)
 		entries := buf.QueryContext(r.Context(), since, before, limit, f)
+		if entries == nil {
+			// 没有命中时返回空数组而不是 null，前端可以直接按数组处理
+			entries = []logbuf.Entry{}
+		}
 		// 这里直接按请求语言翻译好再返回：内存里的日志带着格式串，一次查表就能得到译文，
 		// 交给翻译中间件则只能拿到渲染后的文字、逐句整句匹配。只读身份的响应还要先脱敏再翻译，仍由中间件处理
-		if lang != i18n.SourceLang && !needsRedaction(r) {
+		switch {
+		case raw:
+			i18n.SkipTranslation(r)
+		case lang != i18n.SourceLang && !needsRedaction(r):
 			translateLogEntries(lang, entries)
 			i18n.SkipTranslation(r)
 		}
 		httpx.OK(w, entries)
 	}
+}
+
+// setLogHeaders 在日志接口的响应头里给出查看边界与增量拉取需要的元数据，日志数组协议保持不变：
+//   - X-Log-Head：该模块最新一条日志的序号（不套过滤条件），「从现在看」以它为边界
+//   - X-Log-Oldest：内存缓冲中最早一条的序号，增量拉取的起点比它更早时说明中间有日志已挤出内存
+//   - X-Log-Epoch：本次进程运行的标识，变化说明服务重启过，序号边界需要重新建立
+//   - X-Log-Time：服务端当前时间（RFC 3339，毫秒），边界无法按序号恢复时改按这个时间
+func setLogHeaders(w http.ResponseWriter, buf *logbuf.Buffer) {
+	h := w.Header()
+	h.Set("X-Log-Head", strconv.FormatUint(buf.Head(), 10))
+	h.Set("X-Log-Oldest", strconv.FormatUint(buf.Oldest(), 10))
+	h.Set("X-Log-Epoch", logbuf.BootID())
+	h.Set("X-Log-Time", time.Now().UTC().Format("2006-01-02T15:04:05.000Z07:00"))
 }
 
 // parseSeq 解析日志序号参数，空串视为 0。
@@ -1383,7 +1487,7 @@ func (p prefixRouter) Doc(pattern string, d module.Doc) {
 }
 
 // adminPortsOwner 为管理界面端口在 openports 中的登记名
-const adminPortsOwner = "admin"
+const adminPortsOwner = openports.AdminOwner
 
 // adminPorts 返回管理界面（HTTP 与 HTTPS）监听的端口。只监听回环地址时同样返回：
 // 用户态诱饵监听全部地址，与回环地址上的同一端口同样冲突。

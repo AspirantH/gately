@@ -1,6 +1,6 @@
 # Central de notificações
 
-A Central de notificações assina o barramento interno de eventos do Gately e, de acordo com as suas regras, envia eventos como mudanças de DDNS, expiração de certificados, bloqueios do WAF e falhas de processos para Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu e e-mail. A interface de administração fica no grupo "Automação" da barra lateral → "Notificações".
+A Central de notificações assina o barramento interno de eventos do Gately e, de acordo com as suas regras, envia eventos como mudanças de DDNS, expiração de certificados, bloqueios do WAF e falhas de processos para Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WPush, WeCom, DingTalk, Feishu e e-mail. A interface de administração fica no grupo "Automação" da barra lateral → "Notificações".
 
 ## Como funciona
 
@@ -50,6 +50,7 @@ Clique em "Adicionar canal", escolha um tipo e preencha os campos. Todo canal te
 | Slack | URL do webhook | Nenhum |
 | ServerChan | SendKey | Nenhum |
 | PushPlus | Token | Nenhum |
+| WPush | API Key | Canais de recebimento (vazio é wechat; escolha vários, como app, dingtalk, feishu) |
 
 Os campos de URL exigem um endereço completo começando com `http://` ou `https://`.
 
@@ -154,6 +155,14 @@ Clique em "Adicionar regra":
 Bloqueios do WAF e mudanças de estado de upstream podem ocorrer com frequência. Nas regras que os cobrem, defina um tempo de silêncio de 300 segundos ou mais.
 :::
 
+### Referências antes de excluir ou desativar um canal
+
+Antes de excluir ou desativar um canal, a janela de confirmação lista as regras que o usam. Se a regra tem outros canais ativados, ela apenas perde este; se este é o único canal ativado da regra, os eventos que correspondem a ela deixam de enviar notificações. Ao desativar, a janela aparece apenas se houver referências. As referências são verificadas mais uma vez na confirmação; se a configuração mudou nesse intervalo, a lista é atualizada e uma segunda confirmação é exigida. O endpoint é `GET /api/system/refs/channel/<chave do canal>`.
+
+### Impacto antes de excluir ou desativar uma regra
+
+Antes de excluir ou desativar uma regra, a janela de confirmação lista os eventos que nenhuma regra enviará mais: com base no nível típico de cada evento, são os que esta regra envia e nenhuma das demais regras ativadas com canal ativado enviaria. Ao desativar, a janela só aparece se houver eventos assim; se a regra já estiver desativada ou não tiver canal ativado, ela não envia nada agora e nenhum evento é listado. O endpoint é `GET /api/system/refs/notifyRule/<key da regra>`.
+
 ## Modelos de regra
 
 Ao criar uma regra, clique em um modelo para preencher eventos, nível e tempo de silêncio; depois escolha os canais e salve:
@@ -213,4 +222,4 @@ O botão "Testar" no cartão de um canal envia diretamente a esse canal uma mens
 
 A API correspondente é `POST /api/notify/channels/{key}/test`, que pode ser chamada com o escopo `notify:write` de um [token de API](/pt-BR/docs/reference/api).
 
-O diálogo de edição do canal webhook também tem **Enviar teste**: envia uma notificação de teste com o que está preenchido agora (sem precisar salvar) e a janela de resultado lista os valores de `{title}` e das demais variáveis, a requisição realmente enviada e a resposta, e aponta nomes de variáveis inexistentes no modelo; esse teste não entra nas entregas recentes. O endpoint é `POST /api/notify/channels/test-webhook`.
+O diálogo de edição do canal webhook também tem **Enviar teste**: envia uma notificação de teste com o que está preenchido agora (sem precisar salvar) e a janela de resultado lista os valores de `{title}` e das demais variáveis, a requisição realmente enviada e a resposta, e aponta nomes de variáveis inexistentes no modelo; esse teste não entra nas entregas recentes. O endpoint é `POST /api/notify/channels/test-webhook` (apenas sessões logadas; tokens de API recebem 403).

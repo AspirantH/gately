@@ -14,7 +14,7 @@ Prevención de intrusiones al estilo de fail2ban: Gately detecta ataques de fuer
 - **Una sola lista de bloqueos**: aquí se gestionan los bloqueos manuales (incluidas redes CIDR y bloqueos permanentes) y los bloqueos automáticos por fallos de autenticación del servicio web. Los bloqueos manuales no pueden incluir direcciones de loopback, porque todas las conexiones reenviadas a través de esta máquina aparecen con esa dirección. Los bloqueos se guardan y se restauran tras reiniciar;
 - **Límite de tamaño y exención al iniciar sesión**: la lista de bloqueos admite como máximo 32768 entradas; llena, un nuevo bloqueo automático expulsa primero una entrada caducada y después el bloqueo temporal automático más antiguo, nunca los bloqueos permanentes ni manuales; una dirección que inicia sesión correctamente en el panel de administración queda exenta durante 24 horas de los bloqueos por puertos señuelo y por escaneo de puertos (IPv6 por su /64); las reglas de registro, el sondeo de rutas web, los fallos de handshake TLS, los fallos de llamada, los fallos de inicio de sesión del servicio de archivos y los bloqueos manuales siguen aplicándose;
 - **Bloqueos progresivos**: si una dirección vuelve a bloquearse en 30 días, la duración se duplica hasta un máximo;
-- **Lista blanca**: por defecto se ignoran las direcciones de la LAN, de loopback, de 100.64.0.0/10 (Tailscale) y las redes IPv6 /64 de las interfaces de este equipo (los bloqueos son por /64, así que los dispositivos con IPv6 pública de la misma LAN no caen junto con el infractor), y puedes añadir IP o redes. Una sola dirección IPv6 de la lista blanca protege todo su /64.
+- **Lista blanca**: por defecto se ignoran las direcciones de la LAN, de loopback, de 100.64.0.0/10 (Tailscale) y las redes IPv6 /64 de las interfaces de este equipo (los bloqueos son por /64, así que los dispositivos con IPv6 pública de la misma LAN no caen junto con el infractor), y puedes añadir IP, redes o dominios (hasta 64). Si tu IP pública cambia, indica un dominio DDNS: se resuelve cada minuto, se permite la dirección actual y se levanta cualquier bloqueo automático sobre ella; si la resolución falla, las direcciones anteriores se mantienen hasta 24 horas. Quien pueda cambiar ese registro DNS puede cambiar la lista blanca, y un dominio detrás de una CDN permite los nodos de la CDN: indica solo dominios que controles y que apunten directamente a tu conexión. Una sola dirección IPv6 de la lista blanca protege todo su /64.
 
 ## Dónde se aplican los bloqueos
 
@@ -52,6 +52,8 @@ Usa `network_mode: host` y concede `NET_ADMIN` para que las reglas se escriban e
 ```
 
 Sin ello, los bloqueos siguen aplicándose a los servicios de Gately. Para leer registros del anfitrión, monta el directorio de registros en el contenedor, por ejemplo `- /var/log:/var/log/host:ro`, e indica `/var/log/host/auth.log` en la regla. El origen «diario de systemd» no está disponible dentro de un contenedor.
+
+La imagen usa nftables 1.1.1 de forma predeterminada, así que las tablas que escribe se pueden listar con la versión 1.0.6 incluida en hosts como Debian 12 y fnOS. Cuando el nft del host es 1.1.2 o posterior y ya ha creado conjuntos (por ejemplo, el backend nftables de Docker 29 o Debian 13), 1.1.1 falla al leer esos conjuntos; Gately lo detecta, cambia al nftables 1.1.5 incluido en la imagen (`/usr/lib/gately/nft/nft`) y registra el cambio una vez.
 :::
 
 ## Reglas de registros

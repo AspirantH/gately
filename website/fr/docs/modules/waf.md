@@ -13,6 +13,10 @@ Un pare-feu applicatif web basé sur [Coraza](https://coraza.io/) et OWASP CRS v
 - Peut utiliser un moteur de détection SafeLine auto-hébergé, seul ou avec des groupes de règles ;
 - Plusieurs instances, référencées par les sites selon les besoins.
 
+## Références avant de supprimer ou de désactiver une instance
+
+Avant de supprimer ou de désactiver une instance WAF, la boîte de confirmation liste les sites qui la référencent (y compris les sites par défaut, avec l'indication de l'activation du site et de son écouteur). Lorsque l'instance n'existe pas ou est désactivée, les requêtes de ces sites passent directement, sans aucune inspection. Lors d'une désactivation, la boîte n'apparaît que s'il existe des références. Les références sont revérifiées à la confirmation ; si la configuration a changé entre-temps, la liste est actualisée et une seconde confirmation est demandée. Les comptes en lecture seule peuvent consulter les références via `GET /api/system/refs/waf/<clé de l'instance>`.
+
 ## Recommandations
 
 1. Pour un nouveau site, commencez par « Détection seule » et surveillez les journaux pendant un certain temps pour vous assurer qu'il n'y a pas de faux positifs ;
@@ -29,7 +33,7 @@ Lorsque l'interface d'administration passe par un site protégé par un WAF en p
 
 ## Utilisateurs connectés
 
-Lorsqu'un site active « Faire confiance aux utilisateurs connectés » (voir [Service web](./web)), les visiteurs authentifiés par l'authentification Gately de ce site (authentification web, identités de connexion tierce listées une à une dans la liste d'autorisation, authentification unique des utilisateurs partagés, authentification basique vérifiée) contournent le WAF. Les visiteurs non connectés, les requêtes vers la page de connexion elle-même, les identités tierces autorisées par un joker comme `github:*`, l'authentification déléguée et les liens de partage restent vérifiés.
+Lorsqu'un site active « Faire confiance aux utilisateurs connectés » (voir [Service web](./web)), les visiteurs authentifiés par l'authentification Gately de ce site (authentification web, identités de connexion tierce listées une à une dans la liste d'autorisation, authentification unique des utilisateurs partagés, administrateurs admis par « Ignorer l'authentification avec session d'administration », authentification basique vérifiée) contournent le WAF. Les visiteurs non connectés, les requêtes vers la page de connexion elle-même, les identités tierces autorisées par un joker comme `github:*`, l'authentification déléguée et les liens de partage restent vérifiés.
 
 Avec un Gately à deux niveaux (l'instance externe ne fait que le WAF, l'interne gère la connexion), une fois que le site externe active « Faire confiance au marqueur d'authentification du backend » et que les deux utilisent la même clé, les utilisateurs confirmés comme connectés par l'instance interne contournent aussi le WAF externe ; voir [Service web](./web).
 

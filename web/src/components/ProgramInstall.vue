@@ -331,10 +331,10 @@ defineExpose({ install })
 
 <style scoped>
 .program-install {
-  margin-top: 16px;
+  margin-top: var(--g-space-6);
 }
 .gap {
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .svc-form {
   max-width: 640px;
@@ -345,7 +345,7 @@ defineExpose({ install })
 .line {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
   align-items: center;
   min-height: 32px;
   word-break: break-all;
@@ -362,7 +362,7 @@ defineExpose({ install })
 }
 .head-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex-wrap: wrap;
 }
 .asset-link {

@@ -46,7 +46,7 @@ scrape_configs:
 | `gately_upstream_up{listener,site,upstream[,route]}` | gauge | Whether the upstream is healthy; path-based and per-user backends also carry a `route` label (path prefix or `@` plus the user list) |
 | `gately_upstream_requests_total{listener,site,upstream[,route]}` | counter | Requests forwarded to the upstream |
 | `gately_upstream_response_bytes_total{listener,site,upstream[,route]}` | counter | Response body bytes returned by the upstream (excluding data after a WebSocket upgrade) |
-| `gately_listener_requests_total{listener,action}` | counter | Requests the listener handles itself: `https_redirect` for plain HTTP redirected to HTTPS, `not_found` for the 404 when no site matches |
+| `gately_listener_requests_total{listener,action}` | counter | Requests the listener handles itself: `https_redirect` for plain HTTP redirected to HTTPS, `not_found` for the 404 when no site matches, `country_blocked` for connections and requests rejected by the listener country filter |
 | `gately_host_cpu_usage_percent` / `gately_host_memory_used_percent` / `gately_host_disk_used_percent` / `gately_host_load1` | gauge | Host CPU, memory and config-directory partition usage and 1 minute load from the latest sample (exported while the Performance module is on; values that cannot be read are omitted) |
 | `gately_process_cpu_usage_percent` / `gately_process_resident_memory_bytes` / `gately_process_open_fds` | gauge | CPU of the Gately process (share of the whole machine), resident memory and open file descriptors from the latest sample (exported while the Performance module is on) |
 | `gately_perf_alerts_firing{rule}` | gauge | Number of objects currently firing for each enabled performance alert rule |
@@ -83,3 +83,17 @@ groups:
 ## Grafana dashboard
 
 In Grafana choose Import, upload [deploy/grafana/gately-dashboard.json](../../deploy/grafana/gately-dashboard.json) and select your Prometheus data source.
+
+## Health check
+
+`GET /api/health` needs no sign-in. keepalived, load balancers and container health checks use it to decide whether this machine can keep serving: when healthy it returns 200 with `{"status":"ok"}`, otherwise 503 with `{"status":"unavailable"}`. The response contains nothing else.
+
+- By default it checks the Web service, port forwarding and protocol routing (modules that are not enabled are skipped); if any module has a listener that failed to start, the result is unavailable;
+- `?modules=webservice,portforward` checks only the listed modules instead; a listed module that is not enabled or does not exist counts as unavailable. An empty `?modules=` only checks that the process and the admin UI respond. Without login only `webservice`, `portforward` and `protoroute` may be listed and other modules return 400; with any valid API token or a login session any module may be listed (e.g. `?modules=webservice,frp`);
+- Bans, LAN-only access and hidden admin port still apply. When a security entry is set, the request must carry any valid API token (`Authorization: Bearer gtl_xxxx`).
+
+```bash
+curl -fsS http://127.0.0.1:16680/api/health
+```
+
+For the full steps to run two Gately machines in active/standby mode with keepalived, see [High Availability](https://gately.cn/en/docs/guide/high-availability).

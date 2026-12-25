@@ -94,6 +94,8 @@ type siteHandler struct {
 	pool  *pool
 	// locations 为按路径前缀分流的子后端（最长前缀在前）
 	locations []*locationHandler
+	// hasDenyLocation 表示分路径规则中有拒绝访问的规则，没有时不为每个请求多做一次匹配
+	hasDenyLocation bool
 	// userRoutes 为按认证用户分流的后端，顺序与配置一致
 	userRoutes []*userRouteHandler
 	// fwd 为外部转发认证，未启用时为 nil
@@ -182,6 +184,8 @@ func (h *siteHandler) reqLog(r *http.Request) *logbuf.Logger {
 		logbuf.FieldSite:   h.site.Name,
 		logbuf.FieldMethod: r.Method,
 		logbuf.FieldPath:   r.URL.Path,
+		// 同一请求的访问日志、后端错误、WAF 命中与入侵防护记录使用同一个关联 ID
+		logbuf.FieldRID: logbuf.RIDFrom(r.Context()),
 	})
 }
 
@@ -282,6 +286,13 @@ func buildSiteHandlerShared(s Site, log *logbuf.Logger, auth *authenticator, waf
 		})
 	case TypeStatic:
 		h.handler = h.newStatic(s)
+		// 分路径后端先于静态文件匹配：接口路径转给后端，其余路径（含单页应用回退）返回文件（#216）
+		if len(s.Locations) > 0 {
+			if err := h.buildLocations(); err != nil {
+				return nil, err
+			}
+			h.handler = h.dispatchLocations(h.locations, h.handler)
+		}
 	case TypePanel:
 		h.handler = h.newPanel(s)
 	case TypeText:
@@ -815,7 +826,13 @@ func (h *siteHandler) newProxy(s Site, p *pool, strip string) http.Handler {
 			if att := attemptFrom(r.Context()); att != nil {
 				p.fail(att.current(), err)
 			}
-			h.reqLog(r).Warnf("%s %s%s 后端错误: %v", r.Method, r.Host, r.URL.Path, err)
+			el := h.reqLog(r)
+			if att := attemptFrom(r.Context()); att != nil {
+				if up := att.current(); up != nil && up.url != nil {
+					el = el.With(logbuf.Fields{logbuf.FieldUpstream: up.url.Host})
+				}
+			}
+			el.Warnf("%s %s%s 后端错误: %v", r.Method, r.Host, r.URL.Path, err)
 			// 连接、TLS 握手或等待响应头超时返回 504（与 nginx 一致），其余错误返回 502
 			if isUpstreamTimeout(err) {
 				writeErrorPage(h.errPage, w, r, http.StatusGatewayTimeout, "后端服务响应超时", "站点的后端服务没有在规定时间内响应，请稍后重试。")
@@ -1079,6 +1096,8 @@ func (h *siteHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h.stats.Active.Add(1)
 	defer h.stats.Active.Add(-1)
 	start := time.Now()
+	// 关联 ID 由服务端为每个请求生成，放进请求上下文，访问日志、WAF 与入侵防护的记录据此关联到同一个请求
+	r = r.WithContext(logbuf.WithRID(r.Context(), logbuf.NewRID()))
 	client := clientAddr(r)
 	// 秒级速率按到达计数，近期活动 IP 在到达时记录（WebSocket 等长请求进行中也能看到）
 	h.metrics.rate.add(start.Unix(), 1, 0)
@@ -1098,6 +1117,10 @@ func (h *siteHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	trusted := false
 
 	defer func() {
+		// 分路径规则断开连接的请求没有写出响应，状态码按 444 记录
+		if rec.req != nil && rec.req.pathDenied.Load() == statusClosed {
+			rec.status = statusClosed
+		}
 		// 首字节延迟：协议升级（长连接）、被管理员断开与未写出响应（断开连接）的请求不计入（-1）
 		lat := time.Duration(-1)
 		if rec.countsForLatency() {
@@ -1113,8 +1136,17 @@ func (h *siteHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 			// 末尾按 nginx combined 格式附上 Referer 与 User-Agent，便于区分同一出口 IP 后面的不同设备；
 			// %q 会转义换行等控制字符，防止伪造日志行；三者都由访客控制，先截断再写入
-			h.reqLog(r).With(logbuf.Fields{logbuf.FieldStatus: strconv.Itoa(rec.status), logbuf.FieldDeny: rec.deny, logbuf.FieldAdmin: adminTag(admin, rec.deny)}).
-				Infof("%s %s %s%s %d %dms %q %q", client.Addr(), r.Method, r.Host, clip(uri, maxLogURI), rec.status, time.Since(start).Milliseconds(),
+			// 耗时与实际使用的后端写成字段，日志页据此筛选慢请求、按后端区分；后端地址只记主机与端口
+			dur := time.Since(start)
+			upstreamHost := ""
+			if rec.req != nil {
+				if up := rec.req.upstream.Load(); up != nil && up.url != nil {
+					upstreamHost = up.url.Host
+				}
+			}
+			h.reqLog(r).With(logbuf.Fields{logbuf.FieldStatus: strconv.Itoa(rec.status), logbuf.FieldDeny: rec.deny, logbuf.FieldAdmin: adminTag(admin, rec.deny),
+				logbuf.FieldDur: strconv.FormatInt(dur.Milliseconds(), 10), logbuf.FieldUpstream: upstreamHost}).
+				Infof("%s %s %s%s %d %dms %q %q", client.Addr(), r.Method, r.Host, clip(uri, maxLogURI), rec.status, dur.Milliseconds(),
 					orDash(clip(r.Referer(), maxLogHeader)), orDash(clip(r.UserAgent(), maxLogHeader)))
 		}
 		// 交给入侵防护的路径探测规则计数（444 断开连接同样经过这里）。普通站点上访问控制拒绝后断开的请求按 403 上报，
@@ -1131,12 +1163,18 @@ func (h *siteHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if !h.deflt && (trusted || (rec.req != nil && rec.req.authed.Load())) {
 			return
 		}
+		// 站点体检自己的请求不计入（见 diagconns.go）
+		if isDiagPeer(r.RemoteAddr) {
+			return
+		}
 		status := rec.status
-		if rec.denied && !h.deflt {
+		// 分路径规则拒绝的请求同样按 403 上报：路径是站点主动屏蔽的，普通访客点到页面里的链接不算在探测不存在的路径；
+		// 不限状态码的诱饵路径规则仍会统计
+		if (rec.denied || (rec.req != nil && rec.req.pathDenied.Load() != 0)) && !h.deflt {
 			status = http.StatusForbidden
 		}
 		webprobe.Report(webprobe.Hit{Addr: client.Addr(), Listener: h.listener, Site: h.site.Key, Unknown: h.deflt,
-			Method: r.Method, Host: r.Host, Path: origPath, Status: status})
+			Method: r.Method, Host: r.Host, Path: origPath, Status: status, RID: logbuf.RIDFrom(r.Context())})
 	}()
 
 	// 断开连接的站点不经过访问控制、WAF、跨域、认证与重写，直接断开，与 nginx server 级 return 444 在 rewrite 阶段生效一致。
@@ -1406,6 +1444,9 @@ func (h *siteHandler) serveInner(rec http.ResponseWriter, r *http.Request) {
 		r = h.withIdentity(r, id)
 	}
 	if len(h.rewrites) > 0 && h.applyRewrite(rec, r) {
+		return
+	}
+	if h.serveDenied(rec, r) {
 		return
 	}
 	h.handler.ServeHTTP(rec, r)

@@ -34,17 +34,29 @@ Alibaba Cloud, Cloudflare, Tencent Cloud, DNSPod, Huawei Cloud, GoDaddy, Porkbun
 | Namecheap | Mot de passe Dynamic DNS du domaine (enregistrements A uniquement) | Non |
 | DynDNS2 | Nom d'utilisateur, mot de passe et URL de mise à jour, pour No-IP, Dynu et les autres services compatibles avec le protocole dyndns2 | Non |
 
+## Identifiants enregistrés {#saved-credentials}
+
+Enregistrez une fois les identifiants d'un fournisseur DNS et réutilisez-les dans les tâches DDNS, les certificats et Site rapide. Ajoutez-les via « Plus → Identifiants DNS » sur la page DNS dynamique ou « Identifiants DNS » sur la page Certificats SSL, avec un nom, le fournisseur et les identifiants API.
+
+- En modifiant une tâche DDNS ou un certificat, choisissez « Identifiant enregistré » dans « Identifiant » puis sélectionnez-en un ; le fournisseur suit l'identifiant choisi. « Saisie manuelle » garde les champs dans le formulaire, comme avant.
+- Dès qu'il existe des identifiants, les nouvelles tâches, les certificats et Site rapide présélectionnent le premier utilisable. Les certificats et Site rapide ne listent que les fournisseurs compatibles avec la validation DNS.
+- En saisie manuelle, « Enregistrer comme identifiant » enregistre ce que vous avez saisi (y compris un secret déjà enregistré) et fait passer le formulaire sur cet identifiant.
+- Après modification d'un identifiant, les tâches DDNS qui l'utilisent se resynchronisent aussitôt, et les certificats l'utilisent à leur prochaine émission ou renouvellement. L'« État du proxy » Cloudflare au niveau de la tâche est aussi stocké dans l'identifiant.
+- La liste indique combien de tâches ou de certificats utilisent chaque identifiant. Un identifiant utilisé ne peut être ni supprimé ni changé de fournisseur.
+- Les identifiants sont stockés dans `dnscreds.json` dans le répertoire de configuration et inclus dans les sauvegardes. Les jetons API ont besoin du droit `dnscreds` pour les lire ou les modifier ; afficher un secret demande le droit d'écriture.
+
 ## TTL, état du proxy Cloudflare et rappel personnalisé {#ttl}
 
 - **TTL** : avec un TTL de 0, les nouveaux enregistrements reçoivent la valeur par défaut du fournisseur (elle varie selon le fournisseur, par exemple 1, c'est-à-dire « Automatique », chez Cloudflare), et les mises à jour conservent le TTL existant ou appliquent la valeur par défaut selon l'API du fournisseur ; avec un TTL de 0, un enregistrement dont la valeur n'a pas changé n'est pas réécrit simplement parce que son TTL diffère chez le fournisseur.
-- **État du proxy Cloudflare** : avec Cloudflare comme fournisseur, « État du proxy » accepte `true` ou `false`, et chaque synchronisation règle le proxy (nuage orange) des enregistrements existants sur cette valeur ; vide, l'état du proxy des enregistrements existants n'est pas touché et les nouveaux enregistrements sont créés sans proxy. Les enregistrements proxifiés utilisent toujours un TTL de 1 (Automatique).
+- **État du proxy Cloudflare** : avec Cloudflare comme fournisseur, « État du proxy » dans l'onglet Général propose « Ne pas modifier », « Proxifié (nuage orange) » et « DNS uniquement (nuage gris) ». Proxifié ou DNS uniquement règle les enregistrements existants sur cet état à chaque synchronisation ; « Ne pas modifier » ne touche pas l'état du proxy des enregistrements existants et les nouveaux sont créés sans proxy. Dans l'onglet Enregistrements, chaque enregistrement A, AAAA ou CNAME peut aussi être réglé sur Proxifié ou DNS seul, ce qui remplace le réglage de la tâche ; la valeur par défaut est « Selon tâche ». Avec le proxy, les visiteurs atteignent Cloudflare et seuls les ports HTTP/HTTPS courants fonctionnent ; pour un NAS personnel, DNS seul convient généralement. Après modification et enregistrement, la vérification suivante resynchronise. Les enregistrements proxifiés utilisent toujours un TTL de 1 (Automatique).
 - **Rappel personnalisé** : l'adresse de rappel, les en-têtes et le corps de la requête peuvent utiliser les variables `{ip}`, `{domain}` (domaine complet), `{subDomain}` (enregistrement d'hôte), `{zone}` (domaine racine), `{recordType}`, `{ttl}` (600 quand le TTL vaut 0) et `{timestamp}` (heure Unix actuelle en secondes) ; les valeurs placées dans l'adresse sont encodées pour l'URL.
 
 ## Obtention de l'IP
 
 - **URL** : interroge une adresse de consultation d'IP publique (remplacez-la par le service de votre choix, ou hébergez le vôtre) ;
 - **Interface réseau** : lit directement l'adresse d'une interface réseau précise, adapté aux appareils qui détiennent une IP publique ;
-- **Commande** : exécute une commande et utilise sa sortie, adapté aux configurations réseau atypiques.
+- **Commande** : exécute une commande et utilise sa sortie, adapté aux configurations réseau atypiques ;
+- **Bail DHCPv6** (IPv6 uniquement) : lorsque Gately tourne sur un routeur OpenWrt, récupère l'adresse IPv6 actuelle d'un appareil du réseau local dans les baux DHCPv6 d'odhcpd à partir de son DUID, pour créer des enregistrements AAAA pour les appareils du réseau local. Lors de l'édition de la tâche, choisissez l'appareil dans la liste des baux (nom d'hôte, DUID et adresse actuelle) ou saisissez directement le DUID si l'appareil est hors ligne. Les baux sont lus d'abord avec `ubus call dhcp ipv6leases`, puis à défaut dans le fichier de baux d'odhcpd (`dhcp.odhcpd.leasefile`, `/tmp/odhcpd.leases` par défaut). Avec l'expression régulière de filtre vide, seules les adresses publiques sont utilisées ; sélectionnez une ULA (`fd00::/8`) ou une adresse lien-local explicitement avec une expression comme `^fd`. Si l'appareil a plusieurs adresses, celle dont la durée de validité restante est la plus longue est retenue.
 
 IPv4 et IPv6 sont tous deux pris en charge.
 
@@ -107,7 +119,7 @@ L’état par défaut de la case se règle dans les Paramètres globaux.
 
 ## Paramètres globaux {#settings}
 
-Les Paramètres globaux, dans l’en-tête de la page, contiennent :
+Les Paramètres globaux, dans le menu « Plus » de l’en-tête de la page, contiennent :
 
 - **Activer le module** : tant qu’il est désactivé, l’IP n’est pas vérifiée et aucun enregistrement DNS n’est mis à jour ;
 - **Supprimer aussi chez le fournisseur** : état par défaut de la case « Supprimer aussi chez le fournisseur DNS » lors de la suppression d’un enregistrement ou d’une tâche. Elle est décochée par défaut et reste modifiable à chaque suppression.

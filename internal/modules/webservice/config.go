@@ -264,6 +264,11 @@ type Listener struct {
 	// （开启 HTTP/3 时还有同号 UDP 端口）；只放行监听成功的端口，绑定具体地址时只放行发往该地址的连接，
 	// 只监听回环地址时不放行。监听停用、删除或启动失败时撤销。只对 Gately 所在主机的防火墙有效
 	AutoFirewall bool `json:"autoFirewall"`
+	// CountryMode 与 Countries 为监听级国家过滤（#221），取值同站点的国家过滤。在连接建立时、TLS 握手之前按来源地址判断，
+	// 被拒绝的连接直接断开，不经过任何站点，也不计入入侵防护的握手失败与路径探测规则。
+	// 经 PROXY 协议或可信代理接入的连接在读到请求后按访客真实地址判断，返回 403
+	CountryMode string   `json:"countryMode"`
+	Countries   []string `json:"countries"`
 	// ECH 为 Encrypted Client Hello 设置：开启后访客可以加密 ClientHello 中的真实 SNI，见 ech.go
 	// 请求中省略 ech 时沿用已保存的设置（旧脚本与旧版界面修改监听时不会丢失密钥）
 	ECH   *ECHSettings `json:"ech,omitempty"`
@@ -286,6 +291,9 @@ type Settings struct {
 	// RealPortHeader 为可信代理写入访客源端口的请求头（如 X-Real-Port），为空表示代理不提供端口。
 	// 从请求头取得访客地址时，源端口只能来自这个头；取不到时端口未知，不向后端传递端口头
 	RealPortHeader string `json:"realPortHeader"`
+	// LANCIDRs 为全局额外视为内网的访客网段（IP 或 CIDR），例如 Tailscale、NetBird 等组网使用的 100.64.0.0/10。
+	// 回环、私有与链路本地地址始终算内网；这里的网段同时作用于导航面板的内外网判断与站点准入的“局域网地址无需放行”
+	LANCIDRs []string `json:"lanCidrs"`
 	// AuthSecret 用于签名网页认证 Cookie，首次启动自动生成
 	AuthSecret string `json:"authSecret"`
 	// OAuthProviders 为自建的第三方登录配置
@@ -358,6 +366,27 @@ func parsePrefixes(list []string) ([]netip.Prefix, error) {
 	return iplist.ParsePrefixes(list)
 }
 
+// 全局内网网段允许的最短前缀：过宽的网段（如 0.0.0.0/0）会让所有访客都算内网，准入站点的局域网免放行随之失效
+const (
+	minLANBits4 = 8
+	minLANBits6 = 16
+)
+
+// normalizeLANCIDRs 规范化全局内网网段：去空白去重，格式错误或网段过宽时报错。
+func normalizeLANCIDRs(list []string) ([]string, []netip.Prefix, error) {
+	list = uniqueList(list)
+	ps, err := parsePrefixes(list)
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, p := range ps {
+		if (p.Addr().Is4() && p.Bits() < minLANBits4) || (p.Addr().Is6() && p.Bits() < minLANBits6) {
+			return nil, nil, fmt.Errorf("内网网段 %s 范围过大，IPv4 前缀至少 /%d、IPv6 至少 /%d", p, minLANBits4, minLANBits6)
+		}
+	}
+	return list, ps, nil
+}
+
 // assignSiteKeys 为没有 key 或 key 重复的站点分配新 key。站点的统计、连接与拓扑都按 key 关联，
 // 插在列表中间的新站点（例如复制的站点）不能抢走后面已有站点的 key。
 func (l *Listener) assignSiteKeys() {
@@ -419,6 +448,11 @@ func (l *Listener) Validate() error {
 	if l.AccessPort < 0 || l.AccessPort > 65535 {
 		return errors.New("访问端口无效")
 	}
+	codes, err := normalizeCountryFilter(l.CountryMode, l.Countries)
+	if err != nil {
+		return err
+	}
+	l.Countries = codes
 	for i := range l.Sites {
 		s := &l.Sites[i]
 		if err := s.validate(false); err != nil {
@@ -487,15 +521,33 @@ func (l *Listener) httpsPort() int {
 // 避免一个域名写错导致整个监听被跳过。
 func splitDomains(in []string) (ok, bad []string) {
 	for _, raw := range in {
-		d, valid := hostname.NormalizePattern(raw)
+		d, err := normalizeSiteDomain(raw)
 		switch {
-		case !valid:
+		case err != nil:
 			bad = append(bad, strings.TrimSpace(raw))
 		case d != "" && !slices.Contains(ok, d):
 			ok = append(ok, d)
 		}
 	}
 	return ok, bad
+}
+
+// normalizeSiteDomain 把站点域名规范化为请求 Host 的形式：小写、IPv6 不带方括号、国际化域名转 punycode。
+// 域名后的 /* 与 / 表示该域名下的全部路径，与只写域名等价，去掉后再规范化（#220）；
+// 其余带路径的写法报错并提示改用分路径后端或路径规则，带端口、@ 等永远匹配不上的写法同样报错。
+func normalizeSiteDomain(raw string) (string, error) {
+	s := strings.TrimSpace(raw)
+	if host, rest, found := strings.Cut(s, "/"); found && host != "" && !strings.Contains(s, "://") {
+		if rest != "" && rest != "*" {
+			return "", fmt.Errorf("域名 %q 带有路径，站点域名只匹配主机名；按路径分流请用分路径后端，按路径限制访问请用路径规则", s)
+		}
+		s = host
+	}
+	d, ok := hostname.NormalizePattern(s)
+	if !ok {
+		return "", fmt.Errorf("域名 %q 格式错误", strings.TrimSpace(raw))
+	}
+	return d, nil
 }
 
 // fillDefaults 为站点中留空（零值）的参数补默认值，不做校验、不会失败。保存时由 validate 开头调用；
@@ -553,11 +605,9 @@ func (s *Site) validate(isDefault bool) error {
 	}
 	var domains []string
 	for _, raw := range s.Domains {
-		// 规范化为请求 Host 的形式：小写、IPv6 不带方括号、国际化域名转 punycode；
-		// 带端口、路径、@ 等永远匹配不上的写法直接报错
-		d, ok := hostname.NormalizePattern(raw)
-		if !ok {
-			return fmt.Errorf("域名 %q 格式错误", strings.TrimSpace(raw))
+		d, err := normalizeSiteDomain(raw)
+		if err != nil {
+			return err
 		}
 		if d == "" || slices.Contains(domains, d) {
 			continue

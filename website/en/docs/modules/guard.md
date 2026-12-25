@@ -14,7 +14,7 @@ fail2ban-style intrusion prevention: Gately finds brute-force attempts in logs, 
 - **One ban list**: manual bans (CIDR networks and permanent bans included) and the web service's authentication-failure bans are managed here. Manual bans cannot cover loopback addresses, since connections forwarded through this machine all show that address. Bans are persisted and restored after a restart;
 - **Size limit and sign-in exemption**: the ban list holds at most 32768 entries; when it is full a new automatic ban evicts an expired entry first, then the oldest temporary automatic ban, while permanent and manual bans are never evicted; an address that signs in to the admin console successfully is exempt from decoy-port and port-scan bans for 24 hours (IPv6 by its /64); log rules, web path probing, TLS handshake failures, knock failures, file-service sign-in failures and manual bans still apply;
 - **Escalating bans**: when an address is banned again within 30 days, the duration doubles up to a maximum;
-- **Whitelist**: LAN, loopback, 100.64.0.0/10 (Tailscale) and the IPv6 /64 networks of this host's interfaces are ignored by default (bans are per /64, so public IPv6 devices on the same LAN are not banned along with an offender), and you can add IPs or networks. A single whitelisted IPv6 address protects its whole /64.
+- **Whitelist**: LAN, loopback, 100.64.0.0/10 (Tailscale) and the IPv6 /64 networks of this host's interfaces are ignored by default (bans are per /64, so public IPv6 devices on the same LAN are not banned along with an offender), and you can add IPs, networks or domain names (up to 64). If your public IP changes, enter a DDNS domain: it is resolved every minute, the current address is whitelisted and any automatic ban on it is lifted; if resolution fails, the previous addresses are kept for up to 24 hours. Whoever can change that DNS record can change the whitelist, and a domain behind a CDN whitelists the CDN nodes, so only enter domains you control that point directly at your own connection. A single whitelisted IPv6 address protects its whole /64.
 
 ## Where bans apply
 
@@ -52,6 +52,8 @@ Use `network_mode: host` and grant `NET_ADMIN` so the rules are written to the h
 ```
 
 Without it, bans still apply to Gately's own services. To read host logs, mount the log directory into the container, e.g. `- /var/log:/var/log/host:ro`, and enter `/var/log/host/auth.log` in the jail. The systemd journal source is not available in a container.
+
+The image uses nftables 1.1.1 by default, so the tables it writes can still be listed by the 1.0.6 shipped with hosts such as Debian 12 and fnOS. When the host's nft is 1.1.2 or later and has created sets (for example Docker 29's nftables backend or Debian 13), 1.1.1 crashes while reading those sets; Gately detects this, switches to the nftables 1.1.5 bundled in the image (`/usr/lib/gately/nft/nft`) and logs the switch once.
 :::
 
 ## Log jails

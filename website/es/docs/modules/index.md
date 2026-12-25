@@ -2,7 +2,7 @@
 
 Cada capacidad de Gately es un módulo independiente. Cada uno se puede activar, desactivar y configurar por separado, y guarda su configuración en un archivo JSON de texto plano.
 
-Puedes desactivar un módulo completo en «Ajustes → Módulos». Un módulo desactivado sigue cargando su configuración, pero no inicia servicios, no ofrece API de administración (sus endpoints devuelven 403) y se oculta de la interfaz; su configuración se conserva y vuelve a aplicarse cuando lo reactivas. Los módulos de los que dependen otros no se pueden desactivar, y los cambios se aplican tras un reinicio.
+Puedes desactivar un módulo completo en «Ajustes → Módulos». Un módulo desactivado sigue cargando su configuración, pero no inicia servicios, no ofrece API de administración (sus endpoints devuelven 403) y se oculta de la interfaz; su configuración se conserva y vuelve a aplicarse cuando lo reactivas. Los módulos de los que dependen otros no se pueden desactivar, y los cambios se aplican tras un reinicio. Al guardar, si hay módulos recién desactivados, se listan primero y se pide confirmación.
 
 ## Compilación personalizada {#custom-build}
 
@@ -23,10 +23,12 @@ Para los módulos que no se compilaron en una compilación personalizada, sus ar
 | Prevención de intrusiones | Reglas de registros (al estilo fail2ban), puertos trampa y detección de escaneos, con bloqueos sincronizados en nftables | [Ver](/es/docs/modules/guard) |
 | Port Knocking | Autorización de paquete único (SPA) compatible con fwknop: el cortafuegos bloquea puertos como SSH, y Reenvío de puertos, Enrutamiento por protocolo y STUN abren según la llamada | [Ver](/es/docs/modules/knock) |
 | Tailscale / NetBird / EasyTier / frp / cloudflared | Redes y traversal NAT con binarios oficiales gestionados | [Ver](/es/docs/modules/tunnels) |
+| WireGuard | Interfaces WireGuard integradas, como servidor o cliente, para conectar servidores, routers y redes internas de varios sitios | [Ver](/es/docs/modules/tunnels#wireguard) |
 | Docker | Creación y edición de contenedores, registros y terminal, Compose, actualización de imágenes, redes y volúmenes | [Ver](/es/docs/modules/docker) |
 | Terminal web | SSH, Telnet, shell local, gestor de archivos SFTP, sesiones persistentes | [Ver](/es/docs/modules/terminal) |
 | Diagnóstico de red | Ping, traceroute, sondeo de puertos, consultas DNS, prueba de velocidad, escaneo de la red local | [Ver](/es/docs/modules/nettools) |
 | Centro de notificaciones | Envío de eventos por varios canales y reglas | [Ver](/es/docs/modules/notify) |
 | Rendimiento | Tendencias del host, el proceso y los sitios (incluido el tiempo hasta el primer byte), alertas por umbral y duración | [Ver](/es/docs/modules/perf) |
+| Monitorización de disponibilidad | Comprobaciones de disponibilidad HTTP, TCP e ICMP, fallo tras varios intentos, ventanas de mantenimiento y avisos de recuperación | [Ver](/es/docs/modules/uptime) |
 | Copia de seguridad de la configuración | Copias cifradas, política de retención, copia programada y restauración | [Ver](/es/docs/modules/backup) |
 | Archivos y herramientas de operación | WebDAV, FTP, SMB, File Browser, montajes de almacenamiento, Wake-on-LAN, tareas programadas | [Ver](/es/docs/modules/tools) |

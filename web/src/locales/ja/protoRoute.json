@@ -114,7 +114,7 @@
   },
   "routeMinecraftPlaceholder": "サーバーアドレス（1 行に 1 つ）：mc.example.com、*.example.com または *。空にするとすべての Minecraft 接続に一致します",
   "ipAccessNote": "プロトコル判別の前に判定し、拒否した接続はデータを読み取らず、ルートのヒット数にも数えません。リストを編集しても待ち受けは中断しません。",
-  "autoFirewallHelp": "ローカルのファイアウォール（nftables / iptables / ip6tables）でこのルールがリッスンに成功したポートだけを許可します。連続するポートは 1 つのルールにまとめ、リッスンアドレスを指定した場合はそのアドレス宛てだけを許可します。ルールの無効化・削除時に取り消します。OpenWrt などのルーターやファイアウォールを有効にした Linux ホストで Gately を動かす場合に使います",
+  "autoFirewallHelp": "ローカルのファイアウォール（nftables / iptables / ip6tables、fnOS システムファイアウォール）でこのルールがリッスンに成功したポートだけを許可します。連続するポートは 1 つのルールにまとめ、リッスンアドレスを指定した場合はそのアドレス宛てだけを許可します。ルールの無効化・削除時に取り消します。OpenWrt などのルーターやファイアウォールを有効にした Linux ホストで Gately を動かす場合に使います",
   "protoSpaShort": "ノック",
   "spaTarget": "ポートノッキング",
   "routeKnock": "ノック必須",
@@ -125,5 +125,11 @@
   "targetWebText": "ローカル Web {name}",
   "targetWebDisabled": "（無効）",
   "targetWebMissing": "（存在しません）",
-  "targetWebHelp": "接続はプロセス内でこの Web リスナーに直接渡されます。ループバックソケットも、Web サービス用の追加ポートも、PROXY プロトコルも不要で、サイトには訪問者の実アドレスが見えます。宛先アドレス・ポート・PROXY プロトコルの入力は不要です。リスナーが動作していない場合、接続は切断されます。"
+  "targetWebHelp": "接続はプロセス内でこの Web リスナーに直接渡されます。ループバックソケットも、Web サービス用の追加ポートも、PROXY プロトコルも不要で、サイトには訪問者の実アドレスが見えます。宛先アドレス・ポート・PROXY プロトコルの入力は不要です。リスナーが動作していない場合、接続は切断されます。",
+  "protocolRequired": "プロトコルを 1 つ以上選択してください",
+  "listenPortsRequired": "待ち受けポートを入力してください（例: 443、8000-8010）",
+  "sectionBehavior": "動作",
+  "routeMoveUp": "ルートを上へ移動",
+  "routeMoveDown": "ルートを下へ移動",
+  "routeRemove": "ルートを削除"
 }

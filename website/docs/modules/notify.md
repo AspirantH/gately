@@ -1,6 +1,6 @@
 # 通知中心
 
-通知中心订阅 Gately 内部的事件总线，按规则把 DDNS 变更、证书到期、WAF 拦截、进程异常等事件推送到 Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、Server酱、PushPlus、企业微信、钉钉、飞书和邮件。管理界面位于侧边栏「自动化」分组 → 「通知中心」。
+通知中心订阅 Gately 内部的事件总线，按规则把 DDNS 变更、证书到期、WAF 拦截、进程异常等事件推送到 Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、Server酱、PushPlus、WPush、企业微信、钉钉、飞书和邮件。管理界面位于侧边栏「自动化」分组 → 「通知中心」。
 
 ## 工作方式
 
@@ -50,6 +50,7 @@
 | Slack | Webhook 地址 | 无 |
 | Server酱 | SendKey | 无 |
 | PushPlus | Token | 无 |
+| WPush | API Key | 接收渠道（留空为 wechat，可多选 app、钉钉、飞书等） |
 
 地址类字段需要以 `http://` 或 `https://` 开头的完整地址。
 
@@ -154,6 +155,14 @@
 WAF 拦截和上游状态变化可能频繁发生，建议为这类规则设置 300 秒以上的静默时间。
 :::
 
+### 删除或停用渠道前的引用提示
+
+删除或停用渠道前，确认框列出使用它的规则：规则还有其他启用的渠道时只是少了这一个；这是规则唯一启用的渠道时，命中该规则的事件将不再发出通知。停用时只有存在引用才会弹出确认框。确认时会再核对一次，期间配置有变化则更新列表并要求再次确认。接口为 `GET /api/system/refs/channel/<渠道 key>`。
+
+### 删除或停用规则前的影响提示
+
+删除或停用规则前，确认框列出之后不再有任何规则推送的事件：按各类事件的典型级别，找出这条规则会推送、而其余启用且有启用渠道的规则都不会推送的事件。停用时只有存在这类事件才会弹出确认框；规则本身已停用或没有启用的渠道时，它现在就不推送，不会列出事件。接口为 `GET /api/system/refs/notifyRule/<规则 key>`。
+
 ## 规则模板
 
 新建规则时可以点击模板预填事件、级别与静默时间，再选择渠道保存：
@@ -213,4 +222,4 @@ WAF 拦截和上游状态变化可能频繁发生，建议为这类规则设置 
 
 对应接口为 `POST /api/notify/channels/{key}/test`，可通过 [API 令牌](/docs/reference/api) 的 `notify:write` 权限调用。
 
-Webhook 渠道的编辑框里另有「发送测试」：用当前填写的内容（不必先保存）发送一条测试通知，结果窗口列出 `{title}` 等变量本次的取值、实际发出的请求与响应，并提示模板中不存在的变量名；这种测试不写入「最近投递」。对应接口为 `POST /api/notify/channels/test-webhook`。
+Webhook 渠道的编辑框里另有「发送测试」：用当前填写的内容（不必先保存）发送一条测试通知，结果窗口列出 `{title}` 等变量本次的取值、实际发出的请求与响应，并提示模板中不存在的变量名；这种测试不写入「最近投递」。对应接口为 `POST /api/notify/channels/test-webhook`（仅登录会话可用，API 令牌返回 403）。

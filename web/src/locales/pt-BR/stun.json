@@ -21,7 +21,7 @@
   "localPort": "Porta local do canal",
   "localPortHelp": "0 significa aleatória. Se o roteador principal não for esta máquina, redirecione esta porta para esta máquina no roteador (ou ative o UPnP)",
   "autoFirewall": "Liberar porta no firewall",
-  "autoFirewallHelp": "Libera a porta do canal no firewall deste host (nftables / iptables) e remove a regra ao parar; para o Gately em um roteador ou host Linux com firewall ativo. Somente Linux",
+  "autoFirewallHelp": "Libera a porta do canal no firewall deste host (nftables / iptables, firewall do sistema do fnOS) e remove a regra ao parar; para o Gately em um roteador ou host Linux com firewall ativo. Somente Linux",
   "firewallTag": "Firewall",
   "disableForward": "Pular o encaminhamento integrado",
   "disableForwardHelp": "O roteador encaminha a porta do canal direto para o destino, com melhor desempenho, mas a porta do canal precisa ser fixa",
@@ -91,5 +91,7 @@
   "moduleEnabled": "Módulo de travessia STUN ativado",
   "settingsSaved": "Salvo; regras reiniciadas",
   "scriptPlaceholder": "ex.: /data/scripts/notify.sh --rule \"${'{'}ruleName{'}'}\" --port \"${'{'}port{'}'}\"",
-  "ipAccessNote": "Vale só para o encaminhamento integrado; consultas STUN e a verificação do canal não são afetadas. Editar a lista não refaz a travessia, então a porta pública continua a mesma; o UDP é verificado por pacote."
+  "ipAccessNote": "Vale só para o encaminhamento integrado; consultas STUN e a verificação do canal não são afetadas. Editar a lista não refaz a travessia, então a porta pública continua a mesma; o UDP é verificado por pacote.",
+  "nameRequired": "Informe um nome para a regra",
+  "targetRequired": "Informe o endereço de destino do encaminhamento"
 }

@@ -13,6 +13,10 @@ Un cortafuegos de aplicaciones web basado en [Coraza](https://coraza.io/) y OWAS
 - Puede usar un motor de detección SafeLine autoalojado, solo o junto con grupos de reglas;
 - Varias instancias, a las que los sitios hacen referencia según necesiten.
 
+## Referencias antes de eliminar o desactivar una instancia
+
+Antes de eliminar o desactivar una instancia de WAF, el cuadro de confirmación enumera los sitios que la referencian (incluidos los sitios por defecto, con la indicación de si el sitio y su listener están activados). Si la instancia no existe o está desactivada, las solicitudes a esos sitios pasan directamente sin ninguna inspección. Al desactivar, el cuadro aparece solo si hay referencias. Las referencias se comprueban una vez más al confirmar; si la configuración cambió entretanto, la lista se actualiza y se pide una segunda confirmación. Las cuentas de solo lectura pueden ver las referencias mediante `GET /api/system/refs/waf/<clave de la instancia>`.
+
 ## Recomendaciones
 
 1. En un sitio nuevo, empieza con «Solo detectar» y observa los registros durante un tiempo para confirmar que no hay falsos positivos;
@@ -29,7 +33,7 @@ Cuando el panel de administración se publica mediante proxy inverso a través d
 
 ## Usuarios autenticados
 
-Cuando un sitio activa «Confiar en usuarios autenticados» (consulte [Servicio web](./web)), los visitantes autenticados por la autenticación de Gately de ese sitio (autenticación web, identidades de inicio de sesión de terceros enumeradas una a una en la lista de permitidos, inicio de sesión único de usuarios compartidos, autenticación básica verificada) omiten el WAF. Los visitantes sin sesión, las solicitudes a la propia página de inicio de sesión, las identidades de terceros permitidas mediante un comodín como `github:*`, la autenticación delegada y los enlaces compartidos se siguen comprobando.
+Cuando un sitio activa «Confiar en usuarios autenticados» (consulte [Servicio web](./web)), los visitantes autenticados por la autenticación de Gately de ese sitio (autenticación web, identidades de inicio de sesión de terceros enumeradas una a una en la lista de permitidos, inicio de sesión único de usuarios compartidos, administradores admitidos por «Omitir autenticación con sesión de administración», autenticación básica verificada) omiten el WAF. Los visitantes sin sesión, las solicitudes a la propia página de inicio de sesión, las identidades de terceros permitidas mediante un comodín como `github:*`, la autenticación delegada y los enlaces compartidos se siguen comprobando.
 
 Con Gately en dos niveles (la instancia externa solo hace WAF y la interna gestiona el inicio de sesión), cuando el sitio externo activa «Confiar en la marca de autenticación del backend» y ambas usan la misma clave, los usuarios que la instancia interna confirma como autenticados también omiten el WAF externo; consulte [Servicio web](./web).
 

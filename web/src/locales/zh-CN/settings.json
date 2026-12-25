@@ -60,7 +60,9 @@
     "maxFailures": "连续失败上限",
     "maxFailuresHelp": "同一来源连续输错密码达到次数后锁定，0 使用默认值",
     "lockMinutes": "锁定时长",
-    "lockMinutesHelp": "分钟，0 使用默认值"
+    "lockMinutesHelp": "分钟，0 使用默认值",
+    "totpTrustDays": "二次验证有效期",
+    "totpTrustDaysHelp": "天，0 表示每次登录都要求验证码。登录时勾选信任此设备后，在有效期内用密码登录不再输入验证码；修改密码、重新设置两步验证或退出所有设备后需要重新验证。"
   },
   "thirdLogin": {
     "title": "第三方登录",
@@ -331,5 +333,9 @@
     "setSuccess": "存储密码保护已更新",
     "unlockSuccess": "存储密码已解锁",
     "obfuscatedOnly": "仅混淆"
+  },
+  "anchors": {
+    "label": "本页设置项",
+    "dirty": "此处有未保存的修改"
   }
 }

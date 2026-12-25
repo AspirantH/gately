@@ -1,6 +1,6 @@
 # Centre de notifications
 
-Le Centre de notifications s'abonne au bus d'événements interne de Gately et, selon vos règles, envoie des événements tels que les changements DDNS, l'expiration des certificats, les blocages WAF et les défaillances de processus vers Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu et e-mail. L'interface d'administration se trouve dans le groupe « Système » de la barre latérale → « Notifications ».
+Le Centre de notifications s'abonne au bus d'événements interne de Gately et, selon vos règles, envoie des événements tels que les changements DDNS, l'expiration des certificats, les blocages WAF et les défaillances de processus vers Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WPush, WeCom, DingTalk, Feishu et e-mail. L'interface d'administration se trouve dans le groupe « Système » de la barre latérale → « Notifications ».
 
 ## Fonctionnement
 
@@ -50,6 +50,7 @@ Cliquez sur « Ajouter un canal », choisissez un type et renseignez les champs.
 | Slack | URL du webhook | Aucun |
 | ServerChan | SendKey | Aucun |
 | PushPlus | Token | Aucun |
+| WPush | API Key | Canaux de réception (vide = wechat ; plusieurs possibles comme app, dingtalk, feishu) |
 
 Les champs d'URL nécessitent une adresse complète commençant par `http://` ou `https://`.
 
@@ -154,6 +155,14 @@ Cliquez sur « Ajouter une règle » :
 Les blocages WAF et les changements d'état des amonts peuvent être fréquents. Pour les règles qui les couvrent, définissez un temps de silence de 300 secondes ou plus.
 :::
 
+### Références avant de supprimer ou de désactiver un canal
+
+Avant de supprimer ou de désactiver un canal, la boîte de confirmation liste les règles qui l'utilisent. Si la règle a d'autres canaux activés, elle perd simplement celui-ci ; s'il s'agit du seul canal activé de la règle, les événements correspondant à cette règle n'enverront plus aucune notification. Lors d'une désactivation, la boîte n'apparaît que s'il existe des références. Les références sont revérifiées à la confirmation ; si la configuration a changé entre-temps, la liste est actualisée et une seconde confirmation est demandée. Le point d'accès est `GET /api/system/refs/channel/<clé du canal>`.
+
+### Impact avant de supprimer ou de désactiver une règle
+
+Avant de supprimer ou de désactiver une règle, la boîte de confirmation liste les événements qu'aucune règle n'enverra plus : d'après le niveau typique de chaque événement, ce sont ceux que cette règle envoie et qu'aucune autre règle activée disposant d'un canal activé n'enverrait. Lors d'une désactivation, la boîte n'apparaît que s'il existe de tels événements ; si la règle est déjà désactivée ou n'a aucun canal activé, elle n'envoie rien actuellement et aucun événement n'est listé. Le point d'accès est `GET /api/system/refs/notifyRule/<key de la règle>`.
+
 ## Modèles de règles
 
 Lors de la création d'une règle, cliquez sur un modèle pour préremplir les événements, le niveau et le temps de silence, puis choisissez les canaux et enregistrez :
@@ -213,4 +222,4 @@ Le bouton « Tester » sur la carte d'un canal envoie directement à ce canal un
 
 L'API correspondante est `POST /api/notify/channels/{key}/test`, qui peut être appelée avec le scope `notify:write` d'un [jeton d'API](/fr/docs/reference/api).
 
-La boîte d'édition du canal webhook propose aussi **Envoyer un test** : elle envoie une notification de test avec ce qui est saisi maintenant (sans enregistrer d'abord) ; la fenêtre de résultat liste les valeurs de `{title}` et des autres variables, la requête réellement envoyée et la réponse, et signale les noms de variables du modèle qui n'existent pas. Ce test n'est pas ajouté aux livraisons récentes. Le point d'accès est `POST /api/notify/channels/test-webhook`.
+La boîte d'édition du canal webhook propose aussi **Envoyer un test** : elle envoie une notification de test avec ce qui est saisi maintenant (sans enregistrer d'abord) ; la fenêtre de résultat liste les valeurs de `{title}` et des autres variables, la requête réellement envoyée et la réponse, et signale les noms de variables du modèle qui n'existent pas. Ce test n'est pas ajouté aux livraisons récentes. Le point d'accès est `POST /api/notify/channels/test-webhook` (sessions connectées uniquement ; les jetons d'API reçoivent 403).

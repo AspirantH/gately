@@ -33,6 +33,7 @@
       "guide/configuration": "設定と起動オプション",
       "guide/lists": "リストのグループ化・並べ替え・一括操作・複製",
       "guide/cli-mcp": "コマンドラインと MCP",
+      "guide/high-availability": "冗長構成（アクティブ/スタンバイ）",
       "guide/migration": "移行ガイド",
       "guide/benchmarks": "性能比較",
       "guide/faq": "よくある質問",
@@ -53,16 +54,18 @@
       "modules/waf": "WAF ファイアウォール",
       "modules/guard": "侵入防御",
       "modules/knock": "ポートノッキング",
-      "modules/tunnels": "Tailscale / NetBird / EasyTier / frp / cloudflared",
+      "modules/tunnels": "Tailscale / NetBird / EasyTier / WireGuard / frp / cloudflared",
       "modules/docker": "Docker 管理",
       "modules/terminal": "Web ターミナル",
       "modules/nettools": "ネットワーク診断",
       "modules/notify": "通知センター",
       "modules/perf": "パフォーマンス監視",
+      "modules/uptime": "可用性監視",
       "modules/backup": "設定バックアップ",
       "modules/tools": "ファイルと運用ツール",
       "guide/security": "セキュリティモデルとプライバシーの約束",
       "guide/audit": "監査ログと設定履歴",
+      "guide/timeline": "障害タイムラインとインスタンスのお気に入り",
       "guide/hardening": "ハードニングの推奨事項",
       "guide/verify": "リリースの検証",
       "reference/api": "API トークンと OpenAPI",
@@ -98,14 +101,15 @@
   "home": {
     "pill": "無料・オープンソース · Apache-2.0",
     "announce": {
-      "text": "v0.7.5 リリース：apt と Homebrew でのインストール、管理対象プログラムの追加設定、Compose のプロジェクトディレクトリ、管理画面の PWA 対応 →",
-      "link": "/ja/news/v0.7.5"
+      "text": "v0.8.1 リリース：リスナーの国フィルター、静的サイトのパス別バックエンド、DNS 認証情報の再利用 →",
+      "link": "/ja/news/v0.8.1"
     },
     "titleLine1": "セルフホストサービスの統一された入口",
     "titleLine2": "リバースプロキシ、HTTPS、DDNS、NAT 越え、WAF、BAN をひとつのバイナリで",
     "lead": "Gately ゲートウェイは自宅ネットワークやサーバーの入口に置き、インターネットからサービスまでの経路を引き受けます。変わる IP にドメインを追従させ、証明書を自動で発行・更新し、すべてのサービスを 443 番ポートひとつで振り分け、各サイトの前にログインと WAF を置き、探索や総当たりを行うアドレスを自動で BAN します。NAS、ルーター、クラウドサーバーに入れて、設定はすべてブラウザーで行います。",
     "ctaStart": "クイックスタート",
     "ctaDownload": "ダウンロード",
+    "ctaDemo": "デモを試す",
     "product": {
       "overview": "概要",
       "tour": "2 分間のツアー動画を見る",
@@ -154,7 +158,7 @@
         {
           "from": "手動で動かす frpc、cloudflared、tailscaled",
           "module": "ネットワーク接続と NAT 越え",
-          "text": "frp、Cloudflare Tunnel、Tailscale、NetBird、EasyTier を管理。インストール、更新、ロールバック付き"
+          "text": "WireGuard を内蔵。frp、Cloudflare Tunnel、Tailscale、NetBird、EasyTier を管理。インストール、更新、ロールバック付き"
         },
         {
           "from": "グローバル IPv4 がないときのホールパンチング",
@@ -192,7 +196,7 @@
       },
       {
         "title": "ネットワーク接続と NAT 越え",
-        "text": "Tailscale、NetBird、EasyTier、frp（frpc / frps）、cloudflared トンネルをプロセス管理方式で統合し、オンラインでのインストール、更新、ロールバック、アンインストールに対応します。"
+        "text": "WireGuard を内蔵。Tailscale、NetBird、EasyTier、frp（frpc / frps）、cloudflared トンネルをプロセス管理方式で統合し、オンラインでのインストール、更新、ロールバック、アンインストールに対応します。"
       },
       {
         "title": "Docker 管理",
@@ -224,7 +228,7 @@
       },
       {
         "title": "通知センター",
-        "text": "Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、ServerChan、PushPlus、WeCom、DingTalk、Feishu、メール。ルールテンプレートを内蔵し、サイレントと重複排除に対応します。"
+        "text": "Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、ServerChan、PushPlus、WPush、WeCom、DingTalk、Feishu、メール。ルールテンプレートを内蔵し、サイレントと重複排除に対応します。"
       },
       {
         "title": "設定バックアップ",

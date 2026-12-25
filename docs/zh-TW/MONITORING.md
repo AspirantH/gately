@@ -46,7 +46,7 @@ scrape_configs:
 | `gately_upstream_up{listener,site,upstream[,route]}` | gauge | 後端是否健康；依路徑分流與依使用者分流的後端另帶 `route` 標籤（路徑前綴或 `@使用者列表`） |
 | `gately_upstream_requests_total{listener,site,upstream[,route]}` | counter | 轉發到後端的累計請求數 |
 | `gately_upstream_response_bytes_total{listener,site,upstream[,route]}` | counter | 後端回傳的累計回應主體位元組數（不含 WebSocket 升級後的資料） |
-| `gately_listener_requests_total{listener,action}` | counter | 監聽層直接處理的請求：`https_redirect` 為明文請求跳轉 HTTPS，`not_found` 為未匹配站台的 404 |
+| `gately_listener_requests_total{listener,action}` | counter | 監聽層直接處理的請求：`https_redirect` 為明文請求跳轉 HTTPS，`not_found` 為未匹配站台的 404，`country_blocked` 為被監聽層國家過濾拒絕的連線與請求 |
 | `gately_host_cpu_usage_percent` / `gately_host_memory_used_percent` / `gately_host_disk_used_percent` / `gately_host_load1` | gauge | 最近一次取樣的主機 CPU、記憶體、設定目錄所在分割區的使用率與 1 分鐘負載（效能監控模組開啟時匯出，取不到的項目不匯出） |
 | `gately_process_cpu_usage_percent` / `gately_process_resident_memory_bytes` / `gately_process_open_fds` | gauge | 最近一次取樣的 Gately 程序 CPU（佔整機算力的比例）、常駐記憶體與開啟的檔案描述元數（效能監控模組開啟時匯出） |
 | `gately_perf_alerts_firing{rule}` | gauge | 各條已啟用的效能告警規則目前處於告警中的對象數 |
@@ -83,3 +83,17 @@ groups:
 ## Grafana 面板
 
 在 Grafana 中選擇 Import，上傳 [deploy/grafana/gately-dashboard.json](../../deploy/grafana/gately-dashboard.json)，並選擇你的 Prometheus 資料來源。
+
+## 健康檢查
+
+`GET /api/health` 無需登入，供 keepalived、負載平衡器與容器健康檢查判斷本機能否繼續提供服務：正常時回傳 200 與 `{"status":"ok"}`，否則回傳 503 與 `{"status":"unavailable"}`，回應中不含其他資訊。
+
+- 預設檢查 Web 服務、連接埠轉發與協定分流（未啟用的模組略過），任一模組有監聽啟動失敗即為不可用；
+- `?modules=webservice,portforward` 改為檢查列出的模組，列出的模組未啟用或不存在時為不可用；`?modules=` 留空只檢查行程與管理介面能否回應。未登入時只能列出 `webservice`、`portforward`、`protoroute`，其他模組回傳 400；帶任意有效的 API 權杖或登入工作階段時可以列出任意模組（如 `?modules=webservice,frp`）；
+- 封鎖、僅限內網存取與隱藏管理連接埠照常生效；設定了安全入口時，請求需帶任意有效的 API 權杖（`Authorization: Bearer gtl_xxxx`）。
+
+```bash
+curl -fsS http://127.0.0.1:16680/api/health
+```
+
+兩台 Gately 搭配 keepalived 做主備的完整步驟見 [主備部署](https://gately.cn/zh-TW/docs/guide/high-availability)。

@@ -60,7 +60,9 @@
     "maxFailures": "連続失敗の上限",
     "maxFailuresHelp": "同じ送信元が連続でパスワードを誤り、この回数に達するとロックします。0 でデフォルト値",
     "lockMinutes": "ロック時間",
-    "lockMinutesHelp": "分。0 でデフォルト値"
+    "lockMinutesHelp": "分。0 でデフォルト値",
+    "totpTrustDays": "2 段階認証の有効期間",
+    "totpTrustDaysHelp": "日。0 にするとログインのたびにコードが必要です。ログイン時にこのデバイスを信頼すると、期間中はパスワードログインでコードの入力が不要になります。パスワードの変更、2 段階認証の再設定、すべてのデバイスからのログアウト後は再度コードが必要です。"
   },
   "thirdLogin": {
     "title": "外部ログイン",
@@ -331,5 +333,9 @@
     "setSuccess": "Storage password protection updated",
     "unlockSuccess": "Storage password unlocked",
     "obfuscatedOnly": "Obfuscated only"
+  },
+  "anchors": {
+    "label": "このページの項目",
+    "dirty": "未保存の変更があります"
   }
 }

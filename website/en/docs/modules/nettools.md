@@ -12,6 +12,13 @@ Each click on "Start" creates a background task. The API returns the task ID imm
 - A running task can be cancelled with "Stop". "Recent tasks" at the bottom of the page lists past tasks, and clicking one shows its output;
 - Task states: running, done, failed, cancelled.
 
+## Results and runtime logs
+
+Diagnosis results and module runtime logs are stored separately:
+
+- **Diagnosis results**: line output and scanned hosts are kept only in the task and shown in the result card. "Copy report" on the result card copies a plain-text report with the title, status, start and finish time (with time zone), duration, error, the full output and the scan host table; it is unavailable while the task is running;
+- **Runtime logs**: each diagnosis writes two entries, "start" and the result (done, failed or cancelled), with the tool, duration and result fields and the task ID as correlation ID. "Related records" on the result card opens only these two entries of this diagnosis; the runtime log card at the bottom of the page lists the start and result of all diagnoses, can be filtered and exported, and administrators can clear it.
+
 ## Ping
 
 Sends ICMP echo requests to the target and outputs each round-trip time, the packet loss rate and the minimum / average / maximum latency.
@@ -101,13 +108,14 @@ The "Self-check" button on the overview page (also offered in the first-start on
 | Check | Description |
 | --- | --- |
 | Public address | Gets the outbound IPv4 / IPv6 through the public IP lookup URLs used by DDNS |
-| NAT | Whether this machine holds a public IPv4 / IPv6 address directly; a 100.64.0.0/10 address on a network interface suggests carrier-grade NAT (overlay interfaces such as Tailscale are excluded) |
+| NAT | Whether this machine holds a public IPv4 / IPv6 address directly; a 100.64.0.0/10 address on a network interface suggests carrier-grade NAT (overlay interfaces such as Tailscale are excluded); when the machine holds a public IPv6 address and only IPv4 is behind NAT, the two are reported separately |
 | System time | Estimates clock offset from the response time of the lookup services; more than 60 seconds breaks two-factor codes and certificate validation |
-| Ports 80 / 443 | Whether each port is free, already in use, or cannot be listened on due to missing permission |
-| DDNS resolution | For records that use a dynamic address, whether the domain currently resolves to this machine's outbound address. The local DNS is asked first; if it does not return this machine's address, public DNS (223.5.5.5, 119.29.29.29, 1.1.1.1, 8.8.8.8) is asked as well, and the check passes if either returns it, so an occasional local DNS timeout or stale cache does not cause a false warning. When no DNS answers, it reports a failed lookup, separate from a missing record |
+| Ports 80 / 443 | Whether each port is free, used by Gately, used by another program, or cannot be listened on due to missing permission |
+| DDNS resolution | For records that use a dynamic address, whether the domain currently resolves to this machine's outbound address. The local DNS is asked first; if it does not return this machine's address, public DNS (223.5.5.5, 119.29.29.29, 1.1.1.1, 8.8.8.8) is asked as well, and the check passes if either returns it, so an occasional local DNS timeout or stale cache does not cause a false warning. When no DNS answers, it reports a failed lookup, separate from a missing record. Records with the Cloudflare proxy enabled resolve to CDN addresses, which is expected and not reported as a problem. If the domain is behind another CDN (such as Alibaba Cloud ESA) or your local network overrides its DNS, click "Ignore" next to the item; it no longer counts as needing attention, and "Stop ignoring" brings it back |
 | Certificates | Certificates that have expired or expire within 14 days |
 | HTTPS site certificates | Sites on enabled HTTPS listeners whose domains have no matching certificate (these domains fail during the TLS handshake) |
 | frp conflicts | Duplicate proxy names in frpc, and proxy name, domain or remote port conflicts reported by frps in the last 30 minutes of logs (common when several devices copy the same frpc config) |
+| frpc proxies | Reads the status of each running frpc and reports proxies rejected by frps (port not allowed, port already used) or failing their health check, with the reason; with several clients the instance name is prefixed; proxies already reported as port conflicts are not listed twice |
 | Module status | Modules in a warning or error state on the overview |
 
 The self-check queries the configured public IP lookup services and runs only when you click it. Read-only accounts and API tokens cannot use it.

@@ -15,11 +15,11 @@ defineProps<{ content: string }>()
   place-items: center;
   width: 14px;
   height: 14px;
-  margin-left: 4px;
+  margin-left: var(--g-space-1);
   border: 1px solid var(--el-border-color);
   border-radius: 50%;
   color: var(--el-text-color-secondary);
-  font-size: 11px;
+  font-size: var(--g-fs-xs);
   line-height: 1;
   cursor: help;
   vertical-align: middle;
@@ -38,6 +38,6 @@ defineProps<{ content: string }>()
   white-space: normal;
   word-break: break-word;
   line-height: 1.5;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 </style>

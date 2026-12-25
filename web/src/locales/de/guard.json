@@ -161,7 +161,12 @@
     "tlsKindsHelp": "Die zu zählenden Fehlertypen auswählen, mindestens einen. Auch Browser-Preconnects und Mobilfunk-Wechsel verursachen „Abbruch mitten im Handshake“, daher die Anzahl großzügig wählen.",
     "withinTls": "Handshake-Fehler innerhalb",
     "testReasons": "Fehlergründe",
-    "testReasonsPlaceholder": "Ein Handshake-Fehlergrund pro Zeile, z. B. EOF oder tls: first record does not look like a TLS handshake; getestet wird nur der Typ"
+    "testReasonsPlaceholder": "Ein Handshake-Fehlergrund pro Zeile, z. B. EOF oder tls: first record does not look like a TLS handshake; getestet wird nur der Typ",
+    "sectionMatch": "Abgleich",
+    "sectionBan": "Sperrbedingungen",
+    "nameRequired": "Namen eingeben",
+    "targetRequired": "{field} eingeben",
+    "filterRequired": "Mindestens eine Filterregel eingeben"
   },
   "trap": {
     "title": "Köderports",
@@ -198,7 +203,10 @@
     "ignorePrivate": "LAN-Adressen ignorieren",
     "ignorePrivateHelp": "Loopback-, private, 100.64.0.0/10- (Carrier-Grade-NAT und Tailscale) und Link-Local-Adressen sowie die IPv6-/64-Netze der Schnittstellen dieses Hosts werden nie automatisch gesperrt; Köderports und Scan-Erkennung ignorieren sie.",
     "ignoreList": "Erlaubte Adressen",
-    "ignoreListHelp": "Eine IP oder ein CIDR-Netz pro Zeile. Werden nie automatisch gesperrt; manuelle Sperren ignorieren die Whitelist."
+    "ignoreListHelp": "Eine IP, ein CIDR-Netz oder ein Domainname pro Zeile. Werden nie automatisch gesperrt. Bei wechselnder öffentlicher IP eine DDNS-Domain eintragen: Sie wird jede Minute aufgelöst, die aktuelle Adresse gilt als erlaubt, und eine automatische Sperre darauf wird aufgehoben. Manuelle Sperren ignorieren die Whitelist.",
+    "hostPending": "Wird aufgelöst…",
+    "hostFailed": "Auflösung fehlgeschlagen",
+    "hostKept": "Auflösung fehlgeschlagen, bisherige Adressen gelten weiter"
   },
   "presets": {
     "sshd": {

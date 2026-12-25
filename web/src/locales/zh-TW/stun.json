@@ -21,7 +21,7 @@
   "localPort": "通道本機連接埠",
   "localPortHelp": "0 為隨機；主路由器不是本機時，需在路由器把該連接埠轉發到本機（或開啟 UPnP）",
   "autoFirewall": "自動放行防火牆",
-  "autoFirewallHelp": "在本機防火牆（nftables / iptables）放行通道埠，規則停止時刪除；適用於 Gately 執行在路由器或開啟了防火牆的 Linux 主機上，僅支援 Linux",
+  "autoFirewallHelp": "在本機防火牆（nftables / iptables、飛牛 fnOS 系統防火牆）放行通道埠，規則停止時刪除；適用於 Gately 執行在路由器或開啟了防火牆的 Linux 主機上，僅支援 Linux",
   "firewallTag": "防火牆",
   "disableForward": "不使用內建轉發",
   "disableForwardHelp": "由路由器把通道連接埠直接轉發到目標，效能更好，但需固定通道連接埠",
@@ -91,5 +91,7 @@
   "moduleEnabled": "STUN 穿透模組已啟用",
   "settingsSaved": "已儲存，規則已重新啟動",
   "scriptPlaceholder": "例如 /data/scripts/notify.sh --rule \"${'{'}ruleName{'}'}\" --port \"${'{'}port{'}'}\"",
-  "ipAccessNote": "只作用於內建轉發，STUN 查詢與通道檢測不受影響。修改名單不會重新打洞，公網連接埠保持不變；UDP 依封包判斷。"
+  "ipAccessNote": "只作用於內建轉發，STUN 查詢與通道檢測不受影響。修改名單不會重新打洞，公網連接埠保持不變；UDP 依封包判斷。",
+  "nameRequired": "請填寫規則名稱",
+  "targetRequired": "請填寫轉發目標位址"
 }

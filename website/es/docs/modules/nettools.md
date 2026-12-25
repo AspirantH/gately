@@ -12,6 +12,13 @@ Cada vez que pulsas «Iniciar» se crea una tarea en segundo plano. La API devue
 - Una tarea en ejecución se puede cancelar con «Detener». «Tareas recientes», en la parte inferior de la página, lista las tareas anteriores, y al pulsar una se muestra su salida;
 - Estados de las tareas: en ejecución, terminada, fallida, cancelada.
 
+## Resultados de diagnóstico y registros de ejecución
+
+Los resultados de diagnóstico y los registros de ejecución del módulo se guardan por separado:
+
+- **Resultados de diagnóstico**: la salida línea por línea y los equipos escaneados solo se guardan en la tarea y se consultan en la tarjeta de resultado. «Copiar informe», en la tarjeta de resultado, copia un informe en texto sin formato con el título, el estado, las horas de inicio y fin (con zona horaria), la duración, el error, toda la salida y la tabla de equipos escaneados; no está disponible mientras la tarea se ejecuta;
+- **Registros de ejecución**: cada diagnóstico escribe solo dos entradas, el inicio y el resultado (terminada, fallida o cancelada), con los campos de herramienta, duración y resultado, y el ID de la tarea como ID de correlación. «Registros relacionados», en la tarjeta de resultado, abre solo esas dos entradas del diagnóstico; la tarjeta de registros de ejecución al final de la página lista el inicio y el resultado de todos los diagnósticos, se puede filtrar y exportar, y los administradores pueden vaciarla.
+
 ## Ping
 
 Envía solicitudes de eco ICMP al destino y muestra cada tiempo de ida y vuelta, el porcentaje de pérdida de paquetes y la latencia mínima / media / máxima.
@@ -101,13 +108,14 @@ El botón «Autodiagnóstico» de la página «Resumen» (también disponible en
 | Comprobación | Descripción |
 | --- | --- |
 | Dirección pública | Obtiene la IPv4 / IPv6 de salida mediante las direcciones de consulta de IP pública que usa DDNS |
-| NAT | Si el equipo tiene directamente una IPv4 / IPv6 pública; si una interfaz tiene una dirección de 100.64.0.0/10, avisa de que puede estar detrás de un NAT de operador (se excluyen las interfaces de redes superpuestas como Tailscale) |
+| NAT | Si el equipo tiene directamente una IPv4 / IPv6 pública; si una interfaz tiene una dirección de 100.64.0.0/10, avisa de que puede estar detrás de un NAT de operador (se excluyen las interfaces de redes superpuestas como Tailscale); si el equipo tiene una IPv6 pública y solo IPv4 está detrás de NAT, se indican por separado |
 | Hora del sistema | Estima el desfase del reloj a partir de la hora de respuesta de los servicios de consulta; más de 60 segundos hace fallar los códigos de dos factores y la validación de certificados |
-| Puertos 80 / 443 | Si están libres, ya ocupados o sin permiso para escuchar |
-| Resolución DDNS | Si el dominio de cada registro con dirección dinámica resuelve ahora a la dirección de salida de este equipo. Primero se consulta el DNS local; si no devuelve la dirección de este equipo, se consulta también DNS público (223.5.5.5, 119.29.29.29, 1.1.1.1, 8.8.8.8) y la comprobación pasa si cualquiera la devuelve, para que un tiempo de espera ocasional o una caché antigua del DNS local no generen avisos falsos. Si ningún DNS responde, se indica una consulta fallida, distinta de un registro inexistente |
+| Puertos 80 / 443 | Si están libres, los usa Gately, los usa otro programa o no hay permiso para escuchar |
+| Resolución DDNS | Si el dominio de cada registro con dirección dinámica resuelve ahora a la dirección de salida de este equipo. Primero se consulta el DNS local; si no devuelve la dirección de este equipo, se consulta también DNS público (223.5.5.5, 119.29.29.29, 1.1.1.1, 8.8.8.8) y la comprobación pasa si cualquiera la devuelve, para que un tiempo de espera ocasional o una caché antigua del DNS local no generen avisos falsos. Si ningún DNS responde, se indica una consulta fallida, distinta de un registro inexistente. Los registros con el proxy de Cloudflare activado resuelven a direcciones de la CDN, lo cual es normal y no se considera un problema. Si el dominio está detrás de otra CDN (como Alibaba Cloud ESA) o la red local modifica su resolución, pulsa «Ignorar» junto al elemento: deja de contar como punto por revisar y puedes recuperarlo con «Dejar de ignorar» |
 | Certificados | Certificados caducados o que caducan en los próximos 14 días |
 | Certificados de sitios HTTPS | En los listeners HTTPS activados, qué dominios de sitio no tienen un certificado que los cubra (esos dominios fallan en el handshake TLS) |
 | Conflictos de frp | Proxies de frpc con nombres repetidos, y conflictos de nombre de proxy, dominio o puerto remoto que frps haya notificado en los registros de los últimos 30 minutos (habitual cuando varios equipos copian la misma configuración de frpc) |
+| Proxies de frpc | Lee el estado de cada frpc en ejecución e informa de los proxies rechazados por frps (puerto no permitido, puerto ocupado) o cuya comprobación de salud falla, con el motivo; con varios clientes se antepone el nombre de la instancia; los proxies ya notificados como conflicto de puerto no se repiten |
 | Estado de los módulos | Módulos en estado de advertencia o error en el resumen |
 
 El autodiagnóstico consulta los servicios de IP pública configurados, solo se ejecuta al pulsar el botón y no está disponible para cuentas de solo lectura ni tokens de API.

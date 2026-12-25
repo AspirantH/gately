@@ -5,10 +5,12 @@ import (
 	"fmt"
 	"net/netip"
 	"regexp"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/wangwanjie/gately/internal/crud"
+	"github.com/wangwanjie/gately/internal/dnscreds"
 	"github.com/wangwanjie/gately/internal/dnsprovider"
 	"github.com/wangwanjie/gately/internal/ipsource"
 	"github.com/wangwanjie/gately/internal/stunaddr"
@@ -47,6 +49,9 @@ type Record struct {
 	Remark string `json:"remark"`
 	// Group 为任务内记录列表中的分组名称，只影响管理界面的展示，留空为未分组
 	Group string `json:"group"`
+	// Proxied 为这条记录的代理状态（Cloudflare 的橙色/灰色云朵），仅支持逐条设置代理的服务商使用；
+	// 留空（null）表示跟随任务凭据中的“代理状态”设置
+	Proxied *bool `json:"proxied,omitempty"`
 }
 
 // Task 是一个 DDNS 任务：一组记录共用 IP 来源与服务商凭据。
@@ -60,7 +65,10 @@ type Task struct {
 	IPv6        ipsource.Source         `json:"ipv6"`
 	Provider    string                  `json:"provider"`
 	Credentials dnsprovider.Credentials `json:"credentials"`
-	Records     []Record                `json:"records"`
+	// CredentialKey 引用已保存的 DNS 服务商凭据（见 dnscreds），非空时服务商取自凭据、Credentials 留空，
+	// 每次同步时按 key 解析，修改凭据后随即生效
+	CredentialKey string   `json:"credentialKey,omitempty"`
+	Records       []Record `json:"records"`
 	// Interval 为检查周期（秒）
 	Interval int `json:"interval"`
 	// ForceInterval 为强制向服务商同步的周期（秒），0 表示只在 IP 变化时同步
@@ -119,6 +127,45 @@ func normalizeLoaded(tasks []Task) []string {
 		tasks[i] = cand
 	}
 	return bad
+}
+
+// proxiableType 判断记录类型能否开启代理：只有地址记录与 CNAME 可以。
+func proxiableType(typ string) bool {
+	return typ == "A" || typ == "AAAA" || typ == "CNAME"
+}
+
+// resolved 返回服务商与凭据已按 CredentialKey 解析的任务副本，供同步与删除解析使用；
+// 没有引用凭据时原样返回。返回的副本带有凭据明文，不要用于输出。
+func (t Task) resolved() (Task, error) {
+	if t.CredentialKey == "" {
+		return t, nil
+	}
+	provider, cred, err := dnscreds.Default.Resolve(t.CredentialKey)
+	if err != nil {
+		return t, err
+	}
+	t.Provider, t.Credentials = provider, cred
+	return t, nil
+}
+
+// credentialUsers 返回各任务对已保存凭据的引用（凭据 key → 任务），登记到 dnscreds 供删除与更换服务商时检查。
+func credentialUsers(tasks []Task) map[string][]dnscreds.User {
+	out := map[string][]dnscreds.User{}
+	for _, t := range tasks {
+		if t.CredentialKey != "" {
+			out[t.CredentialKey] = append(out[t.CredentialKey], dnscreds.User{Module: ID, Key: t.Key, Name: t.Name})
+		}
+	}
+	return out
+}
+
+// proxiedOf 返回记录生效的代理状态设置，用于判断修改任务后是否需要重新同步：
+// 记录自身指定的优先（"true"/"false"），否则为凭据中的“代理状态”（Cloudflare 的 proxied，留空为不管理）。
+func (t *Task) proxiedOf(r Record) string {
+	if r.Proxied != nil {
+		return strconv.FormatBool(*r.Proxied)
+	}
+	return strings.ToLower(strings.TrimSpace(t.Credentials.Extra["proxied"]))
 }
 
 // remarkOf 返回同步到服务商的备注：记录备注优先，留空时用任务备注，再留空用默认备注 DefaultRemark
@@ -188,7 +235,17 @@ func (t *Task) Validate() error {
 	if err := crud.NormalizeGroup(&t.Group); err != nil {
 		return err
 	}
-	if _, ok := dnsprovider.Lookup(t.Provider); !ok {
+	t.CredentialKey = strings.TrimSpace(t.CredentialKey)
+	if t.CredentialKey != "" {
+		_, provider, ok := dnscreds.Default.Lookup(t.CredentialKey)
+		if !ok {
+			return dnscreds.ErrNotFound
+		}
+		// 引用凭据时不保存就地填写的凭据，服务商与凭据保持一致，列表、线路与代理设置据此判断
+		t.Provider, t.Credentials = provider, dnsprovider.Credentials{}
+	}
+	meta, ok := dnsprovider.Lookup(t.Provider)
+	if !ok {
 		return fmt.Errorf("不支持的 DNS 服务商 %q", t.Provider)
 	}
 	if t.Interval == 0 {
@@ -212,6 +269,10 @@ func (t *Task) Validate() error {
 		if err := r.validate(); err != nil {
 			return fmt.Errorf("第 %d 条记录: %w", i+1, err)
 		}
+		// 服务商不支持逐条设置代理，或记录类型不能开启代理（如 TXT）时清掉，避免配置里残留不生效的设置
+		if r.Proxied != nil && (!meta.SupportsProxied || !proxiableType(r.Type)) {
+			r.Proxied = nil
+		}
 		id := r.Type + " " + r.Sub + "." + r.Zone + " " + r.Line
 		if seen[id] {
 			return fmt.Errorf("记录 %s %s 重复", r.Type, r.Sub+"."+r.Zone)
@@ -229,6 +290,10 @@ func (t *Task) Validate() error {
 	}
 	if err := t.IPv4.Validate(); err != nil {
 		return fmt.Errorf("IPv4 获取: %w", err)
+	}
+	// DHCPv6 租约只提供 IPv6 地址
+	if t.IPv4.Enable && t.IPv4.Type == ipsource.TypeDHCPLease {
+		return errors.New("IPv4 获取: DHCPv6 租约只能用于获取 IPv6 地址")
 	}
 	if err := t.IPv6.Validate(); err != nil {
 		return fmt.Errorf("IPv6 获取: %w", err)

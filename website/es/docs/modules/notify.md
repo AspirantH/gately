@@ -1,6 +1,6 @@
 # Centro de notificaciones
 
-El Centro de notificaciones se suscribe al bus de eventos interno de Gately y, según tus reglas, envía eventos como cambios de DDNS, caducidad de certificados, bloqueos del WAF y fallos de procesos a Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu y correo electrónico. La interfaz de administración está en el grupo «Sistema» de la barra lateral → «Notificaciones».
+El Centro de notificaciones se suscribe al bus de eventos interno de Gately y, según tus reglas, envía eventos como cambios de DDNS, caducidad de certificados, bloqueos del WAF y fallos de procesos a Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WPush, WeCom, DingTalk, Feishu y correo electrónico. La interfaz de administración está en el grupo «Sistema» de la barra lateral → «Notificaciones».
 
 ## Cómo funciona
 
@@ -50,6 +50,7 @@ Pulsa «Añadir canal», elige un tipo y rellena los campos. Todos los canales t
 | Slack | URL del webhook | Ninguno |
 | ServerChan | SendKey | Ninguno |
 | PushPlus | Token | Ninguno |
+| WPush | API Key | Canales de recepción (vacío es wechat; puedes elegir varios como app, dingtalk, feishu) |
 
 Los campos de URL requieren una dirección completa que empiece por `http://` o `https://`.
 
@@ -154,6 +155,14 @@ Pulsa «Añadir regla»:
 Los bloqueos del WAF y los cambios de estado de los backends pueden ocurrir con mucha frecuencia. En las reglas que los cubran, define un tiempo de silenciamiento de 300 segundos o más.
 :::
 
+### Referencias antes de eliminar o desactivar un canal
+
+Antes de eliminar o desactivar un canal, el cuadro de confirmación enumera las reglas que lo usan. Si la regla tiene otros canales activados, simplemente pierde este; si es el único canal activado de la regla, los eventos que coincidan con ella dejarán de enviar notificaciones. Al desactivar, el cuadro aparece solo si hay referencias. Las referencias se comprueban una vez más al confirmar; si la configuración cambió entretanto, la lista se actualiza y se pide una segunda confirmación. El endpoint es `GET /api/system/refs/channel/<clave del canal>`.
+
+### Impacto antes de eliminar o desactivar una regla
+
+Antes de eliminar o desactivar una regla, el cuadro de confirmación enumera los eventos que ninguna regla enviará: según el nivel típico de cada evento, son los que esta regla envía y ninguna de las demás reglas activadas con un canal activado enviaría. Al desactivar, el cuadro solo aparece si hay eventos de este tipo; si la regla ya está desactivada o no tiene ningún canal activado, ahora no envía nada y no se enumeran eventos. El endpoint es `GET /api/system/refs/notifyRule/<key de la regla>`.
+
 ## Plantillas de reglas
 
 Al crear una regla, puedes pulsar una plantilla para rellenar los eventos, el nivel y el tiempo de silenciamiento, y luego elegir los canales y guardar:
@@ -213,4 +222,4 @@ El botón «Probar» de la tarjeta de un canal envía un mensaje titulado «Noti
 
 La API correspondiente es `POST /api/notify/channels/{key}/test`, a la que se puede llamar con el alcance `notify:write` de un [token de API](/es/docs/reference/api).
 
-El diálogo de edición del canal webhook también tiene **Enviar prueba**: envía una notificación de prueba con lo que está rellenado ahora (sin necesidad de guardar) y la ventana de resultado muestra los valores de `{title}` y demás variables, la solicitud realmente enviada y la respuesta, y señala los nombres de variable de la plantilla que no existen; esta prueba no se añade a las entregas recientes. El endpoint es `POST /api/notify/channels/test-webhook`.
+El diálogo de edición del canal webhook también tiene **Enviar prueba**: envía una notificación de prueba con lo que está rellenado ahora (sin necesidad de guardar) y la ventana de resultado muestra los valores de `{title}` y demás variables, la solicitud realmente enviada y la respuesta, y señala los nombres de variable de la plantilla que no existen; esta prueba no se añade a las entregas recientes. El endpoint es `POST /api/notify/channels/test-webhook` (solo con sesión iniciada; los tokens de API reciben 403).

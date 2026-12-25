@@ -21,7 +21,7 @@
   "localPort": "Channel local port",
   "localPortHelp": "0 means random. If the main router is not this machine, forward this port to this machine on the router (or enable UPnP)",
   "autoFirewall": "Open firewall port",
-  "autoFirewallHelp": "Allow the channel port in this host's firewall (nftables / iptables) and remove the rule when the rule stops; for Gately running on a router or a Linux host with a firewall enabled. Linux only",
+  "autoFirewallHelp": "Allow the channel port in this host's firewall (nftables / iptables, fnOS system firewall) and remove the rule when the rule stops; for Gately running on a router or a Linux host with a firewall enabled. Linux only",
   "firewallTag": "Firewall",
   "disableForward": "Skip built-in forwarding",
   "disableForwardHelp": "The router forwards the channel port straight to the target for better performance, but the channel port must be fixed",
@@ -91,5 +91,7 @@
   "moduleEnabled": "STUN traversal module enabled",
   "settingsSaved": "Saved; rules restarted",
   "scriptPlaceholder": "e.g. /data/scripts/notify.sh --rule \"${'{'}ruleName{'}'}\" --port \"${'{'}port{'}'}\"",
-  "ipAccessNote": "Applies to the built-in forwarding only; STUN queries and the channel check are unaffected. Editing the list does not redo the traversal, so the public port stays the same; UDP is checked per packet."
+  "ipAccessNote": "Applies to the built-in forwarding only; STUN queries and the channel check are unaffected. Editing the list does not redo the traversal, so the public port stays the same; UDP is checked per packet.",
+  "nameRequired": "Enter a rule name",
+  "targetRequired": "Enter the forwarding target address"
 }

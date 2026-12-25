@@ -33,6 +33,7 @@
       "guide/configuration": "Configuration & Runtime Options",
       "guide/lists": "List Grouping, Sorting, Bulk Operations & Duplication",
       "guide/cli-mcp": "CLI & MCP",
+      "guide/high-availability": "High Availability",
       "guide/migration": "Migration guide",
       "guide/benchmarks": "Benchmarks",
       "guide/faq": "FAQ",
@@ -53,16 +54,18 @@
       "modules/waf": "WAF Firewall",
       "modules/guard": "Intrusion Prevention",
       "modules/knock": "Port Knocking",
-      "modules/tunnels": "Tailscale / NetBird / EasyTier / frp / cloudflared",
+      "modules/tunnels": "Tailscale / NetBird / EasyTier / WireGuard / frp / cloudflared",
       "modules/docker": "Docker Management",
       "modules/terminal": "Web Terminal",
       "modules/nettools": "Network Diagnostics",
       "modules/notify": "Notification Center",
       "modules/perf": "Performance",
+      "modules/uptime": "Uptime Monitoring",
       "modules/backup": "Configuration Backup",
       "modules/tools": "Files & Ops Tools",
       "guide/security": "Security Model & Privacy Promise",
       "guide/audit": "Audit Log & Config History",
+      "guide/timeline": "Incident Timeline & Saved Instances",
       "guide/hardening": "Hardening Guide",
       "guide/verify": "Verifying Releases",
       "reference/api": "API Tokens & OpenAPI",
@@ -98,14 +101,15 @@
   "home": {
     "pill": "Free and open source · Apache-2.0",
     "announce": {
-      "text": "v0.7.5 released: apt and Homebrew installation, extra configuration for managed programs, Compose project directory, admin interface as a PWA →",
-      "link": "/en/news/v0.7.5"
+      "text": "v0.8.1 released: listener country filter, path backends for static sites, reusable DNS credentials →",
+      "link": "/en/news/v0.8.1"
     },
     "titleLine1": "One gateway for your self-hosted services",
     "titleLine2": "Reverse proxy, HTTPS, DDNS, NAT traversal, WAF and bans, in one binary",
     "lead": "Gately sits at the edge of a home network or a server and handles the path from the internet to your services: it keeps your domain pointed at a changing IP, gets and renews certificates, routes every service through one port 443, puts sign-in and a WAF in front of them, and bans addresses that probe. Run it on a NAS, a router or a cloud server and configure everything in the browser.",
     "ctaStart": "Quick Start",
     "ctaDownload": "Download",
+    "ctaDemo": "Live demo",
     "product": {
       "overview": "Overview",
       "tour": "Watch the 2-minute tour",
@@ -154,7 +158,7 @@
         {
           "from": "Hand-run frpc, cloudflared, tailscaled",
           "module": "Networking & tunnels",
-          "text": "Managed frp, Cloudflare Tunnel, Tailscale, NetBird and EasyTier with install, update and rollback"
+          "text": "Built-in WireGuard, plus managed frp, Cloudflare Tunnel, Tailscale, NetBird and EasyTier with install, update and rollback"
         },
         {
           "from": "Hole-punching setups without a public IPv4",
@@ -192,7 +196,7 @@
       },
       {
         "title": "Networking & Tunnels",
-        "text": "Supervises Tailscale, NetBird, EasyTier, frp (frpc / frps) and cloudflared tunnels as managed processes, with online install, update, rollback and uninstall."
+        "text": "Built-in WireGuard. Supervises Tailscale, NetBird, EasyTier, frp (frpc / frps) and cloudflared tunnels as managed processes, with online install, update, rollback and uninstall."
       },
       {
         "title": "Docker Management",
@@ -224,7 +228,7 @@
       },
       {
         "title": "Notification Center",
-        "text": "Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu and email; built-in rule templates, with silencing and de-duplication."
+        "text": "Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WPush, WeCom, DingTalk, Feishu and email; built-in rule templates, with silencing and de-duplication."
       },
       {
         "title": "Configuration Backup",

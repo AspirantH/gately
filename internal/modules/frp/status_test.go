@@ -2,6 +2,7 @@ package frp
 
 import (
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -189,13 +190,13 @@ func TestStatusAPIInjection(t *testing.T) {
 // TestGeneratedAPIPortTaken 验证生成端口被其他程序占用且实例未运行时会换端口。
 func TestGeneratedAPIPortTaken(t *testing.T) {
 	m, _, _ := newTestModule(t, t.TempDir())
-	a := m.generatedAPILocked(binServer, "s1")
+	a := m.generatedAPILocked(binServer, "s1", "s1")
 	ln, err := net.Listen("tcp", a.addr)
 	if err != nil {
 		t.Skip("端口已被占用")
 	}
 	defer ln.Close()
-	b := m.generatedAPILocked(binServer, "s1")
+	b := m.generatedAPILocked(binServer, "s1", "s1")
 	if b.addr == a.addr || b.pass == a.pass {
 		t.Errorf("端口被占用时应换新端口与密码: %v -> %v", a.addr, b.addr)
 	}
@@ -455,4 +456,88 @@ func TestStartErrors(t *testing.T) {
 	if len(got) != 3 || got[2].Params["proxy"] != "home / rdp" {
 		t.Fatalf("多个实例时应带实例名: %+v", got)
 	}
+}
+
+// TestStatusSelfSignedTLS 验证控制台开启 HTTPS（自签名证书）时的状态读取：
+// 回环地址与本机网卡地址上是本机 frp 自己的 webServer，跳过证书校验；其他地址照常校验，失败时错误信息说明是证书校验未通过。
+func TestStatusSelfSignedTLS(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/status", func(w http.ResponseWriter, r *http.Request) {
+		if u, p, ok := r.BasicAuth(); !ok || u != "admin" || p != "pw" {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		_, _ = w.Write([]byte(`{"tcp":[{"name":"ssh","type":"tcp","status":"running"}]}`))
+	})
+	srv := httptest.NewTLSServer(mux)
+	defer srv.Close()
+	_, port, _ := net.SplitHostPort(strings.TrimPrefix(srv.URL, "https://"))
+	read := func(host string) ClientStatus {
+		api := &statsAPI{addr: net.JoinHostPort(host, port), user: "admin", pass: "pw", tls: true}
+		ctx, cancel := context.WithTimeout(context.Background(), statusTimeout)
+		defer cancel()
+		return clientStatus(ctx, statusTarget{running: true, api: api})
+	}
+	if st := read("127.0.0.1"); st.Error != "" || len(st.Proxies) != 1 {
+		t.Fatalf("回环地址上的自签名控制台应能读取: %+v", st)
+	}
+
+	// 控制台填写本机网卡地址（局域网 IP）：同样是本机 frp 自己的证书，跳过校验
+	old := isLocalIP
+	t.Cleanup(func() { isLocalIP = old })
+	isLocalIP = func(ip net.IP) bool { return ip.Equal(net.ParseIP("127.0.0.1")) }
+	if trustFrpCert("192.0.2.1") {
+		t.Fatal("非本机地址不应跳过证书校验")
+	}
+	if !trustFrpCert("::1") || !trustFrpCert("127.0.0.1") {
+		t.Fatal("回环地址应跳过证书校验")
+	}
+	if ip := firstLocalIPv4(); ip != "" {
+		isLocalIP = old
+		ln, err := net.Listen("tcp", net.JoinHostPort(ip, "0"))
+		if err == nil {
+			lan := httptest.NewUnstartedServer(mux)
+			lan.Listener.Close()
+			lan.Listener = ln
+			lan.StartTLS()
+			defer lan.Close()
+			// 本机开了代理的 TUN 时，连本机网卡地址的流量也可能被接管而握手不通；先直接握手一次，不通就跳过这一段
+			if c, err := tls.DialWithDialer(&net.Dialer{Timeout: 2 * time.Second}, "tcp", ln.Addr().String(), &tls.Config{InsecureSkipVerify: true}); err != nil { // #nosec G402 -- 测试环境探测
+				t.Logf("当前网络连不通本机网卡地址 %s，跳过这一段: %v", ip, err)
+			} else {
+				c.Close()
+				api := &statsAPI{addr: ln.Addr().String(), user: "admin", pass: "pw", tls: true}
+				ctx, cancel := context.WithTimeout(context.Background(), statusTimeout)
+				defer cancel()
+				if st := clientStatus(ctx, statusTarget{running: true, api: api}); st.Error != "" || len(st.Proxies) != 1 {
+					t.Fatalf("本机网卡地址上的自签名控制台应能读取: %+v", st)
+				}
+			}
+		}
+	}
+
+	// 其他地址（这里用域名 localhost，不按本机地址处理）照常校验证书，错误信息带上原因
+	isLocalIP = func(net.IP) bool { return false }
+	st := read("localhost")
+	if !strings.Contains(st.Error, "证书校验未通过") {
+		t.Fatalf("证书校验失败应说明原因: %q", st.Error)
+	}
+}
+
+// firstLocalIPv4 返回本机第一个已启用的普通网卡（非回环、非点对点）上的 IPv4 地址，没有时为空。
+// 点对点网卡多为代理或 VPN 的 TUN，连接其自身地址的流量会被代理接管，可能一直没有应答
+func firstLocalIPv4() string {
+	ifs, _ := net.Interfaces()
+	for _, ifc := range ifs {
+		if ifc.Flags&net.FlagUp == 0 || ifc.Flags&(net.FlagLoopback|net.FlagPointToPoint) != 0 {
+			continue
+		}
+		addrs, _ := ifc.Addrs()
+		for _, a := range addrs {
+			if n, ok := a.(*net.IPNet); ok && n.IP.To4() != nil && !n.IP.IsLoopback() && !n.IP.IsLinkLocalUnicast() {
+				return n.IP.String()
+			}
+		}
+	}
+	return ""
 }

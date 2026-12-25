@@ -7,6 +7,30 @@ description: Release-Ankündigungen und Versionshinweise zu jeder Gately-Version
 
 Unten stehen die Ankündigungen zu wichtigen Releases. Alle Änderungen und Downloads jeder Version finden Sie unter [GitHub Releases](https://github.com/wangwanjie/gately/releases).
 
+## [v0.8.1](/de/news/v0.8.1)
+
+24. Dezember 2026 · Der Webdienst erhält einen Länderfilter auf Listener-Ebene, der Verbindungen vor dem TLS-Handshake schließt; Websites mit statischen Dateien unterstützen Backends pro Pfad; DNS-Zugangsdaten werden einmal gespeichert und in DDNS, Zertifikaten und Schnell-Website wiederverwendet; die Topologie fasst gleiche Backends zusammen; der Callback der Drittanbieter-Anmeldung wird nicht mehr doppelt angefordert.
+
+## [v0.8.0](/de/news/v0.8.0)
+
+23. Dezember 2026 · Laufzeitprotokolle grundlegend überarbeitet: Kontext, modulübergreifende Ansicht und Export, geschwärztes Teilen, temporäres Debugging und Objektprotokolle; Docker und Web-Terminal neu gestaltet, mit zuverlässigerer Eingabe am Handy; die Verwaltungsoberfläche insgesamt verfeinert, mit weniger Speicherbedarf und kleinerer Programmdatei.
+
+## [v0.7.9](/de/news/v0.7.9)
+
+20. Dezember 2026 · Neues Modul Verfügbarkeitsüberwachung und Störungs-Zeitleiste; die Site-Prüfung untersucht Domain, Zertifikat, Backends und Authentifizierung mit einem Klick; Route testen für Anfragen; vor dem Löschen, Deaktivieren oder Wiederherstellen von Konfiguration werden Verweise und Auswirkungen aufgelistet; Bearbeitungsdialoge schützen vor verlorenen Änderungen, und schreibgeschützte Konten können die gesamte Konfiguration ansehen; Listen auf dem Handy, Stapelaktionen und globale Suche sind einfacher zu bedienen.
+
+## [v0.7.8](/de/news/v0.7.8)
+
+19. Dezember 2026 · Eingebautes WireGuard-Modul für Overlay-Netze; DDNS kann den Cloudflare-Proxy-Status pro Eintrag festlegen; neuer Benachrichtigungskanal WPush; automatisches Öffnen der fnOS-Systemfirewall; GeoIP zeigt chinesische Namen für Provinzen und Städte; Administratoren, die über die übersprungene Authentifizierung der Verwaltung kommen, gelten als angemeldete Benutzer; Auth-Benutzer werden ein Tab der Seite Web-Dienste, und Docker-Aufgaben lassen sich wieder abbrechen.
+
+## [v0.7.7](/de/news/v0.7.7)
+
+14. Dezember 2026 · Tailscale-Instanzen können Serve- / Funnel-Regeln verwalten; DDNS kann die IPv6-Adresse eines LAN-Geräts aus den DHCPv6-Leases unter OpenWrt übernehmen; der Webdienst erhält globale LAN-Bereiche; Wake-on-LAN unterstützt ICMP-Erreichbarkeitsprüfungen; die Seiten Docker und Speicher sind bequemer zu bedienen; behebt Sicherheitsprobleme wie die unbegrenzte Zahl der STUN-UDP-Sitzungen sowie den nft-Absturz unter Docker 29, doppelte Rückrufe der Drittanbieter-Anmeldung und mehr.
+
+## [v0.7.6](/de/news/v0.7.6)
+
+9. Dezember 2026 · Neuer Health-Check-Endpunkt und eine Anleitung für Aktiv-Standby-Hochverfügbarkeit; EasyTier und Tailscale öffnen die Firewall automatisch, mit firewalld-Unterstützung; WebDAV, FTP und Links des Navigationspanels sind im LAN auffindbar; frp zeigt Proxy- und Verbindungsstatus; Webhooks und Skripte lassen sich vor dem Speichern testen; die Sicherheitsbewertung kann Härtungshinweise ausblenden; behoben: falsche Meldungen der DDNS-Selbstprüfung bei Wildcard-Domains, X-Forwarded-Port bei mehrstufigen Reverse-Proxys und mehr.
+
 ## [v0.7.5](/de/news/v0.7.5)
 
 7. Dezember 2026 · Neue Installationswege über Homebrew und apt (Debian / Ubuntu); die Verwaltungsoberfläche lässt sich als App (PWA) installieren; frp, File Browser, ntfy und cloudflared akzeptieren zusätzliche Konfiguration; Docker-Compose-Projekte können ein eigenes Verzeichnis verwenden; das Navigationspanel erhält Anzeigeoptionen für Besucher und nach der Anmeldung sichtbare Suchmaschinen; E-Mail-Benachrichtigungen unterstützen einen Absendernamen; behebt unter anderem WAF-Drop mit Antwort 200 und die nach einem fnOS-Neustart als gestoppt angezeigte App.

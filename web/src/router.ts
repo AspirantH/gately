@@ -1,11 +1,13 @@
 import { watch } from 'vue'
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { i18n, t } from './i18n'
-import { absentModules, disabledModules, fallbackPath, pathEnabled, sessionRole } from './nav'
+import { absentModules, disabledModules, fallbackPath, pathEnabled, sessionRole, sessionUser } from './nav'
 import { firstTab, legacyRoutes } from './navRoutes'
 // 汇总页外壳按需加载，与其他页面一致
 const Hub = () => import('./views/Hub.vue')
 import { clearClips } from './components/terminal/clipboard'
+import { releaseLayersForNavigation, setLayerHistory } from './composables/useBackDismiss'
+import { instanceName, pageTitle } from './instanceName'
 
 // hubLanding 返回打开汇总页时的落点：第一个可进入的标签。首次进入时模块状态可能尚未读取，
 // 落到的标签若不可进入，由下面的路由守卫再换到可进入的标签
@@ -38,6 +40,7 @@ const router = createRouter({
             { path: 'topology', name: 'webtopology', component: () => import('./views/WebTopologyPage.vue'), meta: { titleKey: 'nav.items.webtopology.title' } },
             { path: 'visitors', name: 'webvisitors', component: () => import('./views/WebVisitors.vue'), meta: { titleKey: 'nav.items.webvisitors.title' } },
             { path: 'panels', name: 'webpanels', component: () => import('./views/WebPanels.vue'), meta: { titleKey: 'nav.items.webpanels.title' } },
+            { path: 'users', name: 'webusers', component: () => import('./views/WebUsers.vue'), meta: { titleKey: 'nav.items.webusers.title' } },
           ],
         },
         {
@@ -49,6 +52,7 @@ const router = createRouter({
             { path: 'tailscale', name: 'tailscale', component: () => import('./views/Tailscale.vue'), meta: { titleKey: 'nav.items.tailscale.title' } },
             { path: 'netbird', name: 'netbird', component: () => import('./views/NetBird.vue'), meta: { titleKey: 'nav.items.netbird.title' } },
             { path: 'easytier', name: 'easytier', component: () => import('./views/EasyTier.vue'), meta: { titleKey: 'nav.items.easytier.title' } },
+            { path: 'wireguard', name: 'wireguard', component: () => import('./views/WireGuard.vue'), meta: { titleKey: 'nav.items.wireguard.title' } },
           ],
         },
         {
@@ -72,6 +76,7 @@ const router = createRouter({
             { path: 'system', name: 'logs', component: () => import('./views/Logs.vue'), meta: { titleKey: 'nav.items.logs.title' } },
             { path: 'audit', name: 'audit', component: () => import('./views/Audit.vue'), meta: { titleKey: 'nav.items.audit.title' } },
             { path: 'history', name: 'history', component: () => import('./views/History.vue'), meta: { titleKey: 'nav.items.history.title' } },
+            { path: 'timeline', name: 'timeline', component: () => import('./views/Timeline.vue'), meta: { titleKey: 'nav.items.timeline.title' } },
           ],
         },
         {
@@ -88,7 +93,6 @@ const router = createRouter({
         // 合并前的旧地址：重定向到新位置，查询参数与锚点原样保留
         ...Object.entries(legacyRoutes).map(([from, to]) => ({ path: from.slice(1), redirect: to })),
         { path: 'ssl', name: 'ssl', component: () => import('./views/SSL.vue'), meta: { titleKey: 'nav.items.ssl.title' } },
-        { path: 'webusers', name: 'webusers', component: () => import('./views/WebUsers.vue'), meta: { titleKey: 'nav.items.webusers.title' } },
         { path: 'portforward', name: 'portforward', component: () => import('./views/PortForward.vue'), meta: { titleKey: 'nav.items.portforward.title' } },
         { path: 'protoroute', name: 'protoroute', component: () => import('./views/ProtoRoute.vue'), meta: { titleKey: 'nav.items.protoroute.title' } },
         { path: 'waf', name: 'waf', component: () => import('./views/WAF.vue'), meta: { titleKey: 'nav.items.waf.title' } },
@@ -103,6 +107,8 @@ const router = createRouter({
         { path: 'notify', name: 'notify', component: () => import('./views/Notify.vue'), meta: { titleKey: 'nav.items.notify.title' } },
         { path: 'ntfy', name: 'ntfy', component: () => import('./views/Ntfy.vue'), meta: { titleKey: 'nav.items.ntfy.title' } },
         { path: 'perf', name: 'perf', component: () => import('./views/Perf.vue'), meta: { titleKey: 'nav.items.perf.title' } },
+        { path: 'uptime', name: 'uptime', component: () => import('./views/Uptime.vue'), meta: { titleKey: 'nav.items.uptime.title' } },
+        { path: 'instances', name: 'instances', component: () => import('./views/Instances.vue'), meta: { titleKey: 'nav.items.instances.title' } },
         { path: 'api-tokens', name: 'api-tokens', component: () => import('./views/ApiTokens.vue'), meta: { titleKey: 'nav.items.apiTokens.title' } },
         { path: 'api-docs', name: 'api-docs', component: () => import('./views/ApiDocs.vue'), meta: { titleKey: 'nav.items.apiDocs.title' } },
         { path: 'settings', name: 'settings', component: () => import('./views/Settings.vue'), meta: { titleKey: 'nav.items.settings.title' } },
@@ -116,8 +122,18 @@ const router = createRouter({
 // 按当前路由与界面语言刷新页面标题
 function updateTitle() {
   const key = router.currentRoute.value.meta.titleKey as string | undefined
-  document.title = key ? `${t(key)} - Gately` : 'Gately'
+  // 登录页不显示服务器名称：未登录时不暴露主机信息
+  const name = router.currentRoute.value.name === 'login' ? '' : instanceName.value
+  document.title = pageTitle(key ? t(key) : '', name)
 }
+
+// 批量、排序等页面内模式在浏览器历史里有一条层记录：跳到其他页面前先撤掉，见 useBackDismiss
+setLayerHistory(router.options.history)
+router.beforeEach(async (to, from) => {
+  if (to.path !== from.path) {
+    await releaseLayersForNavigation()
+  }
+})
 
 // 会话保存在 HttpOnly Cookie 中，前端无法直接判断是否已登录。首次进入登录页以外的页面前先请求一次
 // /api/session，未登录时直接跳到登录页，避免先渲染主界面再因接口 401 跳转造成闪屏。
@@ -135,9 +151,11 @@ async function hasSession(): Promise<boolean> {
     if (resp.ok) {
       // 先记下角色与已关闭模块再放行：只读账号直接打开管理员页面（如刷新 #/settings）时，
       // 路由守卫即可跳回总览，避免页面先挂载、请求管理员接口得到 403
-      const s = (await resp.json().catch(() => null)) as { role?: string; disabledModules?: string[]; absentModules?: string[] } | null
+      const s = (await resp.json().catch(() => null)) as { role?: string; username?: string; disabledModules?: string[]; absentModules?: string[]; serverName?: string } | null
       if (s) {
         sessionRole.value = s.role === 'readonly' ? 'readonly' : 'admin'
+        sessionUser.value = s.username ?? ''
+        instanceName.value = s.serverName ?? ''
         disabledModules.value = s.disabledModules ?? []
         absentModules.value = s.absentModules ?? []
       }
@@ -153,6 +171,8 @@ router.beforeEach(async (to) => {
     sessionChecked = false
     // 退出登录后可能换另一身份登录，角色由 Layout 重新读取
     sessionRole.value = ''
+    sessionUser.value = ''
+    instanceName.value = ''
     // 退出登录或会话失效：清掉 Web 终端的复制记录，避免同一标签页里下一位登录的用户看到
     clearClips()
     return
@@ -173,8 +193,8 @@ router.afterEach(() => {
   updateTitle()
 })
 
-// 切换语言后同步更新标题
-watch(i18n.global.locale, () => {
+// 切换语言或修改服务器名称后同步更新标题
+watch([i18n.global.locale, instanceName], () => {
   updateTitle()
 })
 
