@@ -159,6 +159,8 @@ type Bus struct {
 	mu       sync.RWMutex
 	next     int
 	handlers map[int]Handler
+	// wg 统计还在处理中的事件，便于测试在清理临时目录前等异步投递结束
+	wg sync.WaitGroup
 }
 
 // NewBus 创建独立的总线，主要用于测试。
@@ -194,9 +196,19 @@ func (b *Bus) Publish(e Event) {
 		hs = append(hs, h)
 	}
 	b.mu.RUnlock()
+	b.wg.Add(len(hs))
 	for _, h := range hs {
-		go h(e)
+		go func(h Handler) {
+			defer b.wg.Done()
+			h(e)
+		}(h)
 	}
+}
+
+// Wait 等待已投递的事件处理完毕，仅供测试使用：投递是异步的，测试结束前要等订阅者
+// （例如时间线记录器）写完配置目录，否则临时目录会在写入过程中被删除。
+func (b *Bus) Wait() {
+	b.wg.Wait()
 }
 
 // Default 是进程级默认总线。

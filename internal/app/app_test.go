@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/wangwanjie/gately/internal/auth"
+	"github.com/wangwanjie/gately/internal/events"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/i18n"
 	"github.com/wangwanjie/gately/internal/luckyimport"
@@ -41,6 +42,8 @@ func newTestServer(t *testing.T) (*httptest.Server, *http.Client) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 同上：等异步事件处理完再让临时目录被清理。
+	t.Cleanup(events.Default.Wait)
 	a.logger = log.New(io.Discard, "", 0)
 	// 换成不落盘的账号，初始密码为默认密码，便于测试登录
 	a.auth = auth.NewManager(auth.Account{}, func(auth.Account) error { return nil })
@@ -223,6 +226,9 @@ func loginApp(t *testing.T) (*App, *httptest.Server, *http.Client) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 事件是异步投递的，时间线记录器会在请求返回后继续写配置目录；
+	// 先等这些写入结束，临时目录才不会在清理时报 directory not empty。
+	t.Cleanup(events.Default.Wait)
 	a.logger = log.New(io.Discard, "", 0)
 	if err := a.auth.ChangeCredentials(mustInitialPassword(t, a), "admin", "test-password"); err != nil {
 		t.Fatal(err)
