@@ -796,6 +796,14 @@ func (m *Module) rcloneSpecLocked(key string, mt *Mount, remoteName string) (pro
 	if err := rclonePreflight(); err != nil {
 		return proc.Spec{}, err
 	}
+	// 首次启动时挂载目录（如 /alist）还不存在：validateRClone 只在编辑保存配置时调用，
+	// 直接从磁盘加载配置启动 rclone 会报 "cannot open: /alist: no such file or directory"。
+	// 启动挂载前补齐目录，无需手工点一次编辑/保存才能挂载。
+	if !isWinDriveRoot(mt.MountPoint) {
+		if err := os.MkdirAll(mt.MountPoint, 0o755); err != nil {
+			return proc.Spec{}, fmt.Errorf("创建挂载目录失败: %w", err)
+		}
+	}
 	bin, err := proc.Resolve(m.cfg.Install.Binary, m.store.Dir(), "rclone")
 	if err != nil {
 		// 用户显式指定了无效路径时不降级，避免误用内置版本掩盖配置错误
