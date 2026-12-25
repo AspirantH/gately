@@ -26,14 +26,14 @@ func TestRCloneSpecCreatesMountPointOnStart(t *testing.T) {
 	m.cfg.Install.CacheDir = filepath.Join(root, "cache")
 
 	for _, mount := range []string{
-		filepath.Join(root, "alist"),
+		filepath.Join(root, "mount"),
 		filepath.Join(root, "nested", "cloud", "dav"),
 	} {
 		if _, err := os.Stat(mount); !os.IsNotExist(err) {
 			t.Fatalf("测试前挂载点不应存在: %s", mount)
 		}
 		mt := &Mount{
-			Key: "k", Name: "alist", Type: TypeRClone, Enable: true,
+			Key: "k", Name: "test", Type: TypeRClone, Enable: true,
 			MountPoint: mount,
 			URL:        "https://10.0.0.1:8888/dav",
 			Username:   "root", Password: "pw",

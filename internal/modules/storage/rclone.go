@@ -796,9 +796,8 @@ func (m *Module) rcloneSpecLocked(key string, mt *Mount, remoteName string) (pro
 	if err := rclonePreflight(); err != nil {
 		return proc.Spec{}, err
 	}
-	// 首次启动时挂载目录（如 /alist 或任意自定义路径）可能还不存在：
-	// validateRClone 只在编辑保存配置时调用，直接从磁盘加载配置启动 rclone 会报
-	// "cannot open: <mountPoint>: no such file or directory"。
+	// 首次启动时挂载目录可能还不存在：validateRClone 只在编辑保存配置时调用，
+	// 直接从磁盘加载配置启动 rclone 会报 "cannot open: <mountPoint>: no such file or directory"。
 	// 启动挂载前按配置补齐目录，无需手工点一次编辑/保存才能挂载。
 	if mt.MountPoint != "" {
 		if !filepath.IsAbs(mt.MountPoint) {
