@@ -802,7 +802,7 @@ func (m *Module) rcloneSpecLocked(key string, mt *Mount, remoteName string) (pro
 	// 启动挂载前按配置补齐目录，无需手工点一次编辑/保存才能挂载。
 	if mt.MountPoint != "" {
 		if !filepath.IsAbs(mt.MountPoint) {
-			return proc.Spec{}, errors.New("挂载点需为绝对路径")
+			return proc.Spec{}, errors.New("挂载点需为绝对路径（Linux 如 /x，Windows 如 C:\\mount）")
 		}
 		if !isWinDriveRoot(mt.MountPoint) {
 			if err := os.MkdirAll(mt.MountPoint, 0o755); err != nil {
