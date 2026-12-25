@@ -143,10 +143,9 @@ func (w logWriter) Write(p []byte) (int, error) {
 func (m *Module) Start(ctx context.Context) error {
 	m.mu.Lock()
 	m.ctx = ctx
-	// 启动时确保映射文件与当前证书一致。
-	// 首次刷机/重置后 uhttpd 会先生成自签名 DER 证书到 /etc/ssl.crt、/etc/ssl.key，
-	// 这里覆盖为 Gately 签发的 PEM 证书后必须执行映射脚本，让 uhttpd、verysync、ttyd
-	// 自动重载/重启并应用新证书；内容未变化时 applyMappingLocked 不会重复执行脚本。
+	// 启动时确保映射文件与当前证书一致；若磁盘上的文件与证书内容不同（例如系统重启后
+	// 被其他程序覆盖、临时目录被清空），则在写回后执行一次用户配置的映射脚本，
+	// 让依赖该证书的服务重新加载。内容一致时不会重复执行脚本。
 	for i := range m.cfg.Certs {
 		if m.cfg.Certs[i].Enable {
 			m.applyMappingLocked(&m.cfg.Certs[i], true)
