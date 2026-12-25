@@ -2,7 +2,7 @@
 // internal/modules/storage/embedded/rclone.gz，供 Gately 通过 go:embed 内嵌。
 // 用法：go run ./tools/embed-rclone [goos goarch [goarm]]
 // 不传参数时使用当前运行环境；Makefile/CI 在交叉编译前调用本工具。
-// 默认从 GitHub 下载官方 zip 并核对 SHA256SUMS；离线时设置 RCLONE_LOCAL_ZIP 指向本地 zip。
+// 默认解析 GitHub latest 正式版并核对 SHA256SUMS；设置 RCLONE_VERSION 可锁定版本，离线时设置 RCLONE_LOCAL_ZIP 指向本地 zip。
 // rclone 官方没有发布该平台的包时（例如 linux/riscv64），写入 0 字节占位文件并跳过，
 // Gately 仍可编译，运行时查找外部 rclone。
 package main
@@ -16,17 +16,66 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"time"
 )
 
-const (
-	repo    = "rclone/rclone"
-	version = "v1.76.0"
-)
+const repo = "rclone/rclone"
+
+// versionTagRe 只接受 GitHub release tag 形式的版本号，避免把任意跳转地址当成版本。
+var versionTagRe = regexp.MustCompile(`^v\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$`)
+
+// normalizeVersion 允许 RCLONE_VERSION 省略 v 前缀，并校验版本格式。
+func normalizeVersion(s string) (string, error) {
+	v := strings.TrimSpace(s)
+	if v == "" {
+		return "", fmt.Errorf("版本号为空")
+	}
+	if !strings.HasPrefix(v, "v") {
+		v = "v" + v
+	}
+	if !versionTagRe.MatchString(v) {
+		return "", fmt.Errorf("版本号 %q 不合法", v)
+	}
+	return v, nil
+}
+
+// tagFromURL 从 GitHub release 跳转后的地址中提取 tag。
+func tagFromURL(raw string) (string, error) {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return "", err
+	}
+	const marker = "/tag/"
+	i := strings.LastIndex(u.Path, marker)
+	if i < 0 {
+		return "", fmt.Errorf("无法从 %s 解析版本号", raw)
+	}
+	return normalizeVersion(u.Path[i+len(marker):])
+}
+
+// latestVersion 通过 GitHub /releases/latest 跳转解析最新正式版，不依赖 GitHub API 配额。
+func latestVersion(client *http.Client, repo string) (string, error) {
+	req, err := http.NewRequest(http.MethodHead, "https://github.com/"+repo+"/releases/latest", nil)
+	if err != nil {
+		return "", err
+	}
+	req.Header.Set("User-Agent", "gately-embed-rclone")
+	resp, err := client.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("查询 %s 最新版本失败: HTTP %d", repo, resp.StatusCode)
+	}
+	return tagFromURL(resp.Request.URL.String())
+}
 
 func findRoot() (string, error) {
 	dir, err := os.Getwd()
@@ -45,7 +94,7 @@ func findRoot() (string, error) {
 	}
 }
 
-func assetName(goos, goarch, goarm string) string {
+func assetName(version, goos, goarch, goarm string) string {
 	arch := func() string {
 		key := goos + "/" + goarch
 		switch key {
@@ -182,11 +231,32 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	name := assetName(goos, goarch, goarm)
+	client := &http.Client{Timeout: 10 * time.Minute}
+	local := strings.TrimSpace(os.Getenv("RCLONE_LOCAL_ZIP"))
+	version := strings.TrimSpace(os.Getenv("RCLONE_VERSION"))
+	if version != "" {
+		version, err = normalizeVersion(version)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+	} else if local == "" {
+		version, err = latestVersion(client, repo)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+	} else {
+		version = "local"
+	}
+	if version != "local" {
+		fmt.Printf("使用 rclone 版本 %s\n", version)
+	}
+	name := assetName(version, goos, goarch, goarm)
 	platform := strings.Join([]string{goos, goarch, goarm}, "/")
 
 	var zipData []byte
-	if local := strings.TrimSpace(os.Getenv("RCLONE_LOCAL_ZIP")); local != "" {
+	if local != "" {
 		zipData, err = os.ReadFile(local)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "读取 RCLONE_LOCAL_ZIP 失败: %v\n", err)
@@ -194,7 +264,6 @@ func main() {
 		}
 		fmt.Printf("使用本地发布包 %s\n", local)
 	} else {
-		client := &http.Client{Timeout: 10 * time.Minute}
 		base := "https://github.com/" + repo + "/releases/download/" + version + "/"
 		sums, err := httpGet(client, base+"SHA256SUMS")
 		if err != nil {
@@ -232,5 +301,5 @@ func main() {
 		os.Exit(1)
 	}
 	st, _ := os.Stat(target)
-	fmt.Printf("已内嵌完整版 rclone: %s (%s, %d 字节)\n", target, platform, st.Size())
+	fmt.Printf("已内嵌 rclone %s: %s (%s, %d 字节)\n", version, target, platform, st.Size())
 }

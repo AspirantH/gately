@@ -29,7 +29,8 @@ define Package/luci-app-gately
   CATEGORY:=LuCI
   SUBMENU:=3. Applications
   TITLE:=Gately - open-source network gateway with LuCI
-  DEPENDS:=+luci-base +ca-bundle +jsonfilter
+  # kmod-tun 供 EasyTier 建网卡，kmod-fuse 供内嵌 rclone 挂载；内嵌程序免下载，但内核支持仍需固件提供
+  DEPENDS:=+luci-base +ca-bundle +jsonfilter +kmod-tun +kmod-fuse
   CONFLICTS:=gately
   REPLACES:=gately
 endef

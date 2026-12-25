@@ -22,6 +22,10 @@ build:
 embed-rclone:
 	go run ./tools/embed-rclone $(GOOS) $(GOARCH) $(GOARM)
 
+# 按目标平台内嵌 EasyTier 的 core/cli（Windows 另含 DLL），与 rclone 一样在编译前生成
+embed-easytier:
+	go run ./tools/embed-easytier $(GOOS) $(GOARCH) $(GOARM)
+
 test:
 	go test -race ./...
 

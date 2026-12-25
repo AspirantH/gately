@@ -278,6 +278,8 @@ func TestStarting(t *testing.T) {
 // TestNotInstalled 验证没有程序时提示安装，停用的实例不报错。
 func TestNotInstalled(t *testing.T) {
 	m, _ := newTestModule(t)
+	// 本用例验证“未安装”，临时屏蔽编译时内嵌的版本，避免测试依赖构建产物
+	disableEmbeddedEasyTier(t)
 	// 隔离 PATH，避免本机恰好装了 easytier
 	t.Setenv("PATH", t.TempDir())
 	m.cfg.Instances = []Instance{{Key: "a", Name: "on", Enable: true, Options: validOptions()}, {Key: "b", Name: "off", Options: validOptions()}}
@@ -293,6 +295,27 @@ func TestNotInstalled(t *testing.T) {
 	}
 	if got := m.Summary(); got[0].Level != "error" {
 		t.Errorf("摘要应为异常: %+v", got)
+	}
+}
+
+// TestStartExtractsEmbeddedEasyTier 验证服务启动即把内嵌程序释放到配置目录 bin，
+// 安装页无需先启动实例即可显示为已安装。
+func TestStartExtractsEmbeddedEasyTier(t *testing.T) {
+	m, dir := newTestModule(t)
+	useEmbeddedEasyTier(t, testEmbedArchive(t))
+	if err := m.Start(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	defer m.Stop()
+	for _, name := range []string{"easytier-core", "easytier-cli"} {
+		p := filepath.Join(dir, "bin", name)
+		st, err := os.Stat(p)
+		if err != nil || st.Size() == 0 {
+			t.Fatalf("启动后应释放 %s: %v", p, err)
+		}
+	}
+	if !m.install.View().Installed.Present {
+		t.Error("安装页应显示 easytier 已安装到 bin")
 	}
 }
 

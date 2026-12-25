@@ -224,7 +224,7 @@ exit 0
 EOF
 chmod 0755 "$SCRIPTS"/*
 
-DESC='Gately integrated OpenWrt package: Gately binary, LuCI app and Simplified Chinese translation.'
+DESC='Gately integrated OpenWrt package: Gately binary with embedded rclone and EasyTier, LuCI app and Simplified Chinese translation.'
 URL='https://github.com/AspirantH/gately'
 MAINT='Gately <https://github.com/AspirantH/gately>'
 
@@ -234,7 +234,7 @@ mkdir -p "$IPK/control"
 cat >"$IPK/control/control" <<EOF
 Package: luci-app-gately
 Version: $IPK_VER
-Depends: luci-base, ca-bundle, jsonfilter
+Depends: luci-base, ca-bundle, jsonfilter, kmod-tun, kmod-fuse
 Conflicts: gately
 Replaces: gately
 License: Apache-2.0
@@ -270,7 +270,7 @@ apk mkpkg \
 	--info "origin:gately" \
 	--info "url:$URL" \
 	--info "maintainer:$MAINT" \
-	--info "depends:luci-base ca-bundle jsonfilter !gately" \
+	--info "depends:luci-base ca-bundle jsonfilter kmod-tun kmod-fuse !gately" \
 	--info "replaces:gately" \
 	--script "pre-install:$SCRIPTS/apk_pre" \
 	--script "pre-upgrade:$SCRIPTS/apk_pre" \

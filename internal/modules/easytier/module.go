@@ -146,6 +146,8 @@ func (m *Module) saveLocked() error {
 
 // Start 实现 module.Module。
 func (m *Module) Start(context.Context) error {
+	// 内嵌程序随服务启动释放到 bin，安装页无需先启动实例即可看到已安装状态。
+	m.ensureEmbeddedEasyTierOnStart()
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.started = true
@@ -269,8 +271,21 @@ func maskLine(line string) string {
 }
 
 // resolveCore 与 resolveCLI 查找两个程序；easytier-cli 优先与 easytier-core 放在同一目录。
+// 外部程序找不到时使用编译时内嵌的版本；用户显式配置了路径时不降级，避免掩盖配置错误。
 func (m *Module) resolveCore() (string, error) {
-	return proc.Resolve(m.cfg.Settings.CorePath, m.store.Dir(), coreName)
+	p, err := proc.Resolve(m.cfg.Settings.CorePath, m.store.Dir(), coreName)
+	if err == nil {
+		return p, nil
+	}
+	if m.cfg.Settings.CorePath != "" {
+		return "", err
+	}
+	core, _, embeddedErr := m.embeddedEasyTierPaths()
+	if embeddedErr != nil {
+		// 没有内嵌版本时保留原本“找不到程序”的提示，兼容未内嵌构建和既有行为。
+		return "", err
+	}
+	return core, nil
 }
 
 func (m *Module) resolveCLI(core string) (string, error) {
@@ -282,7 +297,18 @@ func (m *Module) resolveCLI(core string) (string, error) {
 			}
 		}
 	}
-	return proc.Resolve("", m.store.Dir(), cliName)
+	p, err := proc.Resolve("", m.store.Dir(), cliName)
+	if err == nil {
+		return p, nil
+	}
+	if m.cfg.Settings.CorePath != "" {
+		return "", err
+	}
+	_, cli, embeddedErr := m.embeddedEasyTierPaths()
+	if embeddedErr != nil {
+		return "", err
+	}
+	return cli, nil
 }
 
 // runInstanceLocked 按签名重建实例的运行状态：sig 为空表示应停止，conflict 非空时不启动并记录原因。调用方持有 mu。

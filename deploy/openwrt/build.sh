@@ -226,7 +226,7 @@ mkdir -p "$IPK/control"
 cat >"$IPK/control/control" <<EOF
 Package: gately
 Version: $IPK_VER
-Depends: ca-bundle
+Depends: ca-bundle, kmod-tun, kmod-fuse
 License: Apache-2.0
 Section: net
 URL: $URL
@@ -265,7 +265,7 @@ apk mkpkg \
 	--info "origin:gately" \
 	--info "url:$URL" \
 	--info "maintainer:$MAINT" \
-	--info "depends:ca-bundle" \
+	--info "depends:ca-bundle kmod-tun kmod-fuse" \
 	--script "pre-install:$APKS/pre-install" \
 	--script "pre-upgrade:$APKS/pre-upgrade" \
 	--script "post-install:$APKS/post-install" \

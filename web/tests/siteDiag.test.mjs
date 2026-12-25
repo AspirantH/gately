@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { registerHooks } from 'node:module'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 // siteDiag.ts 依赖的 ./i18n 会加载语言包，测试时换成最小替身：返回键名与参数，便于断言
 const stubs = {
@@ -177,7 +178,7 @@ test('isLoopbackOnly 只看入口检查', () => {
 
 // ---- 文案覆盖 ----
 
-const localesDir = new URL('../src/locales/', import.meta.url).pathname
+const localesDir = fileURLToPath(new URL('../src/locales/', import.meta.url))
 
 // 后端会输出的全部证据代码（含 common.canceled），与 internal/sitediag 及 webservice/diagnose.go 一致
 const ALL_CODES = [
@@ -219,7 +220,7 @@ test('全部证据代码都有 zh-CN 与 en 文案', () => {
 })
 
 test('证据代码清单与后端源码一致', (t) => {
-  const root = new URL('../../internal/', import.meta.url).pathname
+  const root = fileURLToPath(new URL('../../internal/', import.meta.url))
   const files = [join(root, 'modules/webservice/diagnose.go')]
   const dir = join(root, 'sitediag')
   if (!existsSync(dir) || !existsSync(files[0])) {
