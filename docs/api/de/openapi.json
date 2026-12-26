@@ -233,6 +233,9 @@
           "key": {
             "type": "string"
           },
+          "logOutput": {
+            "type": "string"
+          },
           "muteFail": {
             "type": "boolean"
           },
@@ -5829,6 +5832,56 @@
             "type": "string"
           },
           "id": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.Maintenance": {
+        "properties": {
+          "backends": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "days": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "duration": {
+            "type": "integer"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "end": {
+            "type": "string"
+          },
+          "force": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "remark": {
+            "type": "string"
+          },
+          "sites": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "start": {
             "type": "string"
           }
         },
@@ -19052,7 +19105,7 @@
     },
     "/api/docker/containers/check-all": {
       "post": {
-        "description": "Erforderliche Berechtigung: `docker:write`.",
+        "description": "Prüft laufende Container in einer Hintergrundaufgabe und gibt die Aufgaben-ID zurück. Liest nur das Image-Manifest aus der Registry und vergleicht es mit dem lokalen Image; es wird nichts heruntergeladen oder importiert.\n\nErforderliche Berechtigung: `docker:write`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -19283,7 +19336,7 @@
     },
     "/api/docker/containers/{id}/check": {
       "post": {
-        "description": "Erforderliche Berechtigung: `docker:write`.",
+        "description": "Liest nur das Image-Manifest aus der Registry und vergleicht es mit dem lokalen Image; es wird nichts heruntergeladen oder importiert.\n\nErforderliche Berechtigung: `docker:write`.",
         "parameters": [
           {
             "in": "path",
@@ -22478,7 +22531,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "Enthält `host`, `mirrors`, `registries`, `proxy` und `autoCheckHours`. `proxy` ist der Netzwerk-Proxy auf Modulebene: leer bedeutet keiner, `direct` verbindet direkt, `update` verwendet den globalen Update-Proxy, oder eine Adresse mit `http://`, `https://` oder `socks5://`; ist er gesetzt, lädt Gately Images für Pull, Upgrade und Update-Prüfung über den Proxy herunter und importiert sie dann in den Daemon; nur Referenzen mit Tag werden unterstützt.\n\nErforderliche Berechtigung: `docker:read`.",
+        "description": "Enthält `host`, `mirrors`, `registries`, `proxy` und `autoCheckHours`. `proxy` ist der Netzwerk-Proxy auf Modulebene: leer bedeutet keiner, `direct` verbindet direkt, `update` verwendet den globalen Update-Proxy, oder eine Adresse mit `http://`, `https://` oder `socks5://`; wenn gesetzt, lädt Gately Images beim Pull und Upgrade über den Proxy herunter und importiert sie in den Daemon (nur Referenzen mit Tag); die Update-Prüfung fragt über den Proxy ab, ohne Images herunterzuladen.\n\nErforderliche Berechtigung: `docker:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -59353,7 +59406,7 @@
     },
     "/api/system/access-path": {
       "get": {
-        "description": "Nur für Anmeldesitzungen. Ermittelt die Gately-Weiterleitungen, die diese Anfrage durchlaufen hat, von außen nach innen in `hops`: `kind` ist `client` (Besucher, `addr` die Adresse), `local` (ein Browser oder ein Programm wie frp oder Cloudflare Tunnel auf diesem Rechner), `gateway` (fnOS-Gateway), `portforward`, `protoroute`, `webservice` (`rule`/`name` sind Regel oder Listener, `route` die passende Route des Protokoll-Routings, `site`/`siteName` die Site des Webdiensts, `listen` die lokale Adresse, an der dieser Sprung die Verbindung angenommen hat, `missing` bedeutet, dass er nicht mehr in der Konfiguration steht) und `admin` (die Verwaltungsoberfläche, `listen` ist ihre Listen-Adresse, `https` bedeutet über HTTPS). Portweiterleitung und Protokoll-Routing erfassen nur Sprünge, deren Ziel dieser Rechner ist; der Webdienst fügt nur dann signierte Weginformationen hinzu, wenn er mit dem Admin-Anmelde-Cookie an die Verwaltungsoberfläche dieser Instanz weiterleitet, gefälschte Werte werden abgewiesen.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "description": "Nur für Anmeldesitzungen. Ermittelt die Gately-Weiterleitungen, die diese Anfrage durchlaufen hat, von außen nach innen in `hops`: `kind` ist `client` (Besucher, `addr` die Adresse), `local` (ein Browser oder ein Programm wie frp oder Cloudflare Tunnel auf diesem Rechner), `gateway` (fnOS-Gateway), `portforward`, `protoroute`, `webservice` (`rule`/`name` sind Regel oder Listener, `route` die passende Route des Protokoll-Routings, `site`/`siteName` die Site des Webdiensts, `listen` die lokale Adresse, an der dieser Sprung die Verbindung angenommen hat, `missing` bedeutet, dass er nicht mehr in der Konfiguration steht, `siteMissing`, dass der Listener noch existiert, diese Site aber nicht mehr enthält) und `admin` (die Verwaltungsoberfläche, `listen` ist ihre Listen-Adresse, `https` bedeutet über HTTPS). Portweiterleitung und Protokoll-Routing erfassen nur Sprünge, deren Ziel dieser Rechner ist; der Webdienst fügt nur dann signierte Weginformationen hinzu, wenn er mit dem Admin-Anmelde-Cookie an die Verwaltungsoberfläche dieser Instanz weiterleitet, gefälschte Werte werden abgewiesen.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -73232,6 +73285,595 @@
           "Web-Dienst"
         ],
         "x-required-scope": "webservice:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/maintenance": {
+      "get": {
+        "description": "Erforderliche Berechtigung: `webservice:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/webservice.Maintenance"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Wartungspläne auflisten",
+        "tags": [
+          "Web-Dienst"
+        ],
+        "x-required-scope": "webservice:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "Erforderliche Berechtigung: `webservice:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/webservice.Maintenance"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webservice.Maintenance"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Wartungspläne hinzufügen",
+        "tags": [
+          "Web-Dienst"
+        ],
+        "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/maintenance-delete": {
+      "post": {
+        "description": "Erforderliche Berechtigung: `webservice:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Im Stapel löschen: Wartungspläne",
+        "tags": [
+          "Web-Dienst"
+        ],
+        "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/maintenance-enable": {
+      "put": {
+        "description": "Erforderliche Berechtigung: `webservice:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchEnableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Im Stapel aktivieren oder deaktivieren: Wartungspläne",
+        "tags": [
+          "Web-Dienst"
+        ],
+        "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/maintenance-order": {
+      "put": {
+        "description": "Erforderliche Berechtigung: `webservice:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.orderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Wartungspläne neu anordnen",
+        "tags": [
+          "Web-Dienst"
+        ],
+        "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/maintenance/{key}": {
+      "delete": {
+        "description": "Erforderliche Berechtigung: `webservice:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Wartungspläne löschen",
+        "tags": [
+          "Web-Dienst"
+        ],
+        "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "Erforderliche Berechtigung: `webservice:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/webservice.Maintenance"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webservice.Maintenance"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Wartungspläne ändern",
+        "tags": [
+          "Web-Dienst"
+        ],
+        "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/maintenance/{key}/copy": {
+      "post": {
+        "description": "Erforderliche Berechtigung: `webservice:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/webservice.Maintenance"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webservice.Maintenance"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Wartungspläne duplizieren",
+        "tags": [
+          "Web-Dienst"
+        ],
+        "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/maintenance/{key}/enable": {
+      "put": {
+        "description": "Erforderliche Berechtigung: `webservice:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.enableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Wartungspläne aktivieren oder deaktivieren",
+        "tags": [
+          "Web-Dienst"
+        ],
+        "x-required-scope": "webservice:write",
         "x-token-allowed": true
       }
     },
