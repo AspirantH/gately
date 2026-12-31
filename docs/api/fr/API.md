@@ -218,6 +218,8 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | POST | `/api/tailscale/instances/{key}/logout` | `tailscale:write` | Déconnecter une instance Tailscale |
 | GET | `/api/tailscale/instances/{key}/serve` | `tailscale:read` | Afficher les règles Serve / Funnel d'une instance et leur état |
 | PUT | `/api/tailscale/instances/{key}/serve` | `tailscale:write` | Enregistrer et appliquer les règles Serve / Funnel d'une instance |
+| GET | `/api/tailscale/instances/{key}/services` | `tailscale:read` | Afficher les Tailscale Services hébergés par une instance et leur état |
+| PUT | `/api/tailscale/instances/{key}/services` | `tailscale:write` | Enregistrer et appliquer les Tailscale Services hébergés par une instance |
 | GET | `/api/tailscale/settings` | `tailscale:read` | Lire les paramètres du programme Tailscale |
 | PUT | `/api/tailscale/settings` | Session connectée uniquement | Enregistrer les paramètres du programme Tailscale |
 | GET | `/api/tailscale/install` | `tailscale:read` | Voir les informations d'installation et la progression d'un programme géré |
@@ -598,6 +600,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | POST | `/api/webservice/geoip/upload` | `webservice:write` | Téléverser la base GeoIP (champ multipart file, .mmdb) |
 | POST | `/api/webservice/geoip/download` | `webservice:write` | Télécharger la base GeoIP (.mmdb) depuis une adresse |
 | DELETE | `/api/webservice/geoip` | `webservice:write` | Supprimer la base GeoIP |
+| GET | `/api/webservice/geoip/asn` | `webservice:read` | État de la base de données ASN |
+| GET | `/api/webservice/geoip/asn/search` | `webservice:read` | Rechercher tous les numéros ASN et organisations dans la base ASN chargée (?q=mot&ids=liste&limit=50) |
+| POST | `/api/webservice/geoip/asn/upload` | `webservice:write` | Téléverser la base ASN (champ multipart file, .mmdb) |
+| POST | `/api/webservice/geoip/asn/download` | `webservice:write` | Télécharger la base ASN (.mmdb) depuis une URL |
+| DELETE | `/api/webservice/geoip/asn` | `webservice:write` | Supprimer la base ASN |
 
 ## Prévention d'intrusion
 
@@ -1062,7 +1069,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | PUT | `/api/notify/settings` | `notify:write` | Enregistrer les paramètres de notification |
 | GET | `/api/notify/event-types` | `notify:read` | Types d'événements auxquels s'abonner |
 | GET | `/api/notify/history` | `notify:read` | Dernières livraisons |
-| POST | `/api/notify/channels/{key}/test` | `notify:write` | Envoyer une notification de test au canal |
+| POST | `/api/notify/channels/{key}/test` | Session connectée uniquement | Envoyer une notification de test au canal |
 | POST | `/api/notify/channels/test-webhook` | Session connectée uniquement | Envoie une notification de test avec la configuration (éventuellement non enregistrée) d'un canal webhook ; renvoie les valeurs des variables, la requête générée et la réponse |
 | GET | `/api/notify/pending` | `notify:read` | Notifications en attente |
 | DELETE | `/api/notify/pending` | `notify:write` | Vider les notifications en attente |
@@ -1137,8 +1144,8 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | DELETE | `/api/uptime/logs/debug` | `uptime:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/uptime/logs` | `uptime:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/uptime/monitors` | `uptime:read` | Lister Cibles de la surveillance de disponibilité |
-| POST | `/api/uptime/monitors` | `uptime:write` | Ajouter Cibles de la surveillance de disponibilité |
-| POST | `/api/uptime/monitors/{key}/copy` | `uptime:write` | Dupliquer Cibles de la surveillance de disponibilité |
+| POST | `/api/uptime/monitors` | Session connectée uniquement | Ajouter Cibles de la surveillance de disponibilité |
+| POST | `/api/uptime/monitors/{key}/copy` | Session connectée uniquement | Dupliquer Cibles de la surveillance de disponibilité |
 | PUT | `/api/uptime/monitors/{key}` | `uptime:write` | Modifier Cibles de la surveillance de disponibilité |
 | DELETE | `/api/uptime/monitors/{key}` | `uptime:write` | Supprimer Cibles de la surveillance de disponibilité |
 | PUT | `/api/uptime/monitors/{key}/enable` | `uptime:write` | Activer ou désactiver Cibles de la surveillance de disponibilité |
@@ -1272,6 +1279,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/system/settings` | Session connectée uniquement | Lire les paramètres globaux |
 | PUT | `/api/system/settings` | Session connectée uniquement | Enregistrer les paramètres globaux |
 | GET | `/api/system/settings/secrets` | Session connectée uniquement | Afficher en clair les Client Secret de la connexion tierce |
+| POST | `/api/system/settings/syslog-test` | Session connectée uniquement | Envoyer un journal de test syslog |
 | GET | `/api/system/info` | `status:read` | Consulter les informations système |
 | GET | `/api/system/storage` | `system:read` | Afficher l'utilisation du stockage |
 | GET | `/api/system/nettraffic` | `status:read` | Consulter les statistiques de trafic des interfaces |
@@ -2035,6 +2043,13 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `clients` | Table de correspondance de `frp.ClientStatus` |
 | `servers` | Table de correspondance de `frp.ServerSummary` |
 
+### geoip.ASNResult
+
+| Champ | Type |
+| --- | --- |
+| `number` | integer |
+| `org` | string |
+
 ### geoip.Info
 
 | Champ | Type |
@@ -2098,6 +2113,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `key` | string |
 | `maxRetry` | integer |
 | `name` | string |
+| `observe` | boolean |
 | `preset` | string |
 | `remark` | string |
 | `source` | string |
@@ -2180,6 +2196,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `ignore` | string |
 | `lines` | string |
 | `source` | string |
+| `target` | string |
 
 ### hooktest.Result
 
@@ -3073,6 +3090,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `acceptRoutes` | boolean |
 | `advertiseExitNode` | boolean |
 | `advertiseRoutes` | Tableau de string |
+| `advertiseTags` | Tableau de string |
 | `authKey` | string |
 | `autoFirewall` | boolean |
 | `daemonEnv` | string |
@@ -3088,7 +3106,9 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `name` | string |
 | `port` | integer |
 | `remark` | string |
+| `retiredServices` | Tableau de string |
 | `serves` | Tableau de `tailscale.ServeRule` |
+| `services` | Tableau de `tailscale.Service` |
 | `socket` | string |
 | `socks5` | string |
 | `stateDir` | string |
@@ -3111,6 +3131,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `relay` | string |
 | `routes` | Tableau de string |
 | `rxBytes` | integer |
+| `tags` | Tableau de string |
 | `txBytes` | integer |
 
 ### tailscale.ServeApplied
@@ -3163,6 +3184,61 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `error` | string |
 | `rules` | Tableau de `tailscale.ServeRuleView` |
 | `running` | boolean |
+
+### tailscale.Service
+
+| Champ | Type |
+| --- | --- |
+| `enable` | boolean |
+| `endpoints` | Tableau de `tailscale.ServiceEndpoint` |
+| `id` | string |
+| `name` | string |
+| `remark` | string |
+
+### tailscale.ServiceEndpoint
+
+| Champ | Type |
+| --- | --- |
+| `port` | integer |
+| `proto` | string |
+| `proxyProtocol` | integer |
+| `target` | string |
+
+### tailscale.ServiceEndpointView
+
+| Champ | Type |
+| --- | --- |
+| `active` | boolean |
+| `port` | integer |
+| `proto` | string |
+| `proxyProtocol` | integer |
+| `target` | string |
+| `url` | string |
+
+### tailscale.ServiceView
+
+| Champ | Type |
+| --- | --- |
+| `enable` | boolean |
+| `endpoints` | Tableau de `tailscale.ServiceEndpointView` |
+| `error` | string |
+| `id` | string |
+| `ips` | Tableau de string |
+| `name` | string |
+| `remark` | string |
+| `state` | string |
+
+### tailscale.ServicesView
+
+| Champ | Type |
+| --- | --- |
+| `busy` | boolean |
+| `error` | string |
+| `foreign` | Tableau de string |
+| `httpsReady` | boolean |
+| `running` | boolean |
+| `services` | Tableau de `tailscale.ServiceView` |
+| `tagged` | boolean |
 
 ### tailscale.Settings
 
@@ -3620,6 +3696,16 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `loginUrl` | string |
 | `url` | string |
 
+### webservice.HeaderCheckRule
+
+| Champ | Type |
+| --- | --- |
+| `exemptMethods` | Tableau de string |
+| `exemptPaths` | Tableau de string |
+| `methods` | Tableau de string |
+| `path` | string |
+| `requiredHeaders` | Tableau de string |
+
 ### webservice.HealthCheck
 
 | Champ | Type |
@@ -3728,11 +3814,24 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 
 | Champ | Type |
 | --- | --- |
+| `action` | string |
+| `cleanUrls` | boolean |
+| `contentType` | string |
 | `deny` | string |
+| `keepPath` | boolean |
+| `listDir` | boolean |
+| `notFoundPage` | string |
+| `panel` | string |
 | `prefix` | string |
+| `redirectCode` | integer |
+| `redirectTo` | string |
 | `requestHeaders` | Tableau de string |
+| `root` | string |
+| `spaFallback` | boolean |
+| `statusCode` | integer |
 | `stripPrefix` | boolean |
 | `targets` | Tableau de string |
+| `text` | string |
 | `upstreamH2c` | boolean |
 
 ### webservice.LoginPage
@@ -3951,6 +4050,17 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `s5xx` | integer |
 | `t` | integer |
 
+### webservice.PreFilter
+
+| Champ | Type |
+| --- | --- |
+| `action` | string |
+| `denyPaths` | Tableau de string |
+| `denySubstrings` | Tableau de string |
+| `denyUserAgents` | Tableau de string |
+| `enable` | boolean |
+| `headerRules` | Tableau de `webservice.HeaderCheckRule` |
+
 ### webservice.Rate
 
 | Champ | Type |
@@ -3967,6 +4077,20 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `burst` | integer |
 | `enable` | boolean |
 | `maxConns` | integer |
+| `rate` | number |
+| `rules` | Tableau de `webservice.RateLimitRule` |
+| `rulesOff` | boolean |
+| `siteOff` | boolean |
+
+### webservice.RateLimitRule
+
+| Champ | Type |
+| --- | --- |
+| `burst` | integer |
+| `keyBy` | string |
+| `maxConns` | integer |
+| `methods` | Tableau de string |
+| `path` | string |
 | `rate` | number |
 
 ### webservice.RatePoint
@@ -4126,6 +4250,8 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | --- | --- |
 | `accessLog` | boolean |
 | `adminPass` | boolean |
+| `asnMode` | string |
+| `asns` | Tableau de integer |
 | `authOptional` | boolean |
 | `basicAuth` | boolean |
 | `cache` | `webservice.CacheConfig` |
@@ -4169,6 +4295,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `oauthUsers` | Tableau de string |
 | `panel` | string |
 | `passAuthCookies` | boolean |
+| `preFilter` | `webservice.PreFilter` |
 | `rateLimit` | `webservice.RateLimit` |
 | `redirectCode` | integer |
 | `redirectTo` | string |
@@ -4387,6 +4514,19 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `sites` | Tableau de `webservice.TopoSite` |
 | `tls` | boolean |
 
+### webservice.TopoPath
+
+| Champ | Type |
+| --- | --- |
+| `active` | integer |
+| `bytes` | integer |
+| `id` | string |
+| `kind` | string |
+| `prefix` | string |
+| `rate` | `webservice.Rate` |
+| `requests` | integer |
+| `target` | string |
+
 ### webservice.TopoSite
 
 | Champ | Type |
@@ -4404,6 +4544,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `id` | string |
 | `key` | string |
 | `name` | string |
+| `paths` | Tableau de `webservice.TopoPath` |
 | `rate` | `webservice.Rate` |
 | `requests` | integer |
 | `running` | boolean |
@@ -4512,6 +4653,14 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `selfServicePassword` | boolean |
 | `sites` | Tableau de `webservice.UserSite` |
 | `ssoDomains` | Tableau de string |
+
+### webservice.asnSearchResult
+
+| Champ | Type |
+| --- | --- |
+| `items` | Tableau de `geoip.ASNResult` |
+| `loaded` | boolean |
+| `total` | integer |
 
 ### webservice.banRequest
 

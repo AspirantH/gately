@@ -218,6 +218,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/tailscale/instances/{key}/logout` | `tailscale:write` | Tailscale インスタンスをログアウト |
 | GET | `/api/tailscale/instances/{key}/serve` | `tailscale:read` | インスタンスの Serve / Funnel ルールと反映状況を表示 |
 | PUT | `/api/tailscale/instances/{key}/serve` | `tailscale:write` | インスタンスの Serve / Funnel ルールを保存して適用 |
+| GET | `/api/tailscale/instances/{key}/services` | `tailscale:read` | インスタンスが公開する Tailscale Services と状態を表示 |
+| PUT | `/api/tailscale/instances/{key}/services` | `tailscale:write` | インスタンスが公開する Tailscale Services を保存して適用 |
 | GET | `/api/tailscale/settings` | `tailscale:read` | Tailscale のプログラム設定を取得 |
 | PUT | `/api/tailscale/settings` | ログインセッションのみ | Tailscale のプログラム設定を保存 |
 | GET | `/api/tailscale/install` | `tailscale:read` | 管理プログラムのインストール情報と進捗を表示 |
@@ -598,6 +600,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/webservice/geoip/upload` | `webservice:write` | GeoIP データベースをアップロード（multipart フィールド file、.mmdb） |
 | POST | `/api/webservice/geoip/download` | `webservice:write` | URL から GeoIP データベース（.mmdb）をダウンロード |
 | DELETE | `/api/webservice/geoip` | `webservice:write` | GeoIP データベースを削除 |
+| GET | `/api/webservice/geoip/asn` | `webservice:read` | ASN データベースの状態 |
+| GET | `/api/webservice/geoip/asn/search` | `webservice:read` | 読み込み済み ASN データベースの全番号と組織名を検索（?q=キーワード&ids=一覧&limit=50） |
+| POST | `/api/webservice/geoip/asn/upload` | `webservice:write` | ASN データベースをアップロード（multipart フィールド file、.mmdb） |
+| POST | `/api/webservice/geoip/asn/download` | `webservice:write` | URL から ASN データベース（.mmdb）をダウンロード |
+| DELETE | `/api/webservice/geoip/asn` | `webservice:write` | ASN データベースを削除 |
 
 ## 侵入防御
 
@@ -1062,7 +1069,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/notify/settings` | `notify:write` | 通知設定を保存 |
 | GET | `/api/notify/event-types` | `notify:read` | 購読可能なイベントタイプ |
 | GET | `/api/notify/history` | `notify:read` | 最近の配信履歴 |
-| POST | `/api/notify/channels/{key}/test` | `notify:write` | チャネルにテスト通知を送信 |
+| POST | `/api/notify/channels/{key}/test` | ログインセッションのみ | チャネルにテスト通知を送信 |
 | POST | `/api/notify/channels/test-webhook` | ログインセッションのみ | （未保存でもよい）Webhook チャネル設定でテスト通知を 1 件送信し、変数の値・展開後のリクエスト・レスポンスを返す |
 | GET | `/api/notify/pending` | `notify:read` | 再送待ちの通知 |
 | DELETE | `/api/notify/pending` | `notify:write` | 再送待ちの通知をクリア |
@@ -1137,8 +1144,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | DELETE | `/api/uptime/logs/debug` | `uptime:write` | モジュールログの一時デバッグを終了 |
 | DELETE | `/api/uptime/logs` | `uptime:write` | モジュールの実行ログを消去 |
 | GET | `/api/uptime/monitors` | `uptime:read` | 稼働監視のターゲット の一覧を取得 |
-| POST | `/api/uptime/monitors` | `uptime:write` | 稼働監視のターゲット を追加 |
-| POST | `/api/uptime/monitors/{key}/copy` | `uptime:write` | 稼働監視のターゲット を複製 |
+| POST | `/api/uptime/monitors` | ログインセッションのみ | 稼働監視のターゲット を追加 |
+| POST | `/api/uptime/monitors/{key}/copy` | ログインセッションのみ | 稼働監視のターゲット を複製 |
 | PUT | `/api/uptime/monitors/{key}` | `uptime:write` | 稼働監視のターゲット を更新 |
 | DELETE | `/api/uptime/monitors/{key}` | `uptime:write` | 稼働監視のターゲット を削除 |
 | PUT | `/api/uptime/monitors/{key}/enable` | `uptime:write` | 稼働監視のターゲット の有効/無効を切り替え |
@@ -1272,6 +1279,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/system/settings` | ログインセッションのみ | グローバル設定を読み取り |
 | PUT | `/api/system/settings` | ログインセッションのみ | グローバル設定を保存 |
 | GET | `/api/system/settings/secrets` | ログインセッションのみ | サードパーティログインの Client Secret を平文で表示 |
+| POST | `/api/system/settings/syslog-test` | ログインセッションのみ | syslog テストログを送信 |
 | GET | `/api/system/info` | `status:read` | システム情報を表示 |
 | GET | `/api/system/storage` | `system:read` | ストレージ使用量を表示 |
 | GET | `/api/system/nettraffic` | `status:read` | NIC トラフィック統計を取得 |
@@ -2035,6 +2043,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `clients` | マップ of `frp.ClientStatus` |
 | `servers` | マップ of `frp.ServerSummary` |
 
+### geoip.ASNResult
+
+| フィールド | 型 |
+| --- | --- |
+| `number` | integer |
+| `org` | string |
+
 ### geoip.Info
 
 | フィールド | 型 |
@@ -2098,6 +2113,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `key` | string |
 | `maxRetry` | integer |
 | `name` | string |
+| `observe` | boolean |
 | `preset` | string |
 | `remark` | string |
 | `source` | string |
@@ -2180,6 +2196,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `ignore` | string |
 | `lines` | string |
 | `source` | string |
+| `target` | string |
 
 ### hooktest.Result
 
@@ -3073,6 +3090,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `acceptRoutes` | boolean |
 | `advertiseExitNode` | boolean |
 | `advertiseRoutes` | 配列 of string |
+| `advertiseTags` | 配列 of string |
 | `authKey` | string |
 | `autoFirewall` | boolean |
 | `daemonEnv` | string |
@@ -3088,7 +3106,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `name` | string |
 | `port` | integer |
 | `remark` | string |
+| `retiredServices` | 配列 of string |
 | `serves` | 配列 of `tailscale.ServeRule` |
+| `services` | 配列 of `tailscale.Service` |
 | `socket` | string |
 | `socks5` | string |
 | `stateDir` | string |
@@ -3111,6 +3131,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `relay` | string |
 | `routes` | 配列 of string |
 | `rxBytes` | integer |
+| `tags` | 配列 of string |
 | `txBytes` | integer |
 
 ### tailscale.ServeApplied
@@ -3163,6 +3184,61 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `error` | string |
 | `rules` | 配列 of `tailscale.ServeRuleView` |
 | `running` | boolean |
+
+### tailscale.Service
+
+| フィールド | 型 |
+| --- | --- |
+| `enable` | boolean |
+| `endpoints` | 配列 of `tailscale.ServiceEndpoint` |
+| `id` | string |
+| `name` | string |
+| `remark` | string |
+
+### tailscale.ServiceEndpoint
+
+| フィールド | 型 |
+| --- | --- |
+| `port` | integer |
+| `proto` | string |
+| `proxyProtocol` | integer |
+| `target` | string |
+
+### tailscale.ServiceEndpointView
+
+| フィールド | 型 |
+| --- | --- |
+| `active` | boolean |
+| `port` | integer |
+| `proto` | string |
+| `proxyProtocol` | integer |
+| `target` | string |
+| `url` | string |
+
+### tailscale.ServiceView
+
+| フィールド | 型 |
+| --- | --- |
+| `enable` | boolean |
+| `endpoints` | 配列 of `tailscale.ServiceEndpointView` |
+| `error` | string |
+| `id` | string |
+| `ips` | 配列 of string |
+| `name` | string |
+| `remark` | string |
+| `state` | string |
+
+### tailscale.ServicesView
+
+| フィールド | 型 |
+| --- | --- |
+| `busy` | boolean |
+| `error` | string |
+| `foreign` | 配列 of string |
+| `httpsReady` | boolean |
+| `running` | boolean |
+| `services` | 配列 of `tailscale.ServiceView` |
+| `tagged` | boolean |
 
 ### tailscale.Settings
 
@@ -3620,6 +3696,16 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `loginUrl` | string |
 | `url` | string |
 
+### webservice.HeaderCheckRule
+
+| フィールド | 型 |
+| --- | --- |
+| `exemptMethods` | 配列 of string |
+| `exemptPaths` | 配列 of string |
+| `methods` | 配列 of string |
+| `path` | string |
+| `requiredHeaders` | 配列 of string |
+
 ### webservice.HealthCheck
 
 | フィールド | 型 |
@@ -3728,11 +3814,24 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | フィールド | 型 |
 | --- | --- |
+| `action` | string |
+| `cleanUrls` | boolean |
+| `contentType` | string |
 | `deny` | string |
+| `keepPath` | boolean |
+| `listDir` | boolean |
+| `notFoundPage` | string |
+| `panel` | string |
 | `prefix` | string |
+| `redirectCode` | integer |
+| `redirectTo` | string |
 | `requestHeaders` | 配列 of string |
+| `root` | string |
+| `spaFallback` | boolean |
+| `statusCode` | integer |
 | `stripPrefix` | boolean |
 | `targets` | 配列 of string |
+| `text` | string |
 | `upstreamH2c` | boolean |
 
 ### webservice.LoginPage
@@ -3951,6 +4050,17 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `s5xx` | integer |
 | `t` | integer |
 
+### webservice.PreFilter
+
+| フィールド | 型 |
+| --- | --- |
+| `action` | string |
+| `denyPaths` | 配列 of string |
+| `denySubstrings` | 配列 of string |
+| `denyUserAgents` | 配列 of string |
+| `enable` | boolean |
+| `headerRules` | 配列 of `webservice.HeaderCheckRule` |
+
 ### webservice.Rate
 
 | フィールド | 型 |
@@ -3967,6 +4077,20 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `burst` | integer |
 | `enable` | boolean |
 | `maxConns` | integer |
+| `rate` | number |
+| `rules` | 配列 of `webservice.RateLimitRule` |
+| `rulesOff` | boolean |
+| `siteOff` | boolean |
+
+### webservice.RateLimitRule
+
+| フィールド | 型 |
+| --- | --- |
+| `burst` | integer |
+| `keyBy` | string |
+| `maxConns` | integer |
+| `methods` | 配列 of string |
+| `path` | string |
 | `rate` | number |
 
 ### webservice.RatePoint
@@ -4126,6 +4250,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `accessLog` | boolean |
 | `adminPass` | boolean |
+| `asnMode` | string |
+| `asns` | 配列 of integer |
 | `authOptional` | boolean |
 | `basicAuth` | boolean |
 | `cache` | `webservice.CacheConfig` |
@@ -4169,6 +4295,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `oauthUsers` | 配列 of string |
 | `panel` | string |
 | `passAuthCookies` | boolean |
+| `preFilter` | `webservice.PreFilter` |
 | `rateLimit` | `webservice.RateLimit` |
 | `redirectCode` | integer |
 | `redirectTo` | string |
@@ -4387,6 +4514,19 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `sites` | 配列 of `webservice.TopoSite` |
 | `tls` | boolean |
 
+### webservice.TopoPath
+
+| フィールド | 型 |
+| --- | --- |
+| `active` | integer |
+| `bytes` | integer |
+| `id` | string |
+| `kind` | string |
+| `prefix` | string |
+| `rate` | `webservice.Rate` |
+| `requests` | integer |
+| `target` | string |
+
 ### webservice.TopoSite
 
 | フィールド | 型 |
@@ -4404,6 +4544,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `id` | string |
 | `key` | string |
 | `name` | string |
+| `paths` | 配列 of `webservice.TopoPath` |
 | `rate` | `webservice.Rate` |
 | `requests` | integer |
 | `running` | boolean |
@@ -4512,6 +4653,14 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `selfServicePassword` | boolean |
 | `sites` | 配列 of `webservice.UserSite` |
 | `ssoDomains` | 配列 of string |
+
+### webservice.asnSearchResult
+
+| フィールド | 型 |
+| --- | --- |
+| `items` | 配列 of `geoip.ASNResult` |
+| `loaded` | boolean |
+| `total` | integer |
 
 ### webservice.banRequest
 
