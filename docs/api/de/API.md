@@ -220,6 +220,9 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | PUT | `/api/tailscale/instances/{key}/serve` | `tailscale:write` | Serve-/Funnel-Regeln einer Instanz speichern und anwenden |
 | GET | `/api/tailscale/instances/{key}/services` | `tailscale:read` | Die von einer Instanz bereitgestellten Tailscale Services und ihren Status anzeigen |
 | PUT | `/api/tailscale/instances/{key}/services` | `tailscale:write` | Die von einer Instanz bereitgestellten Tailscale Services speichern und anwenden |
+| POST | `/api/tailscale/instances/{key}/services/sync` | `tailscale:write` | Service-Definitionen jetzt erneut synchronisieren, einschließlich fehlgeschlagener Löschvorgänge |
+| POST | `/api/tailscale/instances/{key}/services/{name}/claim` | `tailscale:write` | Eine vorhandene gleichnamige Service-Definition übernehmen; die Instanz aktualisiert sie danach und löscht sie zusammen mit dem Service |
+| POST | `/api/tailscale/instances/{key}/services/{name}/keep-definition` | `tailscale:write` | Das Löschen einer Service-Definition aufgeben und sie im Tailnet behalten |
 | GET | `/api/tailscale/settings` | `tailscale:read` | Tailscale-Programmeinstellungen lesen |
 | PUT | `/api/tailscale/settings` | Nur Anmeldesitzung | Tailscale-Programmeinstellungen speichern |
 | GET | `/api/tailscale/install` | `tailscale:read` | Installationsinfo und Fortschritt eines verwalteten Programms anzeigen |
@@ -2893,6 +2896,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `keyPem` | string |
 | `keyUrl` | string |
 | `mapping` | `ssl.Mapping` |
+| `name` | string |
 | `remark` | string |
 | `source` | string |
 | `updatedAt` | Zeit (RFC 3339) |
@@ -3091,10 +3095,13 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `advertiseExitNode` | boolean |
 | `advertiseRoutes` | Array von string |
 | `advertiseTags` | Array von string |
+| `apiClientId` | string |
+| `apiClientSecret` | string |
 | `authKey` | string |
 | `autoFirewall` | boolean |
 | `daemonEnv` | string |
 | `daemonExtraArgs` | string |
+| `deletedServices` | Array von string |
 | `enable` | boolean |
 | `extraUpArgs` | string |
 | `group` | string |
@@ -3103,6 +3110,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `legacyStateDir` | boolean |
 | `loginServer` | string |
 | `manageDaemon` | boolean |
+| `managedDefinitions` | Map von `tailscale.managedDefinition` |
 | `name` | string |
 | `port` | integer |
 | `remark` | string |
@@ -3133,6 +3141,13 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `rxBytes` | integer |
 | `tags` | Array von string |
 | `txBytes` | integer |
+
+### tailscale.PendingDefinition
+
+| Feld | Typ |
+| --- | --- |
+| `error` | string |
+| `name` | string |
 
 ### tailscale.ServeApplied
 
@@ -3194,6 +3209,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `id` | string |
 | `name` | string |
 | `remark` | string |
+| `tags` | Array von string |
 
 ### tailscale.ServiceEndpoint
 
@@ -3219,25 +3235,34 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 
 | Feld | Typ |
 | --- | --- |
+| `definition` | string |
+| `definitionError` | string |
+| `definitionMismatch` | boolean |
 | `enable` | boolean |
 | `endpoints` | Array von `tailscale.ServiceEndpointView` |
 | `error` | string |
+| `externalTags` | Array von string |
 | `id` | string |
 | `ips` | Array von string |
 | `name` | string |
 | `remark` | string |
 | `state` | string |
+| `tags` | Array von string |
 
 ### tailscale.ServicesView
 
 | Feld | Typ |
 | --- | --- |
+| `autoDefine` | boolean |
 | `busy` | boolean |
+| `definitionError` | string |
 | `error` | string |
 | `foreign` | Array von string |
 | `httpsReady` | boolean |
+| `pendingDefinitions` | Array von `tailscale.PendingDefinition` |
 | `running` | boolean |
 | `services` | Array von `tailscale.ServiceView` |
+| `tagSuggestions` | Array von string |
 | `tagged` | boolean |
 
 ### tailscale.Settings
@@ -3273,6 +3298,13 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `self` | `tailscale.PeerView` |
 | `tailnet` | string |
 | `version` | string |
+
+### tailscale.managedDefinition
+
+| Feld | Typ |
+| --- | --- |
+| `id` | string |
+| `tags` | Array von string |
 
 ### thirdauth.Provider
 
@@ -4221,10 +4253,12 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `autoBanSeconds` | integer |
 | `enable` | boolean |
 | `lanCidrs` | Array von string |
+| `logRequestHeaders` | Array von string |
 | `oauthCallbackBase` | string |
 | `oauthProviders` | Array von `thirdauth.Provider` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `realIPFrom` | Array von string |
 | `realIPHeaders` | Array von string |
 | `realPortHeader` | string |
@@ -4638,6 +4672,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `authUsers` | Array von `webservice.AuthUser` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `selfServicePassword` | boolean |
 | `sites` | Array von `webservice.SiteSharedUsers` |
 | `ssoDomain` | string |
@@ -4650,6 +4685,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `authUsers` | Array von `webservice.AuthUser` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `selfServicePassword` | boolean |
 | `sites` | Array von `webservice.UserSite` |
 | `ssoDomains` | Array von string |

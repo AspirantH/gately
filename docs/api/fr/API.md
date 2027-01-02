@@ -220,6 +220,9 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | PUT | `/api/tailscale/instances/{key}/serve` | `tailscale:write` | Enregistrer et appliquer les règles Serve / Funnel d'une instance |
 | GET | `/api/tailscale/instances/{key}/services` | `tailscale:read` | Afficher les Tailscale Services hébergés par une instance et leur état |
 | PUT | `/api/tailscale/instances/{key}/services` | `tailscale:write` | Enregistrer et appliquer les Tailscale Services hébergés par une instance |
+| POST | `/api/tailscale/instances/{key}/services/sync` | `tailscale:write` | Resynchroniser maintenant les définitions de Services, y compris les suppressions en échec |
+| POST | `/api/tailscale/instances/{key}/services/{name}/claim` | `tailscale:write` | Reprendre une définition de Service existante du même nom ; l'instance la met ensuite à jour et la supprime avec le Service |
+| POST | `/api/tailscale/instances/{key}/services/{name}/keep-definition` | `tailscale:write` | Renoncer à supprimer une définition de Service et la conserver dans le tailnet |
 | GET | `/api/tailscale/settings` | `tailscale:read` | Lire les paramètres du programme Tailscale |
 | PUT | `/api/tailscale/settings` | Session connectée uniquement | Enregistrer les paramètres du programme Tailscale |
 | GET | `/api/tailscale/install` | `tailscale:read` | Voir les informations d'installation et la progression d'un programme géré |
@@ -2893,6 +2896,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `keyPem` | string |
 | `keyUrl` | string |
 | `mapping` | `ssl.Mapping` |
+| `name` | string |
 | `remark` | string |
 | `source` | string |
 | `updatedAt` | Heure (RFC 3339) |
@@ -3091,10 +3095,13 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `advertiseExitNode` | boolean |
 | `advertiseRoutes` | Tableau de string |
 | `advertiseTags` | Tableau de string |
+| `apiClientId` | string |
+| `apiClientSecret` | string |
 | `authKey` | string |
 | `autoFirewall` | boolean |
 | `daemonEnv` | string |
 | `daemonExtraArgs` | string |
+| `deletedServices` | Tableau de string |
 | `enable` | boolean |
 | `extraUpArgs` | string |
 | `group` | string |
@@ -3103,6 +3110,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `legacyStateDir` | boolean |
 | `loginServer` | string |
 | `manageDaemon` | boolean |
+| `managedDefinitions` | Table de correspondance de `tailscale.managedDefinition` |
 | `name` | string |
 | `port` | integer |
 | `remark` | string |
@@ -3133,6 +3141,13 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `rxBytes` | integer |
 | `tags` | Tableau de string |
 | `txBytes` | integer |
+
+### tailscale.PendingDefinition
+
+| Champ | Type |
+| --- | --- |
+| `error` | string |
+| `name` | string |
 
 ### tailscale.ServeApplied
 
@@ -3194,6 +3209,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `id` | string |
 | `name` | string |
 | `remark` | string |
+| `tags` | Tableau de string |
 
 ### tailscale.ServiceEndpoint
 
@@ -3219,25 +3235,34 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 
 | Champ | Type |
 | --- | --- |
+| `definition` | string |
+| `definitionError` | string |
+| `definitionMismatch` | boolean |
 | `enable` | boolean |
 | `endpoints` | Tableau de `tailscale.ServiceEndpointView` |
 | `error` | string |
+| `externalTags` | Tableau de string |
 | `id` | string |
 | `ips` | Tableau de string |
 | `name` | string |
 | `remark` | string |
 | `state` | string |
+| `tags` | Tableau de string |
 
 ### tailscale.ServicesView
 
 | Champ | Type |
 | --- | --- |
+| `autoDefine` | boolean |
 | `busy` | boolean |
+| `definitionError` | string |
 | `error` | string |
 | `foreign` | Tableau de string |
 | `httpsReady` | boolean |
+| `pendingDefinitions` | Tableau de `tailscale.PendingDefinition` |
 | `running` | boolean |
 | `services` | Tableau de `tailscale.ServiceView` |
+| `tagSuggestions` | Tableau de string |
 | `tagged` | boolean |
 
 ### tailscale.Settings
@@ -3273,6 +3298,13 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `self` | `tailscale.PeerView` |
 | `tailnet` | string |
 | `version` | string |
+
+### tailscale.managedDefinition
+
+| Champ | Type |
+| --- | --- |
+| `id` | string |
+| `tags` | Tableau de string |
 
 ### thirdauth.Provider
 
@@ -4221,10 +4253,12 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `autoBanSeconds` | integer |
 | `enable` | boolean |
 | `lanCidrs` | Tableau de string |
+| `logRequestHeaders` | Tableau de string |
 | `oauthCallbackBase` | string |
 | `oauthProviders` | Tableau de `thirdauth.Provider` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `realIPFrom` | Tableau de string |
 | `realIPHeaders` | Tableau de string |
 | `realPortHeader` | string |
@@ -4638,6 +4672,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `authUsers` | Tableau de `webservice.AuthUser` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `selfServicePassword` | boolean |
 | `sites` | Tableau de `webservice.SiteSharedUsers` |
 | `ssoDomain` | string |
@@ -4650,6 +4685,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `authUsers` | Tableau de `webservice.AuthUser` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `selfServicePassword` | boolean |
 | `sites` | Tableau de `webservice.UserSite` |
 | `ssoDomains` | Tableau de string |

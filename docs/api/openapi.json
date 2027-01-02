@@ -3670,6 +3670,9 @@
           "mapping": {
             "$ref": "#/components/schemas/ssl.Mapping"
           },
+          "name": {
+            "type": "string"
+          },
           "remark": {
             "type": "string"
           },
@@ -4196,6 +4199,12 @@
             },
             "type": "array"
           },
+          "apiClientId": {
+            "type": "string"
+          },
+          "apiClientSecret": {
+            "type": "string"
+          },
           "authKey": {
             "type": "string"
           },
@@ -4207,6 +4216,12 @@
           },
           "daemonExtraArgs": {
             "type": "string"
+          },
+          "deletedServices": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "enable": {
             "type": "boolean"
@@ -4231,6 +4246,12 @@
           },
           "manageDaemon": {
             "type": "boolean"
+          },
+          "managedDefinitions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/tailscale.managedDefinition"
+            },
+            "type": "object"
           },
           "name": {
             "type": "string"
@@ -4330,6 +4351,17 @@
           },
           "txBytes": {
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "tailscale.PendingDefinition": {
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -4472,6 +4504,12 @@
           },
           "remark": {
             "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"
@@ -4518,6 +4556,15 @@
       },
       "tailscale.ServiceView": {
         "properties": {
+          "definition": {
+            "type": "string"
+          },
+          "definitionError": {
+            "type": "string"
+          },
+          "definitionMismatch": {
+            "type": "boolean"
+          },
           "enable": {
             "type": "boolean"
           },
@@ -4529,6 +4576,12 @@
           },
           "error": {
             "type": "string"
+          },
+          "externalTags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "id": {
             "type": "string"
@@ -4547,14 +4600,26 @@
           },
           "state": {
             "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"
       },
       "tailscale.ServicesView": {
         "properties": {
+          "autoDefine": {
+            "type": "boolean"
+          },
           "busy": {
             "type": "boolean"
+          },
+          "definitionError": {
+            "type": "string"
           },
           "error": {
             "type": "string"
@@ -4568,12 +4633,24 @@
           "httpsReady": {
             "type": "boolean"
           },
+          "pendingDefinitions": {
+            "items": {
+              "$ref": "#/components/schemas/tailscale.PendingDefinition"
+            },
+            "type": "array"
+          },
           "running": {
             "type": "boolean"
           },
           "services": {
             "items": {
               "$ref": "#/components/schemas/tailscale.ServiceView"
+            },
+            "type": "array"
+          },
+          "tagSuggestions": {
+            "items": {
+              "type": "string"
             },
             "type": "array"
           },
@@ -4657,6 +4734,20 @@
           },
           "version": {
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "tailscale.managedDefinition": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"
@@ -6917,6 +7008,12 @@
             },
             "type": "array"
           },
+          "logRequestHeaders": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "oauthCallbackBase": {
             "type": "string"
           },
@@ -6930,6 +7027,9 @@
             "$ref": "#/components/schemas/webservice.OIDCSettings"
           },
           "passkeyLogin": {
+            "type": "boolean"
+          },
+          "passkeyOnly": {
             "type": "boolean"
           },
           "realIPFrom": {
@@ -8053,6 +8153,9 @@
           "passkeyLogin": {
             "type": "boolean"
           },
+          "passkeyOnly": {
+            "type": "boolean"
+          },
           "selfServicePassword": {
             "type": "boolean"
           },
@@ -8086,6 +8189,9 @@
             "$ref": "#/components/schemas/webservice.OIDCSettings"
           },
           "passkeyLogin": {
+            "type": "boolean"
+          },
+          "passkeyOnly": {
             "type": "boolean"
           },
           "selfServicePassword": {
@@ -10260,7 +10366,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -10713,7 +10819,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -12445,7 +12551,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -12898,7 +13004,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -14364,7 +14470,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -14817,7 +14923,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -16217,7 +16323,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -16670,7 +16776,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -21927,7 +22033,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -22380,7 +22486,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -25009,7 +25115,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -25462,7 +25568,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -27192,7 +27298,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -27645,7 +27751,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -29549,7 +29655,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -30002,7 +30108,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -32192,7 +32298,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -32645,7 +32751,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -34315,7 +34421,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -34768,7 +34874,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -36128,7 +36234,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -36581,7 +36687,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -37829,7 +37935,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -38282,7 +38388,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -40275,7 +40381,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -40728,7 +40834,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -41347,7 +41453,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -41800,7 +41906,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -43595,7 +43701,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -44048,7 +44154,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -45656,7 +45762,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -46109,7 +46215,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -46988,7 +47094,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -47441,7 +47547,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -48727,7 +48833,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -49180,7 +49286,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -50334,7 +50440,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -50787,7 +50893,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -51982,7 +52088,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -52435,7 +52541,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -54115,7 +54221,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -54568,7 +54674,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -55956,7 +56062,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -56409,7 +56515,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -58235,7 +58341,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -58688,7 +58794,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -62175,7 +62281,7 @@
         "x-token-allowed": true
       },
       "post": {
-        "description": "每个实例运行一个独立的 tailscaled，可分别加入不同的 tailnet。请求体字段：`name` 名称（不能重复）；`enable` 是否启用；`manageDaemon` 为 true 时由 Gately 运行 tailscaled，为 false 时接入系统已有的 tailscaled（只执行 `tailscale up`）；`userspace` 为 true 时使用用户态网络（`--tun=userspace-networking`），为 false 时使用内核 TUN；这两项没有默认值，省略即为 false，请显式填写。`stateDir` 为状态目录，留空为配置目录下的 `tailscale/\u003c实例 key\u003e`，填写已有的状态目录可沿用原节点身份、无需重新注册；`socket` 为控制套接字，托管时留空为状态目录下的 `tailscaled.sock`。`authKey`、`hostname`、`loginServer`、`advertiseRoutes`、`advertiseExitNode`、`advertiseTags`、`acceptRoutes`、`acceptDns`、`extraUpArgs` 对应 `tailscale up` 的参数；`port` 为 WireGuard UDP 端口（0 为自动），`socks5` 为用户态网络下的 SOCKS5 监听地址，`daemonExtraArgs`、`daemonEnv`（每行一个 `KEY=VALUE`）传给 tailscaled。同时启用的内核模式（托管且非用户态）实例最多一个；控制套接字、状态目录与非 0 端口不能被两个实例共用，冲突时返回 400。`legacyStateDir` 由服务端维护，表示实例迁移自旧版单实例配置、留空 `stateDir` 时沿用 `\u003c配置目录\u003e/tailscale`。\n\n所需权限：`tailscale:write`。",
+        "description": "每个实例运行一个独立的 tailscaled，可分别加入不同的 tailnet。请求体字段：`name` 名称（不能重复）；`enable` 是否启用；`manageDaemon` 为 true 时由 Gately 运行 tailscaled，为 false 时接入系统已有的 tailscaled（只执行 `tailscale up`）；`userspace` 为 true 时使用用户态网络（`--tun=userspace-networking`），为 false 时使用内核 TUN；这两项没有默认值，省略即为 false，请显式填写。`stateDir` 为状态目录，留空为配置目录下的 `tailscale/\u003c实例 key\u003e`，填写已有的状态目录可沿用原节点身份、无需重新注册；`socket` 为控制套接字，托管时留空为状态目录下的 `tailscaled.sock`。`authKey`、`hostname`、`loginServer`、`advertiseRoutes`、`advertiseExitNode`、`advertiseTags`、`acceptRoutes`、`acceptDns`、`extraUpArgs` 对应 `tailscale up` 的参数；`port` 为 WireGuard UDP 端口（0 为自动），`socks5` 为用户态网络下的 SOCKS5 监听地址，`daemonExtraArgs`、`daemonEnv`（每行一个 `KEY=VALUE`）传给 tailscaled。同时启用的内核模式（托管且非用户态）实例最多一个；控制套接字、状态目录与非 0 端口不能被两个实例共用，冲突时返回 400。`legacyStateDir` 由服务端维护，表示实例迁移自旧版单实例配置、留空 `stateDir` 时沿用 `\u003c配置目录\u003e/tailscale`。`apiClientId`、`apiClientSecret` 为 Tailscale OAuth 客户端凭据（需要 Services 写入权限），填写后自动创建与更新 Service 定义，使用自建控制服务器时不能填写。\n\n所需权限：`tailscale:write`。",
         "requestBody": {
           "content": {
             "application/json": {
@@ -63258,6 +63364,226 @@
         "x-token-allowed": true
       }
     },
+    "/api/tailscale/instances/{key}/services/sync": {
+      "post": {
+        "description": "所需权限：`tailscale:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tailscale.ServicesView"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "立即重新同步 Service 定义，包括重试删除失败的定义",
+        "tags": [
+          "Tailscale 组网"
+        ],
+        "x-required-scope": "tailscale:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/tailscale/instances/{key}/services/{name}/claim": {
+      "post": {
+        "description": "所需权限：`tailscale:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tailscale.ServicesView"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "接管已有的同名 Service 定义，之后由该实例更新，删除 Service 时一并删除",
+        "tags": [
+          "Tailscale 组网"
+        ],
+        "x-required-scope": "tailscale:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/tailscale/instances/{key}/services/{name}/keep-definition": {
+      "post": {
+        "description": "所需权限：`tailscale:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tailscale.ServicesView"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "放弃删除 Service 定义，把它保留在 tailnet 中",
+        "tags": [
+          "Tailscale 组网"
+        ],
+        "x-required-scope": "tailscale:write",
+        "x-token-allowed": true
+      }
+    },
     "/api/tailscale/instances/{key}/status": {
       "get": {
         "description": "`backendState` 为 tailscale 后端状态（Running、NeedsLogin、NeedsMachineAuth、Stopped 等），`peers` 为 tailnet 中的其他节点。未填写认证密钥且尚未登录时 `authUrl` 为登录链接，只返回给有 `tailscale:write` 权限的身份。\n\n所需权限：`tailscale:read`。",
@@ -63564,7 +63890,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -64017,7 +64343,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -65127,7 +65453,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -65580,7 +65906,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -68349,7 +68675,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -68802,7 +69128,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -69258,7 +69584,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -69711,7 +70037,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -73530,7 +73856,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -73983,7 +74309,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -79051,7 +79377,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -79504,7 +79830,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -82787,7 +83113,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -83240,7 +83566,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -85095,7 +85421,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -85548,7 +85874,7 @@
             }
           },
           {
-            "description": "",
+            "description": "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {

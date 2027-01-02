@@ -3670,6 +3670,9 @@
           "mapping": {
             "$ref": "#/components/schemas/ssl.Mapping"
           },
+          "name": {
+            "type": "string"
+          },
           "remark": {
             "type": "string"
           },
@@ -4196,6 +4199,12 @@
             },
             "type": "array"
           },
+          "apiClientId": {
+            "type": "string"
+          },
+          "apiClientSecret": {
+            "type": "string"
+          },
           "authKey": {
             "type": "string"
           },
@@ -4207,6 +4216,12 @@
           },
           "daemonExtraArgs": {
             "type": "string"
+          },
+          "deletedServices": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "enable": {
             "type": "boolean"
@@ -4231,6 +4246,12 @@
           },
           "manageDaemon": {
             "type": "boolean"
+          },
+          "managedDefinitions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/tailscale.managedDefinition"
+            },
+            "type": "object"
           },
           "name": {
             "type": "string"
@@ -4330,6 +4351,17 @@
           },
           "txBytes": {
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "tailscale.PendingDefinition": {
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -4472,6 +4504,12 @@
           },
           "remark": {
             "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"
@@ -4518,6 +4556,15 @@
       },
       "tailscale.ServiceView": {
         "properties": {
+          "definition": {
+            "type": "string"
+          },
+          "definitionError": {
+            "type": "string"
+          },
+          "definitionMismatch": {
+            "type": "boolean"
+          },
           "enable": {
             "type": "boolean"
           },
@@ -4529,6 +4576,12 @@
           },
           "error": {
             "type": "string"
+          },
+          "externalTags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "id": {
             "type": "string"
@@ -4547,14 +4600,26 @@
           },
           "state": {
             "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"
       },
       "tailscale.ServicesView": {
         "properties": {
+          "autoDefine": {
+            "type": "boolean"
+          },
           "busy": {
             "type": "boolean"
+          },
+          "definitionError": {
+            "type": "string"
           },
           "error": {
             "type": "string"
@@ -4568,12 +4633,24 @@
           "httpsReady": {
             "type": "boolean"
           },
+          "pendingDefinitions": {
+            "items": {
+              "$ref": "#/components/schemas/tailscale.PendingDefinition"
+            },
+            "type": "array"
+          },
           "running": {
             "type": "boolean"
           },
           "services": {
             "items": {
               "$ref": "#/components/schemas/tailscale.ServiceView"
+            },
+            "type": "array"
+          },
+          "tagSuggestions": {
+            "items": {
+              "type": "string"
             },
             "type": "array"
           },
@@ -4657,6 +4734,20 @@
           },
           "version": {
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "tailscale.managedDefinition": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"
@@ -6917,6 +7008,12 @@
             },
             "type": "array"
           },
+          "logRequestHeaders": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "oauthCallbackBase": {
             "type": "string"
           },
@@ -6930,6 +7027,9 @@
             "$ref": "#/components/schemas/webservice.OIDCSettings"
           },
           "passkeyLogin": {
+            "type": "boolean"
+          },
+          "passkeyOnly": {
             "type": "boolean"
           },
           "realIPFrom": {
@@ -8053,6 +8153,9 @@
           "passkeyLogin": {
             "type": "boolean"
           },
+          "passkeyOnly": {
+            "type": "boolean"
+          },
           "selfServicePassword": {
             "type": "boolean"
           },
@@ -8086,6 +8189,9 @@
             "$ref": "#/components/schemas/webservice.OIDCSettings"
           },
           "passkeyLogin": {
+            "type": "boolean"
+          },
+          "passkeyOnly": {
             "type": "boolean"
           },
           "selfServicePassword": {
@@ -10260,7 +10366,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -10713,7 +10819,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -12445,7 +12551,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -12898,7 +13004,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -14364,7 +14470,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -14817,7 +14923,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -16217,7 +16323,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -16670,7 +16776,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -21927,7 +22033,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -22380,7 +22486,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -25009,7 +25115,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -25462,7 +25568,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -27192,7 +27298,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -27645,7 +27751,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -29549,7 +29655,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -30002,7 +30108,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -32192,7 +32298,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -32645,7 +32751,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -34315,7 +34421,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -34768,7 +34874,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -36128,7 +36234,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -36581,7 +36687,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -37829,7 +37935,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -38282,7 +38388,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -40275,7 +40381,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -40728,7 +40834,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -41347,7 +41453,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -41800,7 +41906,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -43595,7 +43701,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -44048,7 +44154,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -45656,7 +45762,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -46109,7 +46215,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -46988,7 +47094,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -47441,7 +47547,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -48727,7 +48833,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -49180,7 +49286,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -50334,7 +50440,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -50787,7 +50893,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -51982,7 +52088,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -52435,7 +52541,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -54115,7 +54221,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -54568,7 +54674,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -55956,7 +56062,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -56409,7 +56515,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -58235,7 +58341,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -58688,7 +58794,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -62175,7 +62281,7 @@
         "x-token-allowed": true
       },
       "post": {
-        "description": "每個實例執行一個獨立的 tailscaled，可分別加入不同的 tailnet。請求本文欄位：`name` 名稱（不能重複）；`enable` 是否啟用；`manageDaemon` 為 true 時由 Gately 執行 tailscaled，為 false 時接入系統已有的 tailscaled（只執行 `tailscale up`）；`userspace` 為 true 時使用使用者態網路（`--tun=userspace-networking`），為 false 時使用核心 TUN；這兩項沒有預設值，省略即為 false，請明確填寫。`stateDir` 為狀態目錄，留空為設定目錄下的 `tailscale/\u003c實例 key\u003e`，填寫已有的狀態目錄可沿用原節點身分、無需重新註冊；`socket` 為控制通訊端，託管時留空為狀態目錄下的 `tailscaled.sock`。`authKey`、`hostname`、`loginServer`、`advertiseRoutes`、`advertiseExitNode`、`advertiseTags`、`acceptRoutes`、`acceptDns`、`extraUpArgs` 對應 `tailscale up` 的參數；`port` 為 WireGuard UDP 連接埠（0 為自動），`socks5` 為使用者態網路下的 SOCKS5 監聽位址，`daemonExtraArgs`、`daemonEnv`（每行一個 `KEY=VALUE`）傳給 tailscaled。同時啟用的核心模式（託管且非使用者態）實例最多一個；控制通訊端、狀態目錄與非 0 連接埠不能被兩個實例共用，衝突時回傳 400。`legacyStateDir` 由伺服器維護，表示實例遷移自舊版單一實例設定、留空 `stateDir` 時沿用 `\u003c設定目錄\u003e/tailscale`。\n\n所需權限：`tailscale:write`。",
+        "description": "每個實例執行一個獨立的 tailscaled，可分別加入不同的 tailnet。請求本文欄位：`name` 名稱（不能重複）；`enable` 是否啟用；`manageDaemon` 為 true 時由 Gately 執行 tailscaled，為 false 時接入系統已有的 tailscaled（只執行 `tailscale up`）；`userspace` 為 true 時使用使用者態網路（`--tun=userspace-networking`），為 false 時使用核心 TUN；這兩項沒有預設值，省略即為 false，請明確填寫。`stateDir` 為狀態目錄，留空為設定目錄下的 `tailscale/\u003c實例 key\u003e`，填寫已有的狀態目錄可沿用原節點身分、無需重新註冊；`socket` 為控制通訊端，託管時留空為狀態目錄下的 `tailscaled.sock`。`authKey`、`hostname`、`loginServer`、`advertiseRoutes`、`advertiseExitNode`、`advertiseTags`、`acceptRoutes`、`acceptDns`、`extraUpArgs` 對應 `tailscale up` 的參數；`port` 為 WireGuard UDP 連接埠（0 為自動），`socks5` 為使用者態網路下的 SOCKS5 監聽位址，`daemonExtraArgs`、`daemonEnv`（每行一個 `KEY=VALUE`）傳給 tailscaled。同時啟用的核心模式（託管且非使用者態）實例最多一個；控制通訊端、狀態目錄與非 0 連接埠不能被兩個實例共用，衝突時回傳 400。`legacyStateDir` 由伺服器維護，表示實例遷移自舊版單一實例設定、留空 `stateDir` 時沿用 `\u003c設定目錄\u003e/tailscale`。`apiClientId`、`apiClientSecret` 為 Tailscale OAuth 用戶端憑證（需要 Services 寫入權限），填寫後自動建立與更新 Service 定義，使用自建控制伺服器時不能填寫。\n\n所需權限：`tailscale:write`。",
         "requestBody": {
           "content": {
             "application/json": {
@@ -63258,6 +63364,226 @@
         "x-token-allowed": true
       }
     },
+    "/api/tailscale/instances/{key}/services/sync": {
+      "post": {
+        "description": "所需權限：`tailscale:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tailscale.ServicesView"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "立即重新同步 Service 定義，包括重試刪除失敗的定義",
+        "tags": [
+          "Tailscale 組網"
+        ],
+        "x-required-scope": "tailscale:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/tailscale/instances/{key}/services/{name}/claim": {
+      "post": {
+        "description": "所需權限：`tailscale:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tailscale.ServicesView"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "接管已有的同名 Service 定義，之後由該實例更新，刪除 Service 時一併刪除",
+        "tags": [
+          "Tailscale 組網"
+        ],
+        "x-required-scope": "tailscale:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/tailscale/instances/{key}/services/{name}/keep-definition": {
+      "post": {
+        "description": "所需權限：`tailscale:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tailscale.ServicesView"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "放棄刪除 Service 定義，把它保留在 tailnet 中",
+        "tags": [
+          "Tailscale 組網"
+        ],
+        "x-required-scope": "tailscale:write",
+        "x-token-allowed": true
+      }
+    },
     "/api/tailscale/instances/{key}/status": {
       "get": {
         "description": "`backendState` 為 tailscale 後端狀態（Running、NeedsLogin、NeedsMachineAuth、Stopped 等），`peers` 為 tailnet 中的其他節點。未填寫認證金鑰且尚未登入時 `authUrl` 為登入連結，只回傳給有 `tailscale:write` 權限的身分。\n\n所需權限：`tailscale:read`。",
@@ -63564,7 +63890,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -64017,7 +64343,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -65127,7 +65453,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -65580,7 +65906,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -68349,7 +68675,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -68802,7 +69128,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -69258,7 +69584,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -69711,7 +70037,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -73530,7 +73856,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -73983,7 +74309,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -79051,7 +79377,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -79504,7 +79830,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -82787,7 +83113,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -83240,7 +83566,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -85095,7 +85421,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -85548,7 +85874,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
